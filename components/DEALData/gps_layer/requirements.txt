@@ -18,7 +18,7 @@ kafka-python==3.0.13
 
 # --- Postgres driver ---
 psycopg[binary,pool]==3.3.4
-python-dotenv==1.2.2
+python-dotenv==1.2.4
 sentry-sdk[django]==2.66.0
 servestatic[brotli]==4.3.1
 uuid-utils==0.17.0
