@@ -525,7 +525,7 @@ services:
       - host
 
   mqtt-client:
-    image: eclipse-mosquitto:2.0.22
+    image: eclipse-mosquitto:2.0.23
     profiles: [tools]
     entrypoint: ["mosquitto_pub"]
     networks:
