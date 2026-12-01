@@ -479,7 +479,7 @@ services:
       - host
 
   apisix:
-    image: apache/apisix:3.17.0-debian
+    image: apache/apisix:3.21.0-debian
     restart: unless-stopped
     environment:
       APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY:?set APISIX_ADMIN_KEY}
