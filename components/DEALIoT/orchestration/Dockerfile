@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM apache/airflow:3.2.1
+FROM apache/airflow:3.4.0
 
 USER airflow
 
