@@ -2,7 +2,7 @@ name: archideal
 
 services:
   kafka:
-    image: apache/kafka:4.3.1
+    image: apache/kafka:4.4.0
     restart: unless-stopped
     environment:
       CLUSTER_ID: "5L6g3nShT-eMCtK--X86sw"
@@ -34,7 +34,7 @@ services:
       start_period: 30s
 
   kafka-init:
-    image: apache/kafka:4.3.1
+    image: apache/kafka:4.4.0
     restart: "no"
     depends_on:
       kafka:
