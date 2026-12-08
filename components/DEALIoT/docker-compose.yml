@@ -1108,7 +1108,7 @@ services:
         max-file: "3"
 
   seaweedfs-init:
-    image: amazon/aws-cli:2.43.3
+    image: amazon/aws-cli:2.43.5
     container_name: seaweedfs-init
     restart: "no"
     depends_on:
