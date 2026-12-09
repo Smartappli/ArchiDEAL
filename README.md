@@ -87,7 +87,10 @@ The smoke test first registers, updates and retires a device through APISIX, inc
 write that must return `412`, to validate the DEALIoT PostgreSQL migration, persistence and
 concurrency contract. It then publishes GPS and sensor messages over MQTT, waits for the DEALIoT
 bridge to place them on Kafka, verifies DEALData persistence through APISIX, and replays one message
-to confirm idempotency.
+to confirm idempotency. Each local DEALData service verifies that the gateway rejects anonymous
+reads, then reads its own event list through APISIX using a three-minute Django session for a
+temporary staff account with an unusable password. The check removes the session and account
+after each read. Production checks use the operator's OIDC bearer.
 
 ```bash
 make ps

@@ -51,13 +51,21 @@ publish() {
     -q 1 -t "$topic" -m "$payload"
 }
 
+verify_events() {
+  local layer
+  for layer in gps sensor; do
+    docker compose exec -T "dealdata-$layer" python - \
+      --compose-event-layer "$layer" --device-id "$device_id" < scripts/check-architecture.py
+  done
+}
+
 publish "devices/$device_id/gps" "$gps_payload"
 publish "devices/$device_id/sensor" "$sensor_payload"
-python scripts/check-architecture.py --device-id "$device_id"
+verify_events
 
 # A source-provided stable message_id is scoped by the bridge to this device and
 # topic. Replaying the same source event must therefore remain idempotent in DEALData.
 publish "devices/$device_id/gps" "$gps_payload"
-python scripts/check-architecture.py --device-id "$device_id"
+verify_events
 
 echo "ArchiDEAL end-to-end smoke test passed for $device_id."

@@ -78,6 +78,10 @@ image signature and signed `cyclonedx` plus `slsaprovenance1` attestations. Deta
 bundles for the image signature and both attestations are retained as archival copies in the
 evidence package as well as uploaded to the registry.
 
+Each image scan produces one Trivy JSON report. GitHub Code Scanning receives findings of every
+severity from that report. A second conversion of the same report supplies the signed promotion
+evidence and exits with an error on any HIGH or CRITICAL finding, including those without a fix.
+
 Cosign v3 does not expose a local `--bundle` input on image `verify` or
 `verify-attestation`; its source also marks detached-bundle verification for image signatures as
 not implemented. Consequently, the promotion gate verifies the exact digest's signature and
