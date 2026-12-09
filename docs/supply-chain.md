@@ -52,12 +52,19 @@ and confirm that the rendered Kubernetes values use the signed **ArchiDEAL** dig
 
 ### OAuth2 Proxy
 
-The official release and digest for `quay.io/oauth2-proxy/oauth2-proxy:v7.15.6` are recorded in
+The official release and digest for `quay.io/oauth2-proxy/oauth2-proxy` are recorded in
 `deploy/kubernetes/upstream-images.json`. Release configuration checks the publisher, repository,
 version floor and runtime contract. The registry tag must resolve to the digest under review.
 The workflow executes that image's `--help` and checks the authentication, authorization-header,
 cookie and session options used by the deployment. The signed release manifest binds the registry
 proof, runtime output, SBOM, Trivy report and upstream review by hash.
+
+The **Watch official OAuth2 Proxy releases** workflow checks the publisher's latest stable
+release daily at 06:23 UTC and can also be run manually from Actions. It maintains one review
+issue when a newer tag is available. If maintainers close the issue, the workflow waits for
+another stable version before reopening it. Once the reviewed pin catches up, it closes any
+open review. To adopt a release, update both the source release and the official registry
+digest in a pull request and run the existing release checks.
 
 For each first-party digest the workflow additionally produces BuildKit `mode=max` provenance, a
 normalized SLSA provenance predicate, a CycloneDX SBOM, a blocking Trivy SARIF result, a keyless
