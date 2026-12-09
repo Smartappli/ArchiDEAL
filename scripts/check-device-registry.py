@@ -44,7 +44,8 @@ def json_request(
             parsed = json.loads(response_body) if response_body else {}
             return response.status, parsed, dict(response.headers.items())
     except error.HTTPError as exc:
-        response_body = exc.read()
+        with exc:
+            response_body = exc.read()
         if exc.code != expected_error_status:
             detail = response_body.decode("utf-8", errors="replace")
             message = f"{method} {url} returned HTTP {exc.code}: {detail}"

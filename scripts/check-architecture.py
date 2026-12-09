@@ -127,7 +127,8 @@ def http_request(
         with opener.open(request, timeout=5) as response:
             return _decode_response(response)
     except HTTPError as exc:
-        return _decode_response(exc)
+        with exc:
+            return _decode_response(exc)
 
 
 def _same_endpoint(requested_url: str, final_url: str) -> bool:
@@ -140,8 +141,11 @@ def _same_endpoint(requested_url: str, final_url: str) -> bool:
     )
 
 
-def get(url: str):
-    result = http_request(url, headers=request_headers())
+def get(url: str, *, headers: dict[str, str] | None = None):
+    result = http_request(
+        url, headers=request_headers() if headers is None else headers,
+        follow_redirects=False,
+    )
     if not 200 <= result.status < 300:
         raise RuntimeError(
             f"GET {urlsplit(url).path} returned HTTP {result.status}"
@@ -153,12 +157,15 @@ def get(url: str):
     return result.payload
 
 
-def wait_for(url: str, predicate, description: str, timeout: int = 120):
+def wait_for(
+    url: str, predicate, description: str, timeout: int = 120,
+    *, headers: dict[str, str] | None = None,
+):
     deadline = time.monotonic() + timeout
     last_error: Exception | None = None
     while time.monotonic() < deadline:
         try:
-            payload = get(url)
+            payload = get(url, headers=headers)
             if predicate(payload):
                 print(f"ok: {description}")
                 return payload
@@ -246,6 +253,50 @@ def wait_for_events(base_url: str, device_id: str) -> None:
             lambda payload: isinstance(payload, dict) and payload.get("count") == 1,
             f"one persisted {layer} event for {device_id}",
         )
+
+
+def check_compose_event(layer: str, device_id: str) -> None:
+    """Read the protected event list through APISIX from its local Django service."""
+    import django
+    from django.conf import settings
+    from django.contrib.auth import get_user_model, login
+    from django.contrib.sessions.middleware import SessionMiddleware
+    from django.http import HttpRequest
+
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", f"{layer}.settings")
+    django.setup()
+    if not settings.DEBUG or settings.SETTINGS_MODULE != f"{layer}.settings":
+        raise RuntimeError("The Compose event check requires the local layer's debug settings")
+
+    query = urlencode({"device_id": device_id, "limit": 1})
+    url = f"http://apisix:9080/dealdata/{layer}/api/wildfi/{layer}/?{query}"
+    # Match the Host sent to the loopback-only Compose gateway.
+    headers = {"Host": "localhost"}
+    anonymous = http_request(url, headers=headers, follow_redirects=False)
+    if anonymous.status not in {401, 403}:
+        raise RuntimeError(f"Expected anonymous {layer} read to be denied, got HTTP {anonymous.status}")
+
+    request = HttpRequest()
+    SessionMiddleware(lambda _: None).process_request(request)
+    user = get_user_model().objects.create_user(
+        username=f"smoke-{uuid.uuid4().hex}", password=None, is_staff=True,
+    )
+    try:
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        request.session.set_expiry(180)
+        request.session.save()
+        headers = {**headers, "Cookie": f"{settings.SESSION_COOKIE_NAME}={request.session.session_key}"}
+        payload = wait_for(
+            url, lambda result: isinstance(result, dict) and result.get("count", 0) > 0,
+            f"persisted {layer} event for {device_id}", headers=headers,
+        )
+        if payload["count"] != 1:
+            raise RuntimeError(f"expected one {layer} event, found {payload['count']}")
+    finally:
+        try:
+            request.session.flush()
+        finally:
+            user.delete()
 
 
 def production_auth_checks(base_url: str) -> None:
@@ -378,6 +429,10 @@ def main() -> None:
     parser.add_argument("--health-only", action="store_true")
     parser.add_argument("--device-id")
     parser.add_argument(
+        "--compose-event-layer", choices=("gps", "sensor"),
+        help="check one stored event from inside its local Compose service",
+    )
+    parser.add_argument(
         "--exercise-api-ingest",
         action="store_true",
         help="create and replay unique GPS and sensor events through the edge",
@@ -388,6 +443,12 @@ def main() -> None:
         help="require HTTPS and a bearer token file for the protected edge",
     )
     args = parser.parse_args()
+
+    if args.compose_event_layer:
+        if not args.device_id or args.production or args.health_only or args.exercise_api_ingest:
+            parser.error("--compose-event-layer requires --device-id and runs independently")
+        check_compose_event(args.compose_event_layer, args.device_id)
+        return
 
     port = os.environ.get("ARCHIDEAL_HTTP_PORT", "8080")
     base_url = os.environ.get(

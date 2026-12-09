@@ -55,6 +55,15 @@ class CheckArchitectureTests(unittest.TestCase):
 
         self.assertEqual(headers, {"Authorization": "Bearer short-lived-token"})
 
+    def test_event_reader_does_not_forward_its_session_on_redirect(self) -> None:
+        url = "http://apisix:9080/dealdata/gps/api/wildfi/gps/"
+        headers = {"Cookie": "sessionid=test-session"}
+        redirect = self.check.HTTPResult(302, "", url, {"location": "https://identity.test/"})
+        with mock.patch.object(self.check, "http_request", return_value=redirect) as request:
+            with self.assertRaisesRegex(RuntimeError, "HTTP 302"):
+                self.check.get(url, headers=headers)
+        request.assert_called_once_with(url, headers=headers, follow_redirects=False)
+
     def test_ingest_token_is_loaded_from_a_separate_file(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             token_file = Path(directory) / "ingest-token"

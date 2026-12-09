@@ -99,7 +99,7 @@ class ProductionImageContracts(unittest.TestCase):
         self.assertEqual(len(trivy_steps), 7)
         for relative_path, step in trivy_steps:
             with self.subTest(workflow=relative_path, step=step.get("name")):
-                self.assertEqual(step.get("with", {}).get("version"), "v0.72.0")
+                self.assertEqual(step.get("with", {}).get("version"), "v0.77.0")
 
     def test_architecture_smoke_covers_bridge_workspace_and_health_console(self) -> None:
         workflow = yaml.safe_load(

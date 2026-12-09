@@ -126,18 +126,23 @@ jobs:
         with:
           version: v0.77.0
           image-ref: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
-          format: sarif
-          output: trivy-${{ matrix.name }}.sarif
-          exit-code: "1"
+          format: json
+          output: trivy-${{ matrix.name }}.json
+          exit-code: "0"
           ignore-unfixed: false
-          severity: HIGH,CRITICAL
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
           vuln-type: os,library
 
+      - name: Enforce image vulnerability policy
+        env:
+          COMPONENT: ${{ matrix.name }}
+        run: bash scripts/release-image-reports.sh "$COMPONENT"
+
       - name: Upload vulnerability results
-        if: always() && hashFiles(format('trivy-{0}.sarif', matrix.name)) != ''
+        if: always() && hashFiles(format('trivy-all-{0}.sarif', matrix.name)) != ''
         uses: github/codeql-action/upload-sarif@7188fc363630916deb702c7fdcf4e481b751f97a # releases/v4
         with:
-          sarif_file: trivy-${{ matrix.name }}.sarif
+          sarif_file: trivy-all-${{ matrix.name }}.sarif
           category: trivy-image-${{ matrix.name }}
 
       - name: Generate CycloneDX evidence
@@ -409,18 +414,23 @@ jobs:
         with:
           version: v0.77.0
           image-ref: ${{ steps.upstream.outputs.image }}
-          format: sarif
-          output: trivy-${{ matrix.name }}.sarif
-          exit-code: "1"
+          format: json
+          output: trivy-${{ matrix.name }}.json
+          exit-code: "0"
           ignore-unfixed: false
-          severity: HIGH,CRITICAL
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
           vuln-type: os,library
 
+      - name: Enforce image vulnerability policy
+        env:
+          COMPONENT: ${{ matrix.name }}
+        run: bash scripts/release-image-reports.sh "$COMPONENT"
+
       - name: Upload upstream vulnerability results
-        if: always() && hashFiles(format('trivy-{0}.sarif', matrix.name)) != ''
+        if: always() && hashFiles(format('trivy-all-{0}.sarif', matrix.name)) != ''
         uses: github/codeql-action/upload-sarif@7188fc363630916deb702c7fdcf4e481b751f97a # releases/v4
         with:
-          sarif_file: trivy-${{ matrix.name }}.sarif
+          sarif_file: trivy-all-${{ matrix.name }}.sarif
           category: trivy-upstream-${{ matrix.name }}
 
       - name: Generate independent upstream CycloneDX evidence

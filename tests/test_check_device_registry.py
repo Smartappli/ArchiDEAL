@@ -46,6 +46,7 @@ class CheckDeviceRegistryTests(unittest.TestCase):
 
         self.assertEqual(status, HTTPStatus.PRECONDITION_FAILED)
         self.assertEqual(payload, {"error": "device_revision_conflict"})
+        self.assertTrue(response.closed)
 
     def test_redirects_are_rejected_before_an_operator_bearer_can_be_forwarded(
         self,

@@ -50,7 +50,8 @@ describe("fetchModuleConnection", () => {
     [{ checks: [] }, "checks is missing or empty"],
     [{ scope: { required: ["kafka"] } }, "scope is missing or invalid"],
     [{ checks: [{ id: " ", status: "healthy" }] }, "a component check has no valid id"],
-    [{ checks: [{ id: "kafka", status: "unknown" }] }, "a component check has an invalid status"],
+    [{ checks: [{ id: "kafka", status: "not-a-component-status" }] }, "a component check has an invalid status"],
+    [{ checks: [{ id: "kafka", status: "unknown" }] }, "summary does not match component checks"],
     [{ summary: { healthy: -1 } }, "summary contains an invalid status count"],
     [{ summary: { healthy: 2 } }, "summary does not match component checks"],
   ] as const)("reports a contract failure for an inconsistent health summary (%j)", async (change, reason) => {
@@ -68,6 +69,20 @@ describe("fetchModuleConnection", () => {
     expect(connection.probes[0]).toMatchObject({
       status: "attention", validationIssue: "contract", detail: `Health contract not validated: ${reason}`,
     });
+  });
+
+  it("shows a correctly reported unknown component as needing attention", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({
+      checked_at: "2026-07-19T00:00:00Z",
+      summary: { unknown: 1 },
+      checks: [{ id: "kafka", status: "unknown" }],
+      scope: { required: ["kafka"], optional: [], excluded: [] },
+    })));
+    const connection = await fetchModuleConnection(runtimeConfig({
+      probes: [{ id: "components", label: "Components", path: "/health", healthContract: { kind: "component-summary" } }],
+    }));
+    expect(connection.probes[0]).toMatchObject({ status: "attention", detail: "1 unknown" });
+    expect(connection.probes[0].validationIssue).toBeUndefined();
   });
 
   it("classifies probe payloads and delegates authentication to the same-origin session", async () => {
