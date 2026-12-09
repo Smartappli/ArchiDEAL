@@ -73,12 +73,14 @@ class ApisixHealthTests(unittest.TestCase):
         _MetricsHandler.reachable = False
         with self.assertRaises(HTTPError) as raised:
             urlopen(f"http://{host}:{port}/readyz", timeout=2)
-        self.assertEqual(raised.exception.code, 503)
+        with raised.exception as response:
+            self.assertEqual(response.code, 503)
         with urlopen(f"http://{host}:{port}/healthz", timeout=2) as response:
             self.assertEqual(response.status, 200)
         with self.assertRaises(HTTPError) as raised:
             urlopen(f"http://{host}:{port}/metrics", timeout=2)
-        self.assertEqual(raised.exception.code, 404)
+        with raised.exception as response:
+            self.assertEqual(response.code, 404)
 
     def test_metric_parser_requires_an_exact_finite_reachable_sample(self) -> None:
         self.assertTrue(self.health.etcd_is_reachable(b"apisix_etcd_reachable 1\n"))
