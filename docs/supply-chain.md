@@ -1,7 +1,7 @@
 # Production supply-chain contract
 
 Production promotion accepts one signed release record containing exactly the ten images used by
-the Kubernetes values file. Eight are built by ArchiDEAL and two are upstream runtime images. A
+the Kubernetes values file. ArchiDEAL builds nine of them, including the APISIX gateway. The tenth is the official oauth2-proxy image. A
 digest alone is not a release authorization.
 
 ## Trust root
@@ -29,48 +29,29 @@ required checks.
 
 ## Upstream inputs
 
-The reviewed upstream coordinates are immutable, version-controlled entries in
-`deploy/kubernetes/upstream-images.json`; the release does not depend on mutable or absent GitHub
-repository variables. The current pins select APISIX 3.21.0 from `apache/apisix:3.21.0-debian`
-and oauth2-proxy v7.15.6 from `quay.io/oauth2-proxy/oauth2-proxy:v7.15.6`, always by their complete
-multi-platform manifest digest.
+### APISIX gateway
 
-The `Validate release configuration` job runs before any first-party build or upstream scan. It
-fails explicitly if either required image is absent, uses a zero placeholder, does not have a
-lowercase SHA-256 digest, selects the wrong repository or release URL, falls below the policy
-floor, or names an unsupported runtime contract. Such a failure is an operator/configuration
-blocker: development validation may remain green, but no production release evidence is emitted.
+ArchiDEAL builds `ghcr.io/smartappli/archideal-apisix` from the official Apache
+`apache/apisix:3.21.0-ubuntu` image. The Dockerfile pins the registry digest and installs the
+Ubuntu security updates for `libc6` and `libc-bin`. The build verifies both installed versions
+are at least `2.39-0ubuntu8.13` and switches back to UID/GID `636:636`. The entrypoint and
+APISIX configuration paths come from the official image.
 
-Upgrade a pin only through a reviewed commit to `upstream-images.json`; update
-`supply-chain-policy.yaml` in the same change if the approved repository, minimum version or
-runtime contract also changes. Before merging, review the upstream release and build repositories
-and confirm the official tag's registry manifest digest.
-The workflow then independently repeats the tag-to-digest binding, runtime contract and blocking
-vulnerability scan; a checked-in digest does not bypass those controls.
+Compose builds the same Dockerfile for the end-to-end gateway tests. The release workflow checks
+the official tag against the base digest recorded in `deploy/kubernetes/supply-chain-policy.yaml`.
+It runs `apisix version` as UID/GID `636:636` on the **built image**, scans that digest and signs it
+along with its SBOM and provenance. The provenance identifies the Apache base and the ArchiDEAL
+commit. When updating APISIX, review the Apache release, update the Dockerfile and policy together,
+and confirm that the rendered Kubernetes values use the signed **ArchiDEAL** digest.
 
-The two upstream publishers are not assumed to provide a compatible Cosign identity. The release
-workflow therefore applies an explicit compensating contract to the exact upstream digests. Only
-stable semantic source tags at or above the policy floor are accepted. The approved image tag is
-derived rather than supplied independently: APISIX uses the source tag plus `-debian`, while
-oauth2-proxy uses the source tag unchanged. `docker buildx imagetools inspect` resolves that tag
-over the registry API, and the release fails unless the returned manifest digest is the exact
-digest that is subsequently scanned and promoted. The registry manifest, derived tag, source
-release and immutable reference are stored in `registry-tag-proof-<component>.json`; its SHA-256
-is part of the signed release manifest.
+### OAuth2 Proxy
 
-The workflow also executes each immutable `linux/amd64` image before authorization. APISIX must
-run `apisix version` successfully as UID/GID `636:636` and report the selected release version.
-The oauth2-proxy `--help` output must expose every command-line option configured by the runtime,
-including the authentication, authorization-header, cookie and session controls. In particular,
-this covers `trusted-proxy-ip`, `skip-auth-route`,
-`bearer-token-login-fallback`, `extra-jwt-issuers` and `session-store-type`. That bounded output is
-retained and hashed into the signed manifest, and the promotion verifier rechecks it. Trivy
-independently blocks every detected HIGH or CRITICAL
-OS/library vulnerability, a CycloneDX SBOM is generated, and an upstream-review record captures
-the contract. A release owner must still review the upstream release notes and source/build
-repository relationship. If an upstream project publishes cryptographic provenance in the
-future, add its precise identity to the policy; never weaken verification with a wildcard identity
-or an `insecure-ignore-*` option.
+The official release and digest for `quay.io/oauth2-proxy/oauth2-proxy:v7.15.6` are recorded in
+`deploy/kubernetes/upstream-images.json`. Release configuration checks the publisher, repository,
+version floor and runtime contract. The registry tag must resolve to the digest under review.
+The workflow executes that image's `--help` and checks the authentication, authorization-header,
+cookie and session options used by the deployment. The signed release manifest binds the registry
+proof, runtime output, SBOM, Trivy report and upstream review by hash.
 
 For each first-party digest the workflow additionally produces BuildKit `mode=max` provenance, a
 normalized SLSA provenance predicate, a CycloneDX SBOM, a blocking Trivy SARIF result, a keyless
@@ -141,9 +122,9 @@ following are true:
   signature/attestation archive has the expected Sigstore bundle structure;
 - SBOMs are CycloneDX JSON and HIGH/CRITICAL Trivy SARIF results are empty;
 - first-party provenance describes the exact repository, commit, workflow, build context and run;
-- all eight first-party registry signatures and both signed attestations verify with Cosign;
-- both upstream review records meet their version floor and official release coordinates;
-- each approved upstream source tag resolves through the registry to the exact scanned digest;
+- all nine first-party registry signatures and both signed attestations verify with Cosign;
+- the oauth2-proxy review and APISIX base records meet their version floors and identify their official releases;
+- the registry proofs bind oauth2-proxy to its deployment digest and the official APISIX base to the digest used to build the gateway;
 - the retained APISIX non-root version result and oauth2-proxy security-option help output satisfy
   the policy's runtime contract.
 

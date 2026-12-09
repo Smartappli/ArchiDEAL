@@ -64,8 +64,8 @@ Run component tests, root validation and the end-to-end smoke test before creati
 Nested `.github/workflows` files under `components/` are retained as provenance but are not executed
 by GitHub; root workflows are authoritative.
 
-The authoritative `Release images` workflow assembles a signed record for all eight first-party
-images and the two approved upstream images. Its reviewed immutable upstream pins, fail-fast
+The authoritative `Release images` workflow assembles a signed record for the nine first-party
+images, including the patched APISIX runtime, and the approved oauth2-proxy image. Its reviewed immutable upstream pins, fail-fast
 configuration gate, evidence contract and retention procedure are described in
 [supply-chain.md](supply-chain.md). Do not construct a production release manifest by hand or
 replace a reviewed digest with a tag.
@@ -84,7 +84,7 @@ copy its `releaseId` into `RELEASE_ID` and its ten image references exactly from
 Release manifest. Download and extract
 that release's `release-evidence.tar.gz` as shown in [supply-chain.md](supply-chain.md), then use the
 ordered deployer. It verifies the Sigstore release bundle, evidence hashes/content, repository
-allowlist, eight first-party signatures and attestations before it renders or calls kubectl. It then
+allowlist, nine first-party signatures and attestations before it renders or calls kubectl. It then
 performs client-side and server-side admission checks, waits for secrets and the Kafka contract,
 runs migrations, rolls out every controller, bootstraps APISIX, and only then promotes the public
 Ingress and runs an authenticated smoke check:

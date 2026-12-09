@@ -10,14 +10,13 @@ release:
 images:
   IMAGE_APISIX:
     component: apisix
-    kind: upstream
-    repository: apache/apisix
-    sourceRepository: https://github.com/apache/apisix
-    buildRepository: https://github.com/apache/apisix-docker
-    sourceReleasePrefix: https://github.com/apache/apisix/releases/tag/
-    minimumVersion: "3.14.1"
-    imageTagSuffix: -debian
-    runtimeContract: apisix-version-non-root-v1
+    kind: first-party
+    repository: ghcr.io/smartappli/archideal-apisix
+    context: ./deploy/apisix-runtime
+    dockerfile: ./deploy/apisix-runtime/Dockerfile
+    upstreamBase:
+      reference: apache/apisix@sha256:398ded33cde36b60ca7f5dd58e8d8132b41afffaf7ac4bb72db8491fc316fe55
+      sourceRelease: https://github.com/apache/apisix/releases/tag/3.21.0
   IMAGE_OAUTH2_PROXY:
     component: oauth2-proxy
     kind: upstream

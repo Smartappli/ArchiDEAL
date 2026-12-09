@@ -479,7 +479,9 @@ services:
       - host
 
   apisix:
-    image: apache/apisix:3.21.0-debian
+    image: archideal/apisix:${ARCHIDEAL_IMAGE_TAG:-dev}
+    build:
+      context: ./deploy/apisix-runtime
     restart: unless-stopped
     environment:
       APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY:?set APISIX_ADMIN_KEY}

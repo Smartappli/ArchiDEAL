@@ -6,6 +6,7 @@ on:
     paths:
       - "components/**"
       - "deploy/apisix/**"
+      - "deploy/apisix-runtime/**"
       - "deploy/kubernetes/**"
       - "scripts/validate-monorepo.py"
       - "scripts/release-upstream-config.py"
@@ -20,6 +21,7 @@ on:
     paths:
       - "components/**"
       - "deploy/apisix/**"
+      - "deploy/apisix-runtime/**"
       - "deploy/kubernetes/**"
       - "scripts/validate-monorepo.py"
       - "scripts/release-upstream-config.py"

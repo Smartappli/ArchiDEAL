@@ -21,6 +21,7 @@ from typing import Any
 
 import yaml
 
+import apisix_base
 import render as renderer
 
 
@@ -36,11 +37,6 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 REVISION = re.compile(r"^[0-9a-f]{40}$")
 STABLE_VERSION = re.compile(r"^v?([0-9]+)\.([0-9]+)\.([0-9]+)$")
 UPSTREAM_POLICY_FLOORS = {
-    "IMAGE_APISIX": {
-        "minimumVersion": "3.14.1",
-        "imageTagSuffix": "-debian",
-        "runtimeContract": "apisix-version-non-root-v1",
-    },
     "IMAGE_OAUTH2_PROXY": {
         "minimumVersion": "7.15.3",
         "imageTagSuffix": "",
@@ -192,7 +188,11 @@ def load_policy(path: Path) -> dict[str, Any]:
             required |= {"context", "dockerfile"}
         else:
             fail(f"policy.images.{values_key}.kind is invalid.")
+        if values_key == "IMAGE_APISIX":
+            required.add("upstreamBase")
         image = require_keys(image, required, f"policy.images.{values_key}")
+        if values_key == "IMAGE_APISIX":
+            apisix_base.validate_base(image, path.parents[2])
         component = image["component"]
         if (
             not isinstance(component, str)
@@ -338,6 +338,7 @@ def validate_upstream_runtime_output(
     contract: str,
     release_version: str,
     label: str,
+    final_reference: str | None = None,
 ) -> None:
     if path.stat().st_size == 0 or path.stat().st_size > 1024 * 1024:
         fail(f"{label} has an invalid size.")
@@ -346,10 +347,10 @@ def validate_upstream_runtime_output(
     except UnicodeDecodeError:
         fail(f"{label} is not UTF-8 text.")
     if contract == "apisix-version-non-root-v1":
-        if not re.search(
-            rf"(?<![0-9]){re.escape(release_version)}(?![0-9])",
-            output,
-        ):
+        lines = output.splitlines()
+        if final_reference is None or lines[:2] != [f"image={final_reference}", "user=636:636"]:
+            fail(f"{label} does not describe the published non-root runtime image.")
+        if release_version not in lines[2:]:
             fail(f"{label} does not report the approved APISIX version.")
         return
     if contract == "oauth2-proxy-sensitive-flags-v1":
@@ -521,7 +522,7 @@ def validate_manifest(
                     "signatureBundle",
                     "sbomAttestationBundle",
                     "provenanceAttestationBundle",
-                },
+                } | ({"registryTagProof", "runtimeOutput"} if values_key == "IMAGE_APISIX" else set()),
                 f"{values_key}.evidence",
             )
             if evidence["signature"] != {
@@ -609,6 +610,33 @@ def validate_manifest(
                 f"https://github.com/{manifest['repository']}/actions/runs/"
                 f"{workflow['runId']}/attempts/{workflow['runAttempt']}"
             )
+            dependencies = [{
+                "uri": f"git+https://github.com/{manifest['repository']}",
+                "digest": {"gitCommit": manifest["revision"]},
+            }]
+            if values_key == "IMAGE_APISIX":
+                base = image_policy["upstreamBase"]
+                version = base["sourceRelease"].removeprefix(apisix_base.VERSION_PREFIX)
+                tag = version + "-ubuntu"
+                dependencies.append({
+                    "uri": f"pkg:docker/apache/apisix@{tag}",
+                    "digest": {"sha256": base["reference"].split("@sha256:")[1]},
+                })
+                proof = resolve_evidence(
+                    evidence_dir, evidence["registryTagProof"], "APISIX base tag proof", used_evidence
+                )
+                validate_registry_tag_proof(
+                    proof, component=entry["component"], reference=base["reference"],
+                    source_release=base["sourceRelease"], source_tag=version,
+                    approved_tag=tag, repository="apache/apisix", label="APISIX base tag proof",
+                )
+                runtime = resolve_evidence(
+                    evidence_dir, evidence["runtimeOutput"], "APISIX final runtime output", used_evidence
+                )
+                validate_upstream_runtime_output(
+                    runtime, contract="apisix-version-non-root-v1", release_version=version,
+                    label="APISIX final runtime output", final_reference=entry["reference"],
+                )
             if (
                 build_definition["buildType"]
                 != "https://github.com/Attestations/GitHubActionsWorkflow@v1"
@@ -622,13 +650,7 @@ def validate_manifest(
                     "platform": "linux/amd64",
                 }
                 or build_definition["internalParameters"] != {}
-                or build_definition["resolvedDependencies"]
-                != [
-                    {
-                        "uri": f"git+https://github.com/{manifest['repository']}",
-                        "digest": {"gitCommit": manifest["revision"]},
-                    }
-                ]
+                or build_definition["resolvedDependencies"] != dependencies
                 or run_details
                 != {
                     "builder": {
@@ -949,7 +971,7 @@ def main() -> int:
     )
     print(
         "Verified signed release "
-        f"{manifest['revision']} with 8 first-party and 2 upstream images."
+        f"{manifest['revision']} with 9 first-party images and 1 upstream image."
     )
     return 0
 

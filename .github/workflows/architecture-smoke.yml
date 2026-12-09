@@ -74,6 +74,16 @@ jobs:
           vuln-type: os,library
       - name: Run end-to-end smoke test
         run: ./scripts/smoke-architecture.sh
+      - name: Enforce APISIX image vulnerability policy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          image-ref: archideal/apisix:dev
+          format: table
+          exit-code: "1"
+          ignore-unfixed: false
+          severity: HIGH,CRITICAL
+          vuln-type: os,library
       - name: Show status
         if: always()
         run: docker compose ps --all

@@ -108,12 +108,13 @@ class ReleaseVerifierTests(unittest.TestCase):
             matrix = json.loads(output.read_text(encoding="utf-8").split("=", 1)[1])
             self.assertEqual(
                 {item["values_key"] for item in matrix["include"]},
-                {"IMAGE_APISIX", "IMAGE_OAUTH2_PROXY"},
+                {"IMAGE_OAUTH2_PROXY"},
             )
 
     def test_upstream_pin_validator_rejects_placeholder_digest(self) -> None:
         payload = json.loads(UPSTREAM_CONFIG.read_text(encoding="utf-8"))
-        payload["images"][0]["image"] = "apache/apisix@sha256:" + "0" * 64
+        image = payload["images"][0]
+        image["image"] = image["expected_repository"] + "@sha256:" + "0" * 64
         with tempfile.TemporaryDirectory() as directory:
             invalid = Path(directory) / "upstream-images.json"
             invalid.write_text(json.dumps(payload), encoding="utf-8")
@@ -140,9 +141,12 @@ class ReleaseVerifierTests(unittest.TestCase):
 
     def test_upstream_workflow_performs_registry_and_runtime_checks(self) -> None:
         workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+        proof_script = "scripts/registry-tag-proof.sh"
+        self.assertIn(proof_script, workflow)
+        registry_check = (ROOT / proof_script).read_text(encoding="utf-8")
+        self.assertIn("docker buildx imagetools inspect", registry_check)
+        self.assertIn("--format '{{json .Manifest}}'", registry_check)
         for required in (
-            "docker buildx imagetools inspect",
-            "--format '{{json .Manifest}}'",
             "--user 636:636",
             "--entrypoint apisix",
             "trusted-proxy-ip skip-auth-route bearer-token-login-fallback",
@@ -179,6 +183,9 @@ class ReleaseVerifierTests(unittest.TestCase):
         source_policy = source_root / "deploy/kubernetes/supply-chain-policy.yaml"
         source_policy.parent.mkdir(parents=True)
         shutil.copyfile(POLICY, source_policy)
+        dockerfile = Path(policy["images"]["IMAGE_APISIX"]["dockerfile"])
+        (source_root / dockerfile).parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / dockerfile, source_root / dockerfile)
         for command in (
             ["git", "init", "--quiet", str(source_root)],
             ["git", "-C", str(source_root), "config", "user.name", "Release Test"],
@@ -244,6 +251,26 @@ class ReleaseVerifierTests(unittest.TestCase):
             used_files[name] = hashlib.sha256(path.read_bytes()).hexdigest()
             return {"file": name, "sha256": used_files[name]}
 
+        def registry_proof(component: str, reference: str, source_release: str, tag: str):
+            repository, digest = reference.split("@")
+            return evidence(f"registry-tag-proof-{component}.json", {
+                "schemaVersion": "archideal.registry-tag-proof/v1",
+                "component": component,
+                "sourceRelease": source_release,
+                "sourceTag": source_release.rsplit("/", 1)[1],
+                "approvedImageTag": tag,
+                "taggedReference": f"{repository}:{tag}",
+                "resolvedDigest": digest,
+                "immutableReference": reference,
+                "registryManifest": {
+                    "schemaVersion": 2,
+                    "mediaType": "application/vnd.oci.image.index.v1+json",
+                    "digest": digest,
+                    "size": 1234,
+                    "manifests": [],
+                },
+            })
+
         workflow = {
             "path": ".github/workflows/release-images.yml",
             "ref": "refs/heads/main",
@@ -271,6 +298,27 @@ class ReleaseVerifierTests(unittest.TestCase):
                 },
             )
             if image_policy["kind"] == "first-party":
+                dependencies = [{
+                    "uri": "git+https://github.com/Smartappli/ArchiDEAL",
+                    "digest": {"gitCommit": revision},
+                }]
+                base_evidence = {}
+                if values_key == "IMAGE_APISIX":
+                    base = image_policy["upstreamBase"]
+                    version = base["sourceRelease"].rsplit("/", 1)[1]
+                    tag = f"{version}-ubuntu"
+                    repository, digest = base["reference"].split("@sha256:")
+                    dependencies.append({
+                        "uri": f"pkg:docker/{repository}@{tag}",
+                        "digest": {"sha256": digest},
+                    })
+                    base_evidence["registryTagProof"] = registry_proof(
+                        component, base["reference"], base["sourceRelease"], tag,
+                    )
+                    base_evidence["runtimeOutput"] = text_evidence(
+                        f"runtime-output-{component}.txt",
+                        f"image={values[values_key]}\nuser=636:636\n{version}\n",
+                    )
                 provenance = evidence(
                     f"provenance-{component}.json",
                     {
@@ -288,12 +336,7 @@ class ReleaseVerifierTests(unittest.TestCase):
                                 "platform": "linux/amd64",
                             },
                             "internalParameters": {},
-                            "resolvedDependencies": [
-                                {
-                                    "uri": "git+https://github.com/Smartappli/ArchiDEAL",
-                                    "digest": {"gitCommit": revision},
-                                }
-                            ],
+                            "resolvedDependencies": dependencies,
                         },
                         "runDetails": {
                             "builder": {
@@ -371,6 +414,7 @@ class ReleaseVerifierTests(unittest.TestCase):
                             "signatureBundle": signature_bundle,
                             "sbomAttestationBundle": sbom_bundle,
                             "provenanceAttestationBundle": provenance_bundle,
+                            **base_evidence,
                         },
                     }
                 )
@@ -380,77 +424,50 @@ class ReleaseVerifierTests(unittest.TestCase):
                     source_tag = "v" + source_tag
                 source_release = image_policy["sourceReleasePrefix"] + source_tag
                 approved_tag = source_tag + image_policy["imageTagSuffix"]
-                resolved_digest = "sha256:" + values[values_key].rsplit(
-                    "@sha256:", 1
-                )[1]
-                registry_tag_proof = evidence(
-                    f"registry-tag-proof-{component}.json",
-                    {
-                        "schemaVersion": "archideal.registry-tag-proof/v1",
-                        "component": component,
-                        "sourceRelease": source_release,
-                        "sourceTag": source_tag,
-                        "approvedImageTag": approved_tag,
-                        "taggedReference": (
-                            f"{image_policy['repository']}:{approved_tag}"
-                        ),
-                        "resolvedDigest": resolved_digest,
-                        "immutableReference": values[values_key],
-                        "registryManifest": {
-                            "schemaVersion": 2,
-                            "mediaType": "application/vnd.oci.image.index.v1+json",
-                            "digest": resolved_digest,
-                            "size": 1234,
-                            "manifests": [],
-                        },
-                    },
+                registry_tag_proof = registry_proof(
+                    component, values[values_key], source_release, approved_tag,
                 )
-                if values_key == "IMAGE_APISIX":
-                    runtime_content = (
-                        f"Apache APISIX version {image_policy['minimumVersion']}\n"
+                runtime_content = "\n".join(
+                    f"      --{flag} value"
+                    for flag in (
+                        "provider",
+                        "oidc-issuer-url",
+                        "oidc-groups-claim",
+                        "oidc-extra-audience",
+                        "allowed-group",
+                        "scope",
+                        "code-challenge-method",
+                        "email-domain",
+                        "reverse-proxy",
+                        "upstream",
+                        "http-address",
+                        "metrics-address",
+                        "redirect-url",
+                        "proxy-prefix",
+                        "skip-provider-button",
+                        "silence-ping-logging",
+                        "trusted-proxy-ip",
+                        "skip-auth-route",
+                        "bearer-token-login-fallback",
+                        "extra-jwt-issuers",
+                        "session-store-type",
+                        "skip-jwt-bearer-tokens",
+                        "pass-authorization-header",
+                        "set-authorization-header",
+                        "pass-access-token",
+                        "set-xauthrequest",
+                        "pass-user-headers",
+                        "cookie-name",
+                        "cookie-path",
+                        "cookie-secure",
+                        "cookie-httponly",
+                        "cookie-samesite",
+                        "cookie-refresh",
+                        "cookie-expire",
+                        "cookie-csrf-per-request",
+                        "cookie-csrf-expire",
                     )
-                else:
-                    runtime_content = "\n".join(
-                        f"      --{flag} value"
-                        for flag in (
-                            "provider",
-                            "oidc-issuer-url",
-                            "oidc-groups-claim",
-                            "oidc-extra-audience",
-                            "allowed-group",
-                            "scope",
-                            "code-challenge-method",
-                            "email-domain",
-                            "reverse-proxy",
-                            "upstream",
-                            "http-address",
-                            "metrics-address",
-                            "redirect-url",
-                            "proxy-prefix",
-                            "skip-provider-button",
-                            "silence-ping-logging",
-                            "trusted-proxy-ip",
-                            "skip-auth-route",
-                            "bearer-token-login-fallback",
-                            "extra-jwt-issuers",
-                            "session-store-type",
-                            "skip-jwt-bearer-tokens",
-                            "pass-authorization-header",
-                            "set-authorization-header",
-                            "pass-access-token",
-                            "set-xauthrequest",
-                            "pass-user-headers",
-                            "cookie-name",
-                            "cookie-path",
-                            "cookie-secure",
-                            "cookie-httponly",
-                            "cookie-samesite",
-                            "cookie-refresh",
-                            "cookie-expire",
-                            "cookie-csrf-per-request",
-                            "cookie-csrf-expire",
-                        )
-                    ) + "\n"
+                ) + "\n"
                 runtime_output = text_evidence(
                     f"runtime-output-{component}.txt", runtime_content
                 )
@@ -592,12 +609,21 @@ class ReleaseVerifierTests(unittest.TestCase):
             result = self.verify(fixture)
             self.assertEqual(result.returncode, 0, result.stderr)
             commands = fixture["cosign_log"].read_text(encoding="utf-8").splitlines()
-        self.assertEqual(len(commands), 25)
+            apisix = yaml.safe_load(fixture["values"].read_text(encoding="utf-8"))["IMAGE_APISIX"]
+            apisix_commands = [line for line in commands if line.split()[-1] == apisix]
+            self.assertEqual(len(apisix_commands), 3)
+            self.assertTrue(any(line.startswith("verify ") for line in apisix_commands))
+            for predicate in ("cyclonedx", "slsaprovenance1"):
+                self.assertTrue(any(
+                    line.startswith("verify-attestation ") and f"--type {predicate} " in line
+                    for line in apisix_commands
+                ))
+        self.assertEqual(len(commands), 28)
         self.assertEqual(sum(command.startswith("verify-blob ") for command in commands), 1)
-        self.assertEqual(sum(command.startswith("verify ") for command in commands), 8)
+        self.assertEqual(sum(command.startswith("verify ") for command in commands), 9)
         self.assertEqual(
             sum(command.startswith("verify-attestation ") for command in commands),
-            16,
+            18,
         )
         self.assertIn(" --bundle ", f" {commands[0]} ")
         for command in commands[1:]:
@@ -613,11 +639,11 @@ class ReleaseVerifierTests(unittest.TestCase):
                 self.assertIn(claim, command)
         self.assertEqual(
             sum("--type cyclonedx" in command for command in commands),
-            8,
+            9,
         )
         self.assertEqual(
             sum("--type slsaprovenance1" in command for command in commands),
-            8,
+            9,
         )
 
     def test_rejects_values_digest_not_in_signed_manifest(self) -> None:
@@ -744,6 +770,60 @@ class ReleaseVerifierTests(unittest.TestCase):
             result = self.verify(fixture)
         self.assertEqual(result.returncode, 2)
         self.assertIn("trusted-proxy-ip", result.stderr)
+
+    def test_rejects_apisix_provenance_naming_the_final_digest_as_its_base(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self.build_release(Path(directory))
+            provenance = json.loads(
+                (fixture["evidence"] / "provenance-apisix.json").read_text(encoding="utf-8")
+            )
+            values = yaml.safe_load(fixture["values"].read_text(encoding="utf-8"))
+            final_digest = values["IMAGE_APISIX"].split("@sha256:")[1]
+            base = next(
+                item for item in provenance["buildDefinition"]["resolvedDependencies"]
+                if item["uri"].startswith("pkg:docker/apache/apisix@")
+            )
+            self.assertNotEqual(base["digest"]["sha256"], final_digest)
+            base["digest"]["sha256"] = final_digest
+            self.replace_signed_evidence(
+                fixture, values_key="IMAGE_APISIX", evidence_key="provenance",
+                content=json.dumps(provenance),
+            )
+            result = self.verify(fixture)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("provenance", result.stderr)
+
+    def test_rejects_apisix_runtime_with_wrong_version(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self.build_release(Path(directory))
+            receipt = (fixture["evidence"] / "runtime-output-apisix.txt").read_text(
+                encoding="utf-8"
+            ).splitlines()
+            self.replace_signed_evidence(
+                fixture, values_key="IMAGE_APISIX", evidence_key="runtimeOutput",
+                content="\n".join([*receipt[:2], "0.1.0", ""]),
+            )
+            result = self.verify(fixture)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("approved APISIX version", result.stderr)
+
+    def test_rejects_apisix_runtime_receipt_for_the_base_image_or_root_user(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self.build_release(Path(directory))
+            receipt = (fixture["evidence"] / "runtime-output-apisix.txt").read_text(
+                encoding="utf-8"
+            ).splitlines()
+            policy = yaml.safe_load(POLICY.read_text(encoding="utf-8"))
+            base = policy["images"]["IMAGE_APISIX"]["upstreamBase"]["reference"]
+            for image, user in ((f"image={base}", receipt[1]), (receipt[0], "user=0:0")):
+                with self.subTest(image=image, user=user):
+                    self.replace_signed_evidence(
+                        fixture, values_key="IMAGE_APISIX", evidence_key="runtimeOutput",
+                        content="\n".join([image, user, *receipt[2:], ""]),
+                    )
+                    result = self.verify(fixture)
+                    self.assertEqual(result.returncode, 2, result.stdout)
+                    self.assertIn("APISIX", result.stderr)
 
     def test_rejects_upstream_source_below_minimum(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

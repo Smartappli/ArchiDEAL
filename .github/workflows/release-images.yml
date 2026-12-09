@@ -48,6 +48,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - name: apisix
+            values_key: IMAGE_APISIX
+            context: ./deploy/apisix-runtime
+            dockerfile: ./deploy/apisix-runtime/Dockerfile
           - name: mqtt-kafka-bridge
             values_key: IMAGE_MQTT_KAFKA_BRIDGE
             context: ./components/DEALIoT
@@ -106,6 +110,26 @@ jobs:
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "reference=${image}:${tag}" >> "$GITHUB_OUTPUT"
 
+      - name: Read the reviewed APISIX Dockerfile and base
+        if: matrix.values_key == 'IMAGE_APISIX'
+        id: base
+        run: |
+          python3 -m venv "$RUNNER_TEMP/apisix-policy"
+          python="$RUNNER_TEMP/apisix-policy/bin/python"
+          "$python" -m pip install --only-binary=:all: PyYAML==6.0.4
+          "$python" deploy/kubernetes/apisix_base.py --github-output "$GITHUB_OUTPUT"
+
+      - name: Bind the official APISIX base tag to its immutable digest
+        if: matrix.values_key == 'IMAGE_APISIX'
+        env:
+          COMPONENT: apisix
+          IMAGE: ${{ steps.base.outputs.image }}
+          SOURCE_RELEASE: https://github.com/apache/apisix/releases/tag/${{ steps.base.outputs.version }}
+          SOURCE_TAG: ${{ steps.base.outputs.version }}
+          APPROVED_TAG: ${{ steps.base.outputs.version }}-ubuntu
+          EXPECTED_REPOSITORY: apache/apisix
+        run: bash scripts/registry-tag-proof.sh
+
       - name: Build and push with BuildKit attestations
         id: build
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
@@ -120,6 +144,17 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           sbom: true
           provenance: mode=max
+
+      - name: Verify the hardened APISIX runtime by its published digest
+        if: matrix.values_key == 'IMAGE_APISIX'
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
+          RELEASE_VERSION: ${{ steps.base.outputs.version }}
+        run: |
+          printf 'image=%s\nuser=636:636\n' "$IMAGE" > runtime-output-apisix.txt
+          docker run --rm --platform linux/amd64 --user 636:636 \
+            --entrypoint apisix "$IMAGE" version >> runtime-output-apisix.txt 2>&1
+          grep -Fx "$RELEASE_VERSION" runtime-output-apisix.txt
 
       - name: Scan the published digest
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -143,7 +178,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@7188fc363630916deb702c7fdcf4e481b751f97a # releases/v4
         with:
           sarif_file: trivy-all-${{ matrix.name }}.sarif
-          category: trivy-image-${{ matrix.name }}
+          category: ${{ matrix.name == 'apisix' && 'trivy-upstream-apisix' || format('trivy-image-{0}', matrix.name) }}
 
       - name: Generate CycloneDX evidence
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -163,10 +198,14 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
           CONTEXT: ${{ matrix.context }}
           DOCKERFILE: ${{ matrix.dockerfile }}
+          BASE_IMAGE: ${{ steps.base.outputs.image }}
+          BASE_VERSION: ${{ steps.base.outputs.version }}
         run: |
           jq -n \
             --arg repository "$GITHUB_REPOSITORY" \
             --arg revision "$GITHUB_SHA" \
+            --arg base_image "$BASE_IMAGE" \
+            --arg base_version "$BASE_VERSION" \
             --arg context "$CONTEXT" \
             --arg dockerfile "$DOCKERFILE" \
             --arg run_id "$GITHUB_RUN_ID" \
@@ -183,10 +222,13 @@ jobs:
                   platform: "linux/amd64"
                 },
                 internalParameters: {},
-                resolvedDependencies: [{
+                resolvedDependencies: ([{
                   uri: ("git+https://github.com/" + $repository),
                   digest: {gitCommit: $revision}
-                }]
+                }] + (if $base_image != "" then [{
+                  uri: ("pkg:docker/apache/apisix@" + $base_version + "-ubuntu"),
+                  digest: {sha256: ($base_image | split("@sha256:")[1])}
+                }] else [] end))
               },
               runDetails: {
                 builder: {id: "https://github.com/docker/build-push-action"},
@@ -257,6 +299,16 @@ jobs:
             }' \
             > "release-${{ matrix.name }}.json"
 
+      - name: Include the APISIX base proof and final runtime evidence
+        if: matrix.values_key == 'IMAGE_APISIX'
+        run: |
+          jq --arg proof "$(sha256sum registry-tag-proof-apisix.json | cut -d' ' -f1)" \
+             --arg runtime "$(sha256sum runtime-output-apisix.txt | cut -d' ' -f1)" \
+             '.evidence.registryTagProof = {file:"registry-tag-proof-apisix.json",sha256:$proof}
+              | .evidence.runtimeOutput = {file:"runtime-output-apisix.txt",sha256:$runtime}' \
+             release-apisix.json > fragment.tmp
+          mv fragment.tmp release-apisix.json
+
       - name: Upload image evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -266,6 +318,8 @@ jobs:
             sbom-${{ matrix.name }}.cdx.json
             trivy-${{ matrix.name }}.sarif
             provenance-${{ matrix.name }}.json
+            registry-tag-proof-${{ matrix.name }}.json
+            runtime-output-${{ matrix.name }}.txt
             signature-${{ matrix.name }}.sigstore.json
             attestation-cyclonedx-${{ matrix.name }}.sigstore.json
             attestation-provenance-${{ matrix.name }}.sigstore.json
@@ -343,39 +397,8 @@ jobs:
           SOURCE_TAG: ${{ steps.upstream.outputs.source_tag }}
           APPROVED_TAG: ${{ steps.upstream.outputs.approved_tag }}
           EXPECTED_REPOSITORY: ${{ matrix.expected_repository }}
-        run: |
-          set -euo pipefail
-          tagged_reference="${EXPECTED_REPOSITORY}:${APPROVED_TAG}"
-          registry_manifest="registry-manifest-${{ matrix.name }}.json"
-          docker buildx imagetools inspect "$tagged_reference" \
-            --format '{{json .Manifest}}' > "$registry_manifest"
-          resolved_digest="$(jq -er '.digest | select(type == "string" and test("^sha256:[0-9a-f]{64}$"))' "$registry_manifest")"
-          expected_digest="sha256:${IMAGE##*@sha256:}"
-          if [[ "$resolved_digest" != "$expected_digest" ]]; then
-            echo "The approved upstream tag resolves to ${resolved_digest}, not the configured ${expected_digest}." >&2
-            exit 1
-          fi
-          jq -n \
-            --arg component "${{ matrix.name }}" \
-            --arg source_release "$SOURCE_RELEASE" \
-            --arg source_tag "$SOURCE_TAG" \
-            --arg approved_tag "$APPROVED_TAG" \
-            --arg tagged_reference "$tagged_reference" \
-            --arg resolved_digest "$resolved_digest" \
-            --arg immutable_reference "$IMAGE" \
-            --slurpfile registry_manifest "$registry_manifest" \
-            '{
-              schemaVersion: "archideal.registry-tag-proof/v1",
-              component: $component,
-              sourceRelease: $source_release,
-              sourceTag: $source_tag,
-              approvedImageTag: $approved_tag,
-              taggedReference: $tagged_reference,
-              resolvedDigest: $resolved_digest,
-              immutableReference: $immutable_reference,
-              registryManifest: $registry_manifest[0]
-            }' > "registry-tag-proof-${{ matrix.name }}.json"
-          rm "$registry_manifest"
+          COMPONENT: ${{ matrix.name }}
+        run: bash scripts/registry-tag-proof.sh
 
       - name: Validate upstream runtime contract
         env:
@@ -386,11 +409,6 @@ jobs:
           set -euo pipefail
           output="runtime-output-${{ matrix.name }}.txt"
           case "$RUNTIME_CONTRACT" in
-            apisix-version-non-root-v1)
-              docker run --rm --platform linux/amd64 --user 636:636 \
-                --entrypoint apisix "$IMAGE" version > "$output" 2>&1
-              grep -F -- "$RELEASE_VERSION" "$output" >/dev/null
-              ;;
             oauth2-proxy-sensitive-flags-v1)
               docker run --rm --platform linux/amd64 "$IMAGE" --help > "$output" 2>&1
               for flag in \

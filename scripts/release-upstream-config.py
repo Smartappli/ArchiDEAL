@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 
 SCHEMA_VERSION = "archideal.upstream-pins/v1"
-EXPECTED_VALUES_KEYS = {"IMAGE_APISIX", "IMAGE_OAUTH2_PROXY"}
+EXPECTED_VALUES_KEYS = {"IMAGE_OAUTH2_PROXY"}
 ENTRY_FIELDS = {
     "name",
     "values_key",
@@ -27,7 +27,6 @@ ENTRY_FIELDS = {
     "source_release",
 }
 RUNTIME_CONTRACTS = {
-    "apisix-version-non-root-v1",
     "oauth2-proxy-sensitive-flags-v1",
 }
 IMAGE_RE = re.compile(

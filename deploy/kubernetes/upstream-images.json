@@ -2,19 +2,6 @@
   "schemaVersion": "archideal.upstream-pins/v1",
   "images": [
     {
-      "name": "apisix",
-      "values_key": "IMAGE_APISIX",
-      "expected_repository": "apache/apisix",
-      "source_repository": "https://github.com/apache/apisix",
-      "build_repository": "https://github.com/apache/apisix-docker",
-      "source_release_prefix": "https://github.com/apache/apisix/releases/tag/",
-      "minimum_version": "3.14.1",
-      "image_tag_suffix": "-debian",
-      "runtime_contract": "apisix-version-non-root-v1",
-      "image": "apache/apisix@sha256:1741a8e1186e5c39ea10e6b4fb3e682534d1705efb8328195de5b41ad0657380",
-      "source_release": "https://github.com/apache/apisix/releases/tag/3.21.0"
-    },
-    {
       "name": "oauth2-proxy",
       "values_key": "IMAGE_OAUTH2_PROXY",
       "expected_repository": "quay.io/oauth2-proxy/oauth2-proxy",
