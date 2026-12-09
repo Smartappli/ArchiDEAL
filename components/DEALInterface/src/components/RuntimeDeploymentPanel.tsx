@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/messages";
 import {
@@ -351,7 +351,7 @@ export function RuntimeDeploymentPanel({
     setLogSnapshot(undefined);
   }, [selectedApplication?.id]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!selectedDeployment) {
       setConfigurationText("{}");
       setSecretRefsText("{}");
@@ -376,7 +376,7 @@ export function RuntimeDeploymentPanel({
     setLogSnapshot(undefined);
   }, [selectedDeployment?.id]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!selectedDeployment || configurationDirty) return;
     setConfigurationText(prettyConfiguration(selectedDeployment.configuration));
     setSecretRefsText(prettyConfiguration(selectedDeployment.secret_refs));
@@ -405,7 +405,7 @@ export function RuntimeDeploymentPanel({
     return () => controller.abort();
   }, [operationReloadKey, selectedDeployment?.id, t]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const versions = selectedApplication?.versions ?? [];
     const preferred = versions.some((version) => version.version === selectedApplication?.current_version)
       ? selectedApplication?.current_version
