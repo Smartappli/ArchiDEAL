@@ -101,6 +101,22 @@ class ProductionImageContracts(unittest.TestCase):
             with self.subTest(workflow=relative_path, step=step.get("name")):
                 self.assertEqual(step.get("with", {}).get("version"), "v0.77.0")
 
+    def test_release_jobs_check_out_the_report_script_before_enforcing_policy(self) -> None:
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/release-images.yml").read_text(encoding="utf-8")
+        )
+        script = "scripts/release-image-reports.sh"
+        self.assertTrue((ROOT / script).is_file())
+        for job in ("build-scan-sign", "verify-upstream"):
+            with self.subTest(job=job):
+                steps = workflow["jobs"][job]["steps"]
+                gates = [i for i, step in enumerate(steps) if script in step.get("run", "")]
+                self.assertEqual(len(gates), 1)
+                self.assertTrue(any(
+                    re.fullmatch(r"actions/checkout@[0-9a-f]{40}", step.get("uses", ""))
+                    for step in steps[:gates[0]]
+                ), f"{job} invokes {script} before checkout")
+
     def test_architecture_smoke_covers_bridge_workspace_and_health_console(self) -> None:
         workflow = yaml.safe_load(
             (ROOT / ".github/workflows/architecture-smoke.yml").read_text(
