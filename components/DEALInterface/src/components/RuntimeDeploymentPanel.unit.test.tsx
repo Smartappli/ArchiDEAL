@@ -144,6 +144,7 @@ beforeEach(() => {
 });
 
 it("creates an environment-specific deployment pinned to an immutable version", async () => {
+  const user = userEvent.setup();
   const deployed = { ...deployment, observed_state: "pending" as const };
   api.createRuntimeDeployment.mockResolvedValue({
     deployment: deployed,
@@ -156,10 +157,10 @@ it("creates an environment-specific deployment pinned to an immutable version", 
   const deployForm = deployHeading.closest("form");
   expect(deployForm).not.toBeNull();
   const form = within(deployForm as HTMLFormElement);
-  fireEvent.change(form.getByLabelText("Non-secret environment variables by component (JSON)"), {
-    target: { value: JSON.stringify({ api: { FEATURE_FLAG: "true" } }) },
-  });
-  await userEvent.click(form.getByRole("button", { name: "Deploy runtime" }));
+  const configurationInput = form.getByLabelText("Non-secret environment variables by component (JSON)");
+  await user.clear(configurationInput);
+  await user.paste(JSON.stringify({ api: { FEATURE_FLAG: "true" } }));
+  await user.click(form.getByRole("button", { name: "Deploy runtime" }));
 
   await waitFor(() => expect(api.createRuntimeDeployment).toHaveBeenCalledWith(
     application,
@@ -214,6 +215,7 @@ it("lets DEALHost resolve rollback scaling from the immutable release instead of
 });
 
 it("preserves serialized release scaling when editing a deployment whose slugs left the catalog", async () => {
+  const user = userEvent.setup();
   const legacyDeployment: RuntimeDeployment = {
     ...deployment,
     configuration: { "legacy-api": { FEATURE_FLAG: "true" } },
@@ -237,10 +239,11 @@ it("preserves serialized release scaling when editing a deployment whose slugs l
 
   const configurationHeading = await screen.findByRole("heading", { name: "Runtime configuration and scaling" });
   const form = within(configurationHeading.closest("form") as HTMLFormElement);
-  fireEvent.change(form.getByLabelText("Non-secret environment variables by component (JSON)"), {
-    target: { value: JSON.stringify({ "legacy-api": { FEATURE_FLAG: "false" } }) },
-  });
-  await userEvent.click(form.getByRole("button", { name: "Apply configuration and scaling" }));
+  const configurationInput = form.getByLabelText("Non-secret environment variables by component (JSON)");
+  expect(configurationInput).toHaveValue(JSON.stringify(legacyDeployment.configuration, null, 2));
+  await user.clear(configurationInput);
+  await user.paste(JSON.stringify({ "legacy-api": { FEATURE_FLAG: "false" } }));
+  await user.click(form.getByRole("button", { name: "Apply configuration and scaling" }));
 
   await waitFor(() => expect(api.updateRuntimeDeploymentConfiguration).toHaveBeenCalledWith(
     legacyDeployment,
