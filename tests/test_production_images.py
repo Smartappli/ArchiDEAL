@@ -114,7 +114,7 @@ class ProductionImageContracts(unittest.TestCase):
         self.assertEqual(
             [line.strip() for line in apisix_context.splitlines()
              if line.strip() and not line.lstrip().startswith("#")],
-            ["*", "!Dockerfile"],
+            ["*", "!Dockerfile", "!entrypoint.sh"],
         )
 
     def test_security_scans_pin_the_reviewed_trivy_engine(self) -> None:

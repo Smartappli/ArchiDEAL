@@ -16,6 +16,21 @@ set +a
 
 python scripts/check-architecture.py --health-only
 
+# Check the image before its entrypoint runs, then the pair created in the running gateway.
+docker compose run --rm --no-deps -T --entrypoint sh apisix -ec '
+  test ! -e /usr/local/apisix/conf/cert/ssl_PLACE_HOLDER.key
+  test ! -e /usr/local/apisix/conf/cert/ssl_PLACE_HOLDER.crt
+  test -z "$(find /usr/local/openresty/pod -name "lua-resty-rsa*.pod" -print -quit)"
+'
+docker compose exec -T apisix sh -ec '
+  fallback=/usr/local/apisix/conf/cert/ssl_PLACE_HOLDER
+  test "$(id -u):$(id -g)" = 636:636
+  test "$(stat -c %u:%a "$fallback.key")" = 636:600
+  cert_pub=$(openssl x509 -in "$fallback.crt" -noout -pubkey)
+  key_pub=$(openssl pkey -in "$fallback.key" -pubout)
+  test "$cert_pub" = "$key_pub"
+'
+
 bridge_ready=false
 for _attempt in {1..60}; do
   if docker compose exec -T mqtt-kafka-bridge \

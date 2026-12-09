@@ -32,10 +32,16 @@ required checks.
 ### APISIX gateway
 
 ArchiDEAL builds `ghcr.io/smartappli/archideal-apisix` from the official Apache
-`apache/apisix:3.21.0-ubuntu` image. The Dockerfile pins the registry digest and installs the
-Ubuntu security updates for `libc6` and `libc-bin`. The build verifies both installed versions
-are at least `2.39-0ubuntu8.13` and switches back to UID/GID `636:636`. The entrypoint and
-APISIX configuration paths come from the official image.
+`apache/apisix:3.21.0-ubuntu` image. The Dockerfile pins the registry digest and upgrades the
+installed packages from signed Ubuntu repositories. The build verifies that `libc6` and
+`libc-bin` are at least `2.39-0ubuntu8.13` and returns to UID/GID `636:636`.
+
+The final filesystem omits Apache's example TLS key and certificate and the OpenResty
+documentation containing a sample private key. At startup the gateway creates a fallback
+TLS pair in its writable APISIX runtime directory, with a private key readable only by the
+gateway user. Each new instance generates its own pair. APISIX uses the existing pair
+on restart. Configured SNI certificates continue to serve their domains. The wrapper
+then starts the official entrypoint.
 
 Compose builds the same Dockerfile for the end-to-end gateway tests. The release workflow checks
 the official tag against the base digest recorded in `deploy/kubernetes/supply-chain-policy.yaml`.
