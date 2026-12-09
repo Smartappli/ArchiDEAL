@@ -16,6 +16,9 @@ set +a
 
 python scripts/check-architecture.py --health-only
 
+# Verify the patched XML parser is installed in the running NGINX image.
+docker compose exec -T dealinterface apk --no-network info --installed 'libexpat>=2.11.0-r0'
+
 # Check the image before its entrypoint runs, then the pair created in the running gateway.
 docker compose run --rm --no-deps -T --entrypoint sh apisix -ec '
   test ! -e /usr/local/apisix/conf/cert/ssl_PLACE_HOLDER.key
