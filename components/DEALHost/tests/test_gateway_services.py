@@ -59,33 +59,30 @@ class GitHubServiceTests(SimpleTestCase):
     @patch("apps.gateway.services.httpx.get")
     def test_latest_commit_uses_selected_allowed_repository(self, get_mock):
         response = Mock()
-        response.json.return_value = {
-            "sha": "sha-test",
-            "repository": {"full_name": "Smartappli/ArchiDEAL"},
-            "commit": {"message": "test commit"},
-        }
+        response.json.return_value = [
+            {"sha": "sha-test", "commit": {"message": "test commit"}}
+        ]
         get_mock.return_value = response
 
         result = GitHubService().latest_commit(
             branch="main",
-            repository_full_name="Smartappli/ArchiDEAL",
+            repository_full_name="smartappli/archideal",
         )
 
+        self.assertEqual(result["repository"], {"full_name": "Smartappli/ArchiDEAL"})
         self.assertEqual(result["sha"], "sha-test")
-        self.assertIn(
-            "/repos/Smartappli/ArchiDEAL/commits/main",
+        self.assertEqual(
+            "https://api.github.com/repos/Smartappli/ArchiDEAL/commits",
             get_mock.call_args.args[0],
         )
         response.raise_for_status.assert_called_once()
 
     @patch("apps.gateway.services.httpx.get")
-    def test_latest_commit_url_encodes_branch_refs(self, get_mock):
+    def test_latest_commit_sends_branch_as_a_query_parameter(self, get_mock):
         response = Mock()
-        response.json.return_value = {
-            "sha": "sha-test",
-            "repository": {"full_name": "Smartappli/ArchiDEAL"},
-            "commit": {"message": "test commit"},
-        }
+        response.json.return_value = [
+            {"sha": "sha-test", "commit": {"message": "test commit"}}
+        ]
         get_mock.return_value = response
 
         GitHubService().latest_commit(
@@ -93,10 +90,19 @@ class GitHubServiceTests(SimpleTestCase):
             repository_full_name="Smartappli/ArchiDEAL",
         )
 
-        self.assertIn(
-            "/repos/Smartappli/ArchiDEAL/commits/release%2F1.0",
+        self.assertEqual(
+            "https://api.github.com/repos/Smartappli/ArchiDEAL/commits",
             get_mock.call_args.args[0],
         )
+
+        self.assertEqual(
+            get_mock.call_args.kwargs["params"], {"sha": "release/1.0", "per_page": 1}
+        )
+
+    @patch("apps.gateway.services.httpx.get")
+    def test_latest_commit_handles_empty_history(self, get_mock):
+        get_mock.return_value.json.return_value = []
+        self.assertIsNone(GitHubService().latest_commit())
 
     def test_latest_commit_rejects_disallowed_repository(self):
         with self.assertRaises(ValueError):
@@ -570,6 +576,10 @@ class ApisixServiceTests(TestCase):
         self.assertEqual(published.status_code, 201)
         self.assertEqual(published["ETag"], preview["ETag"])
         self.assertEqual(published.json()["etag"], preview.json()["etag"])
+        self.assertEqual(
+            put_mock.call_args.args[0],
+            "http://apisix:9180/apisix/admin/routes/module-field-portal",
+        )
         self.assertEqual(put_mock.call_args.kwargs["json"], preview.json()["payload"])
         response.raise_for_status.assert_called_once()
 

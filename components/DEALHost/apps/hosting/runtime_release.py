@@ -31,6 +31,7 @@ REGISTRY_PREFIX_PATTERN = re.compile(
 class RuntimeReleaseNotDeployable(ValueError):
     def __init__(self, detail: str, *, code: str = "release_not_deployable") -> None:
         super().__init__(detail)
+        self.public_detail = detail
         self.code = code
 
 

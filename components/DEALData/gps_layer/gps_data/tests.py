@@ -618,6 +618,22 @@ def test_wildfi_gps_fix_from_dealiot_event() -> None:
 
 
 @pytest.mark.django_db
+def test_wildfi_gps_ingest_returns_a_public_error_for_conversion_failure() -> None:
+    event = {
+        "device_id": "test-device",
+        "timestamp": "2026-05-24T12:30:00Z",
+        "latitude": 51.0,
+        "longitude": 5.0,
+        "payload": {},
+    }
+    with patch.object(GPSFix, "from_dealiot_event", side_effect=ValueError("internal detail")):
+        response = APIClient().post("/api/ingest/wildfi/gps/", event, format="json")
+
+    CHECK.assertEqual(response.status_code, 400)
+    CHECK.assertEqual(response.data, {"detail": "Invalid GPS event data."})
+
+
+@pytest.mark.django_db
 def test_wildfi_gps_ingest_is_idempotent() -> None:
     """Posting the same DEALIoT GPS event twice does not duplicate it."""
     client = APIClient()

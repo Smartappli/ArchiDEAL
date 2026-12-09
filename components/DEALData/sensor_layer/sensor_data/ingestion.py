@@ -5,6 +5,7 @@ from __future__ import annotations
 from rest_framework import status
 
 from dealdata_common.ingestion import persist_idempotent_event
+from dealdata_common.models import EventFieldError
 
 from .models import DecodedSensorEvent
 from .serializers import WildFiSensorIngestSerializer
@@ -59,8 +60,10 @@ def ingest_dealiot_sensor_event(
         event = DecodedSensorEvent.from_dealiot_event(
             serializer.validated_data,
         )
-    except ValueError as exc:
-        return {"detail": str(exc)}, status.HTTP_400_BAD_REQUEST
+    except EventFieldError as exc:
+        return {"detail": exc.public_detail}, status.HTTP_400_BAD_REQUEST
+    except ValueError:
+        return {"detail": "Invalid sensor event data."}, status.HTTP_400_BAD_REQUEST
     return persist_idempotent_event(
         event,
         find_existing=find_existing_sensor_event,

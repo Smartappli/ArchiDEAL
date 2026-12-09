@@ -15,6 +15,7 @@ from django.db.models.indexes import Index
 from dealdata_common.models import (
     OBSERVED_OBJECT_ID_HELP_TEXT,
     OBSERVED_OBJECT_ID_VERBOSE_NAME,
+    EventFieldError,
     WildFiEventBase,
     event_identity_payload,
     event_metadata as _event_metadata,
@@ -283,7 +284,7 @@ class DecodedSensorEvent(WildFiEventBase):
         device_id = event.get("device_id") or payload.get("device_id")
         if not device_id:
             message = "DEALIoT sensor event must contain 'device_id'."
-            raise ValueError(message)
+            raise EventFieldError(message)
 
         sensor_type = _infer_sensor_type(event, payload)
 

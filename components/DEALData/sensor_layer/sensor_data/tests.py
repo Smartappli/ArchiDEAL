@@ -394,6 +394,20 @@ def test_wildfi_sensor_event_from_dealiot_event() -> None:
 
 
 @pytest.mark.django_db
+def test_wildfi_sensor_ingest_returns_a_public_error_for_conversion_failure() -> None:
+    event = {
+        "device_id": "test-device",
+        "timestamp": "2026-05-24T12:30:00Z",
+        "payload": {},
+    }
+    with patch.object(DecodedSensorEvent, "from_dealiot_event", side_effect=ValueError("internal detail")):
+        response = APIClient().post("/api/ingest/wildfi/sensor/", event, format="json")
+
+    CHECK.assertEqual(response.status_code, 400)
+    CHECK.assertEqual(response.data, {"detail": "Invalid sensor event data."})
+
+
+@pytest.mark.django_db
 def test_wildfi_sensor_ingest_is_idempotent() -> None:
     """Posting the same DEALIoT sensor event twice does not duplicate it."""
     client = APIClient()

@@ -131,6 +131,11 @@ class SyncGitHubView(APIView):
             branch=branch,
             repository_full_name=str(repository) if repository else None,
         )
+        if commit is None:
+            return Response(
+                {"detail": _("No commit was found for this branch.")},
+                status=status.HTTP_404_NOT_FOUND,
+            )
         return Response(
             {
                 "repository": f"{commit['repository']['full_name']}",

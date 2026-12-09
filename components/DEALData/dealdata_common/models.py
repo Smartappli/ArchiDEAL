@@ -17,6 +17,14 @@ OBSERVED_OBJECT_ID_VERBOSE_NAME = "Observed Object ID"
 OBSERVED_OBJECT_ID_HELP_TEXT = "UUID of the observed object managed by the core layer."
 
 
+class EventFieldError(ValueError):
+    """A validation message built from known event field names."""
+
+    def __init__(self, public_detail: str) -> None:
+        super().__init__(public_detail)
+        self.public_detail = public_detail
+
+
 def uuid7_value() -> UUID:
     """Return a UUIDv7 value compatible with Django UUIDField."""
     return uuid7()
@@ -27,13 +35,16 @@ def parse_event_datetime(value: Any, field_name: str) -> datetime:
     if isinstance(value, datetime):
         parsed = value
     elif isinstance(value, str):
-        parsed = parse_datetime(value)
+        try:
+            parsed = parse_datetime(value)
+        except ValueError:
+            parsed = None
     else:
         parsed = None
 
     if parsed is None:
         message = f"DEALIoT event field '{field_name}' must be an ISO datetime."
-        raise ValueError(message)
+        raise EventFieldError(message)
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=UTC)
     return parsed
@@ -74,15 +85,15 @@ def event_float(
                 parsed = float(value)
             except (TypeError, ValueError) as exc:
                 message = f"DEALIoT event field '{field_name}' must be a number."
-                raise ValueError(message) from exc
+                raise EventFieldError(message) from exc
             if not math.isfinite(parsed):
                 message = f"DEALIoT event field '{field_name}' must be finite."
-                raise ValueError(message)
+                raise EventFieldError(message)
             return parsed
     if required:
         names = ", ".join(field_names)
         message = f"DEALIoT event must contain one of: {names}."
-        raise ValueError(message)
+        raise EventFieldError(message)
     return None
 
 

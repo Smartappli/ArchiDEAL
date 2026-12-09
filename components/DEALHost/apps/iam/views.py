@@ -204,7 +204,7 @@ class OIDCAclIdentityViewSet(
             raise Http404 from exc
         except OIDCAclIdentityConflict as exc:
             return Response(
-                {"detail": str(exc), "code": "oidc_identity_conflict"},
+                {"detail": exc.public_detail, "code": "oidc_identity_conflict"},
                 status=status.HTTP_409_CONFLICT,
             )
 
@@ -234,7 +234,7 @@ class OIDCAclIdentityViewSet(
             result = provision_oidc_acl_identity(**serializer.validated_data)
         except OIDCAclIdentityConflict as exc:
             return Response(
-                {"detail": str(exc), "code": "oidc_identity_conflict"},
+                {"detail": exc.public_detail, "code": "oidc_identity_conflict"},
                 status=status.HTTP_409_CONFLICT,
             )
 

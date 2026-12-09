@@ -21,6 +21,10 @@ User = get_user_model()
 class OIDCAclIdentityConflict(Exception):
     """The requested stable identity cannot safely claim its local ACL user."""
 
+    def __init__(self, public_detail: str) -> None:
+        super().__init__(public_detail)
+        self.public_detail = public_detail
+
 
 @dataclass(frozen=True)
 class OIDCAclProvisioningResult:
