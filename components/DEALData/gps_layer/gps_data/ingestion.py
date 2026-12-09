@@ -5,6 +5,7 @@ from __future__ import annotations
 from rest_framework import status
 
 from dealdata_common.ingestion import persist_idempotent_event
+from dealdata_common.models import EventFieldError
 
 from .models import GPSFix
 from .serializers import WildFiGPSIngestSerializer
@@ -54,8 +55,10 @@ def ingest_dealiot_gps_event(
 
     try:
         event = GPSFix.from_dealiot_event(serializer.validated_data)
-    except ValueError as exc:
-        return {"detail": str(exc)}, status.HTTP_400_BAD_REQUEST
+    except EventFieldError as exc:
+        return {"detail": exc.public_detail}, status.HTTP_400_BAD_REQUEST
+    except ValueError:
+        return {"detail": "Invalid GPS event data."}, status.HTTP_400_BAD_REQUEST
     return persist_idempotent_event(
         event,
         find_existing=find_existing_gps_event,

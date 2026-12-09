@@ -71,7 +71,7 @@ Upstream modules (containers/services Django)
 - `GET /api/gateway/health/ready/` : readiness PostgreSQL + Valkey ; renvoie `503`
   si l'une des deux dépendances est indisponible.
 - `GET /api/gateway/health/` : alias de readiness conservé pour compatibilité.
-- `POST /api/gateway/github/sync/` : récupère le dernier commit d’une branche du dépôt `Smartappli/ArchiDEAL`.
+- `POST /api/gateway/github/sync/` : récupère le dernier commit d’une branche d’un dépôt autorisé. Le nom du dépôt correspond au nom configuré et la branche est transmise comme paramètre de recherche à GitHub.
 - `GET /api/gateway/github/repositories/` : liste les repositories intégrés, leurs événements autorisés, modules mappés et routes publiques déclarées.
 - `POST /api/gateway/apisix/publish/` : crée/met à jour une route APISIX, avec
   `dry_run=true` pour prévisualiser le payload sans appel admin APISIX. Cette

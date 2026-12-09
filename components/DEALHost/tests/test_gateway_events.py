@@ -170,6 +170,17 @@ class GatewayEventPublishingTests(SimpleTestCase):
         )
 
     @patch("apps.gateway.views.GitHubService")
+    def test_sync_github_returns_a_public_detail_for_an_empty_history(self, github_cls):
+        github_cls.return_value.latest_commit.return_value = None
+        request = self.factory.post("/api/gateway/github/sync/", {}, format="json")
+        force_authenticate(request, user=self.user)
+
+        response = SyncGitHubView.as_view()(request)
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.data["detail"], "No commit was found for this branch.")
+
+    @patch("apps.gateway.views.GitHubService")
     def test_sync_github_rejects_a_non_string_branch(self, github_service_cls):
         request = self.factory.post(
             "/api/gateway/github/sync/",

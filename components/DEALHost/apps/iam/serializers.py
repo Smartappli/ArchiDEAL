@@ -7,6 +7,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from apps.common.oidc import (
+    OIDCValidationError,
     validate_approved_oidc_issuer,
     validate_oidc_subject,
 )
@@ -79,14 +80,14 @@ class OIDCAclIdentityProvisionSerializer(serializers.Serializer):
                 value,
                 str(getattr(settings, "DEALHOST_OIDC_ISSUER", "")),
             )
-        except ValueError as exc:
-            raise serializers.ValidationError(str(exc)) from exc
+        except OIDCValidationError as exc:
+            raise serializers.ValidationError(exc.public_detail) from exc
 
     def validate_subject(self, value: str) -> str:
         try:
             return validate_oidc_subject(value)
-        except ValueError as exc:
-            raise serializers.ValidationError(str(exc)) from exc
+        except OIDCValidationError as exc:
+            raise serializers.ValidationError(exc.public_detail) from exc
 
 
 class PermissionSerializer(serializers.ModelSerializer):

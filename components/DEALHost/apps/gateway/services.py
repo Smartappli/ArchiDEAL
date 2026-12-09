@@ -281,26 +281,35 @@ class GitHubService:
         self,
         branch: str = "main",
         repository_full_name: str | None = None,
-    ) -> dict:
-        repository = (
-            repository_full_name or self.expected_repository_full_name()
-        ).strip()
-        if not self.is_allowed_repository_full_name(repository):
-            msg = f"Repository is not allowed: {repository}"
-            raise ValueError(msg)
-        if "/" not in repository:
-            msg = f"Repository must use owner/name format: {repository}"
-            raise ValueError(msg)
-
-        owner, repository_name = repository.split("/", maxsplit=1)
-        branch_ref = quote(branch, safe="")
-        url = (
-            f"https://api.github.com/repos/{owner}/"
-            f"{repository_name}/commits/{branch_ref}"
+    ) -> dict | None:
+        selected = (repository_full_name or self.expected_repository_full_name()).strip()
+        repository = next(
+            (
+                candidate
+                for candidate in self.allowed_repository_full_names()
+                if candidate.casefold() == selected.casefold()
+            ),
+            None,
         )
-        response = httpx.get(url, headers=self.headers(), timeout=15)
+        if repository is None:
+            raise ValueError("Repository is not allowed.")
+        if not re.fullmatch(r"[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+", repository) or any(
+            segment in {".", ".."} for segment in repository.split("/")
+        ):
+            raise ValueError("Configured repository must use owner/name format.")
+
+        url = f"https://api.github.com/repos/{repository}/commits"
+        response = httpx.get(
+            url,
+            headers=self.headers(),
+            params={"sha": branch, "per_page": 1},
+            timeout=15,
+        )
         response.raise_for_status()
-        return response.json()
+        commits = response.json()
+        if not commits:
+            return None
+        return {**commits[0], "repository": {"full_name": repository}}
 
     def verify_signature(self, payload: bytes, signature: str | None) -> bool:
         if not signature:
@@ -722,7 +731,6 @@ class ApisixService:
 
     def _build_route_plan(self, module_slug: str) -> dict[str, Any]:
         module_slug = normalize_module_slug(module_slug)
-        route_id = _route_id_for_module(module_slug)
         public_path = f"/{module_slug}"
         upstream_host = self.config.upstream_host
         upstream_port = self.config.upstream_port
@@ -745,6 +753,17 @@ class ApisixService:
             None,
         )
         if module is not None:
+            catalog_slug = module.slug
+        else:
+            catalog_slug = next(
+                (slug for slug in self.known_module_slugs if slug == module_slug), None
+            )
+            if catalog_slug is None:
+                msg = f"Unknown module: {module_slug}"
+                raise UnknownModuleRouteError(msg)
+        route_id = _route_id_for_module(normalize_module_slug(catalog_slug))
+
+        if module is not None:
             if not module.enabled:
                 msg = f"Cannot publish a route for disabled module: {module_slug}"
                 raise DisabledModuleRouteError(msg)
@@ -757,11 +776,8 @@ class ApisixService:
             public_path = module.public_path or public_path
             upstream_host = module.upstream_host or upstream_host
             upstream_port = module.upstream_port or upstream_port
-        elif module_slug in self.known_module_slugs and default_route is None:
-            return self._skip_without_public_upstream(route_id)
         elif default_route is None:
-            msg = f"Unknown module: {module_slug}"
-            raise UnknownModuleRouteError(msg)
+            return self._skip_without_public_upstream(route_id)
 
         public_path = self._validate_route_path(
             module_slug=module_slug,

@@ -15,6 +15,7 @@ from django.db.models.indexes import Index
 from dealdata_common.models import (
     OBSERVED_OBJECT_ID_HELP_TEXT,
     OBSERVED_OBJECT_ID_VERBOSE_NAME,
+    EventFieldError,
     WildFiEventBase,
     event_float as _event_float,
     event_identity_payload,
@@ -252,7 +253,7 @@ class GPSFix(WildFiEventBase):
         device_id = event.get("device_id") or payload.get("device_id")
         if not device_id:
             message = "DEALIoT GPS event must contain 'device_id'."
-            raise ValueError(message)
+            raise EventFieldError(message)
 
         return cls(
             wildfi_device_id=str(device_id),

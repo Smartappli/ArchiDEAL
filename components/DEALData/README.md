@@ -264,7 +264,7 @@ Codes HTTP attendus:
 
 - `201 Created`: evenement insere.
 - `200 OK`: evenement deja connu ou batch traite.
-- `400 Bad Request`: payload invalide.
+- `400 Bad Request`: payload invalide. Le champ `detail` indique le champ à corriger lorsqu’il est connu.
 - `403 Forbidden`: token d'ingestion invalide.
 
 L'ingestion est idempotente. Si `event_id` est fourni, l'unicite est controlee

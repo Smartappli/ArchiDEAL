@@ -15,6 +15,7 @@ from django.views import View
 from django.views.generic import TemplateView
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ParseError
 from rest_framework.permissions import IsAdminUser
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -73,9 +74,9 @@ def _query_bool(value: str) -> bool:
 def _if_match_revision(value: str | None) -> int | None:
     if value is None:
         return None
-    match = re.fullmatch(r'"([1-9][0-9]*)"', value.strip())
+    match = re.fullmatch(r'"([1-9][0-9]{0,18})"', value.strip())
     if match is None:
-        raise ValueError('If-Match must contain a strong revision ETag such as "3".')
+        raise ParseError('If-Match must contain a strong revision ETag such as "3".')
     return int(match.group(1))
 
 
@@ -362,8 +363,8 @@ class ToolViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         try:
             publication = publish_immutable_version(tool, serializer.validated_data)
-        except VersionMetadataConflict as exc:
-            return _immutable_version_conflict(str(exc))
+        except VersionMetadataConflict:
+            return _immutable_version_conflict(serializer.validated_data["version"])
         if publication.created:
             publish_event(
                 event_type=HOSTING_TOOL_VERSION_RELEASED,
@@ -413,10 +414,7 @@ class HostedApplicationViewSet(viewsets.ModelViewSet):
         return response
 
     def update(self, request: Request, *args, **kwargs) -> Response:
-        try:
-            expected_revision = _if_match_revision(request.headers.get("If-Match"))
-        except ValueError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        expected_revision = _if_match_revision(request.headers.get("If-Match"))
         if expected_revision is None:
             return Response(
                 {"detail": "If-Match is required for application updates."},
@@ -489,10 +487,7 @@ class HostedApplicationViewSet(viewsets.ModelViewSet):
         )
 
     def destroy(self, request: Request, *args, **kwargs) -> Response:
-        try:
-            expected_revision = _if_match_revision(request.headers.get("If-Match"))
-        except ValueError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        expected_revision = _if_match_revision(request.headers.get("If-Match"))
         if expected_revision is None:
             return Response(
                 {"detail": "If-Match is required for application deletion."},
@@ -551,10 +546,7 @@ class HostedApplicationViewSet(viewsets.ModelViewSet):
     ) -> Response:
         serializer = ModuleAttachSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        try:
-            expected_revision = _if_match_revision(request.headers.get("If-Match"))
-        except ValueError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        expected_revision = _if_match_revision(request.headers.get("If-Match"))
         if expected_revision is None:
             return Response(
                 {"detail": "If-Match is required for application module changes."},
@@ -621,10 +613,7 @@ class HostedApplicationViewSet(viewsets.ModelViewSet):
             ).data
             return Response(data, status=status.HTTP_200_OK)
 
-        try:
-            expected_revision = _if_match_revision(request.headers.get("If-Match"))
-        except ValueError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        expected_revision = _if_match_revision(request.headers.get("If-Match"))
         if expected_revision is None:
             return Response(
                 {"detail": "If-Match is required for application version publication."},
@@ -641,8 +630,8 @@ class HostedApplicationViewSet(viewsets.ModelViewSet):
             )
         except VersionRevisionConflict as exc:
             return self._stale_revision_response(exc.resource)
-        except VersionMetadataConflict as exc:
-            return _immutable_version_conflict(str(exc))
+        except VersionMetadataConflict:
+            return _immutable_version_conflict(serializer.validated_data["version"])
         if publication.created:
             publish_event(
                 event_type=HOSTING_APPLICATION_VERSION_RELEASED,
@@ -742,10 +731,7 @@ class DatasetViewSet(viewsets.ModelViewSet):
         return response
 
     def update(self, request: Request, *args, **kwargs) -> Response:
-        try:
-            expected_revision = _if_match_revision(request.headers.get("If-Match"))
-        except ValueError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        expected_revision = _if_match_revision(request.headers.get("If-Match"))
         if expected_revision is None:
             return Response(
                 {"detail": "If-Match is required for dataset updates."},
@@ -786,10 +772,7 @@ class DatasetViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request: Request, *args, **kwargs) -> Response:
         """Delete only the exact dataset revision confirmed by the operator."""
-        try:
-            expected_revision = _if_match_revision(request.headers.get("If-Match"))
-        except ValueError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        expected_revision = _if_match_revision(request.headers.get("If-Match"))
         if expected_revision is None:
             return Response(
                 {"detail": "If-Match is required for dataset deletion."},

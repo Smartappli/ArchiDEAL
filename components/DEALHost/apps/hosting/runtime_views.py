@@ -201,7 +201,7 @@ class RuntimeDeploymentViewSet(viewsets.GenericViewSet):
                     )
                 except RuntimeReleaseNotDeployable as exc:
                     return _problem(
-                        str(exc),
+                        exc.public_detail,
                         code=exc.code,
                         status_code=status.HTTP_409_CONFLICT,
                     )
