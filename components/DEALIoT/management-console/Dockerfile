@@ -7,6 +7,10 @@ WORKDIR /app
 COPY --chown=root:root --chmod=0444 management-console/requirements.lock /app/requirements.lock
 RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r /app/requirements.lock
 
+# Package installation is complete. Omit pip and its bundled dependencies at runtime.
+RUN python -m pip uninstall --yes pip \
+    && rm -rf /usr/local/lib/python3.14/ensurepip
+
 RUN addgroup -S -g 10001 appuser \
     && adduser -S -D -H -u 10001 -G appuser appuser
 

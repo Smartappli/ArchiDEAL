@@ -15,6 +15,10 @@ RUN apk add --no-cache lz4-libs \
     && pip install --no-cache-dir --require-hashes --only-binary :all: --no-binary lz4 -r requirements.lock \
     && apk del .lz4-build-deps
 
+# Package installation is complete. Omit pip and its bundled dependencies at runtime.
+RUN python -m pip uninstall --yes pip \
+    && rm -rf /usr/local/lib/python3.14/ensurepip
+
 # Copy only application files needed at runtime.
 COPY ./dealdata_common/*.py ./dealdata_common/
 COPY ./core_layer/manage.py ./manage.py

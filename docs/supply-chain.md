@@ -31,8 +31,8 @@ required checks.
 
 The reviewed upstream coordinates are immutable, version-controlled entries in
 `deploy/kubernetes/upstream-images.json`; the release does not depend on mutable or absent GitHub
-repository variables. The current pins select APISIX 3.17.0 from `apache/apisix:3.17.0-debian`
-and oauth2-proxy v7.15.3 from `quay.io/oauth2-proxy/oauth2-proxy:v7.15.3`, always by their complete
+repository variables. The current pins select APISIX 3.21.0 from `apache/apisix:3.21.0-debian`
+and oauth2-proxy v7.15.6 from `quay.io/oauth2-proxy/oauth2-proxy:v7.15.6`, always by their complete
 multi-platform manifest digest.
 
 The `Validate release configuration` job runs before any first-party build or upstream scan. It

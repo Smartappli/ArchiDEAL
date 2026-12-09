@@ -3,8 +3,8 @@ name = "dealdata"
 version = "0.1.0"
 requires-python = ">=3.14.6"
 dependencies = [
-    "Django[argon2]==6.1.2",
-    "django-filter==25.2",
+    "Django[argon2]==6.1.4",
+    "django-filter==26.1",
     "django-health-check[psutil]==4.4.3",
     "django-valkey[lz4]==0.4.1",
     "djangorestframework==3.18.3",
@@ -14,9 +14,9 @@ dependencies = [
     "kafka-python==3.0.13",
     "psycopg[binary,pool]==3.3.9",
     "python-dotenv==1.2.4",
-    "sentry-sdk[django]==2.65.0",
+    "sentry-sdk[django]==2.66.0",
     "servestatic[brotli]==4.3.1",
-    "uuid-utils==0.16.0",
+    "uuid-utils==0.17.0",
     "valkey==6.1.1",
 ]
 

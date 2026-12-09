@@ -3,11 +3,13 @@ import {
   createDatasetResource,
   createIamUser,
   createRuntimeDeployment,
+  createRuntimeIdempotencyKey,
   deleteDatasetResource,
   deleteIamUser,
   type Dataset,
   type Device,
   getDatasetPrincipals,
+  getRuntimeDeployment,
   getRuntimeOperation,
   listAllDatasetResources,
   ManagementApiError,
@@ -47,6 +49,35 @@ afterEach(() => {
 });
 
 describe("managementRequest", () => {
+  it("uses the browser UUID for runtime operations and reports when it is unavailable", () => {
+    const id = "1b7c42e0-0af2-41da-952d-933c2678edc1";
+    vi.stubGlobal("crypto", { randomUUID: () => id });
+    expect(createRuntimeIdempotencyKey()).toBe(id);
+    vi.stubGlobal("crypto", {});
+    expect(createRuntimeIdempotencyKey).toThrow("cannot create a secure runtime operation identifier");
+  });
+
+  it("validates runtime identifiers before requesting the deployment", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse({ id: "field/1" }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(() => getRuntimeDeployment(" ")).toThrow("identifier is required");
+    await expect(listRuntimeDeployments(0)).rejects.toThrow("application identifier");
+    expect(fetchMock).not.toHaveBeenCalled();
+    await expect(getRuntimeDeployment(" field/1 ")).resolves.toEqual({ id: "field/1" });
+    expect(fetchMock.mock.calls[0][0]).toBe("/dealhost/api/hosting/deployments/field%2F1/");
+  });
+
+  it("rejects malformed or repeated pages when reading runtime environments", async () => {
+    const first = "/dealhost/api/hosting/runtime-environments/?page=1&page_size=100";
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ results: [] }))
+      .mockResolvedValueOnce(jsonResponse({ count: 1, results: [], previous: null, next: first }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(listRuntimeEnvironments()).rejects.toThrow("invalid collection contract");
+    await expect(listRuntimeEnvironments()).rejects.toThrow("cyclic pagination link");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("uses the same-origin session and strips bearer headers", async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse({ ok: true }));
     vi.stubGlobal("fetch", fetchMock);
