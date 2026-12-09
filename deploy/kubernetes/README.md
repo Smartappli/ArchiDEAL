@@ -49,12 +49,12 @@ deploy/kubernetes/deploy-production.sh \
 ```
 
 Before rendering or contacting Kubernetes, the deployer verifies the signed release bundle, every
-evidence hash and content contract, the exact ten values-file references and the eight first-party
+evidence hash and content contract, the exact ten values-file references and the nine first-party
 image signatures/attestations. There is no promotion bypass; Cosign and registry access are
 required. See `docs/supply-chain.md` for the reviewed immutable upstream pin file and the GitHub
-Release download procedure. Upstream authorization additionally requires APISIX
-3.14.1+ and oauth2-proxy 7.15.3+, a registry-resolved source-tag-to-digest proof, and successful
-runtime compatibility checks against the exact promoted digests.
+Release download procedure. The gateway's signed provenance identifies the approved Apache base image. Registry proofs bind
+the APISIX base and the oauth2-proxy release to their official tags. Runtime checks exercise both
+promoted digests.
 
 The deployer then renders and validates the complete bundle and promotes it in six phases:
 namespace/admission, ExternalSecret plus private-DNS preflight then policy, Kafka topology preflight plus migrations,
