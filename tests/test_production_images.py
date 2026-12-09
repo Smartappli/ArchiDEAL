@@ -1,5 +1,7 @@
 from pathlib import Path
 import re
+import runpy
+import tempfile
 import tomllib
 import unittest
 
@@ -10,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PINNED_IMAGE = re.compile(r"^[^\s@]+@sha256:[0-9a-f]{64}$")
 PRODUCTION_DOCKERFILES = (
     "deploy/apisix/Dockerfile",
+    "deploy/apisix-runtime/Dockerfile",
     "components/DEALIoT/management-console/Dockerfile",
     "components/DEALIoT/mqtt-kafka-bridge/Dockerfile",
     "components/DEALHost/Dockerfile",
@@ -21,6 +24,28 @@ PRODUCTION_DOCKERFILES = (
 
 
 class ProductionImageContracts(unittest.TestCase):
+    def test_apisix_build_rejects_a_base_outside_the_reviewed_digest(self) -> None:
+        policy_root = ROOT / "deploy/kubernetes"
+        image = yaml.safe_load(
+            (policy_root / "supply-chain-policy.yaml").read_text(encoding="utf-8")
+        )["images"]["IMAGE_APISIX"]
+        validate_base = runpy.run_path(str(policy_root / "apisix_base.py"))["validate_base"]
+        self.assertEqual(image["repository"], "ghcr.io/smartappli/archideal-apisix")
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            dockerfile = checkout / image["dockerfile"]
+            dockerfile.parent.mkdir(parents=True)
+            source = (ROOT / image["dockerfile"]).read_text(encoding="utf-8")
+            digest = image["upstreamBase"]["reference"].split("@")[1]
+            for case, recipe in (
+                ("different digest", source.replace(digest, f"sha256:{'a' * 64}")),
+                ("extra stage", source + "\nFROM busybox:latest\n"),
+            ):
+                with self.subTest(case=case):
+                    dockerfile.write_text(recipe, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        validate_base(image, checkout)
+
     def test_every_production_base_image_is_pinned_by_digest(self) -> None:
         for relative_path in PRODUCTION_DOCKERFILES:
             with self.subTest(dockerfile=relative_path):
@@ -83,6 +108,15 @@ class ProductionImageContracts(unittest.TestCase):
                 self.assertRegex(ignore, r"(?m)^\*\*/\.env$|^\.env\*?$|^\.env\.\*$")
                 self.assertRegex(ignore, r"(?m)^\*\*/\*\.key$|^\*\.key$")
 
+        apisix_context = (ROOT / "deploy/apisix-runtime/.dockerignore").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(
+            [line.strip() for line in apisix_context.splitlines()
+             if line.strip() and not line.lstrip().startswith("#")],
+            ["*", "!Dockerfile"],
+        )
+
     def test_security_scans_pin_the_reviewed_trivy_engine(self) -> None:
         trivy_steps = []
         for relative_path in (
@@ -96,10 +130,25 @@ class ProductionImageContracts(unittest.TestCase):
                     if str(step.get("uses", "")).startswith("aquasecurity/trivy-action@"):
                         trivy_steps.append((relative_path, step))
 
-        self.assertEqual(len(trivy_steps), 7)
+        self.assertEqual(len(trivy_steps), 8)
         for relative_path, step in trivy_steps:
             with self.subTest(workflow=relative_path, step=step.get("name")):
                 self.assertEqual(step.get("with", {}).get("version"), "v0.77.0")
+
+    def test_smoke_scans_the_apisix_runtime_including_unfixed_findings(self) -> None:
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/architecture-smoke.yml").read_text(encoding="utf-8")
+        )
+        scans = [
+            step["with"] for step in workflow["jobs"]["smoke"]["steps"]
+            if step.get("uses", "").startswith("aquasecurity/trivy-action@")
+            and "apisix" in step.get("with", {}).get("image-ref", "")
+        ]
+        self.assertEqual(len(scans), 1)
+        self.assertEqual(scans[0]["severity"], "HIGH,CRITICAL")
+        self.assertEqual(scans[0]["exit-code"], "1")
+        self.assertIs(scans[0]["ignore-unfixed"], False)
+        self.assertEqual(set(scans[0]["vuln-type"].split(",")), {"os", "library"})
 
     def test_release_jobs_check_out_the_report_script_before_enforcing_policy(self) -> None:
         workflow = yaml.safe_load(
