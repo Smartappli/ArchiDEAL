@@ -1,7 +1,7 @@
 {
   "name": "ArchiDEAL Platform",
   "slug": "archideal-platform",
-  "image": "apache/apisix:3.17.0-debian",
+  "image": "apache/apisix:3.21.0-debian",
   "branch": "main",
   "repository_owner": "Smartappli",
   "repository_name": "ArchiDEAL",

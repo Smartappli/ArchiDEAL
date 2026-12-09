@@ -6,7 +6,7 @@ django-health-check[psutil]==4.4.3
 # --- Valkey / cache ---
 django-valkey[lz4]==0.4.1
 # --- Django ---
-Django[argon2]==6.1.2
+Django[argon2]==6.1.4
 
 # --- REST ---
 djangorestframework==3.18.3

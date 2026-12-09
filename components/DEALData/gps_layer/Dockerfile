@@ -26,6 +26,10 @@ WORKDIR ${APP_HOME}
 
 RUN apk add --no-cache lz4-libs
 
+# Package installation is complete. Omit pip and its bundled dependencies at runtime.
+RUN python -m pip uninstall --yes pip \
+    && rm -rf /usr/local/lib/python3.14/ensurepip
+
 COPY --from=builder /install /usr/local
 
 RUN addgroup -S -g 10001 appuser \

@@ -15,6 +15,10 @@ RUN pip install --no-cache-dir --require-hashes --only-binary :all: \
         -r /tmp/requirements.lock \
     && rm /tmp/requirements.lock
 
+# Package installation is complete. Omit pip and its bundled dependencies at runtime.
+RUN python -m pip uninstall --yes pip \
+    && rm -rf /usr/local/lib/python3.14/ensurepip
+
 COPY --chown=10001:10001 . /app
 
 RUN mkdir -p /data /app/staticfiles \

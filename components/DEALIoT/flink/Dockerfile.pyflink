@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG FLINK_BASE_IMAGE=apache/flink:2.3.1-scala_2.12-java17
+ARG FLINK_BASE_IMAGE=apache/flink:2.2.1-scala_2.12-java17
 FROM ${FLINK_BASE_IMAGE}
 
 USER root
