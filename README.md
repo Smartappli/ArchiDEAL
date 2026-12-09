@@ -10,6 +10,14 @@ Kubernetes production reference that keeps their communication contracts in one 
 > not a GO until every gate in [docs/production-readiness.md](docs/production-readiness.md) has
 > recorded evidence.
 
+## Where to start
+
+| What you want to do | Guide |
+| --- | --- |
+| Follow a sensor reading from ingestion to storage | [Architecture and component boundaries](docs/architecture.md) |
+| Run the integrated services on a development machine | [Local quick start](#quick-start) |
+| Assess a Kubernetes deployment | [Deployment guide](docs/deployment.md) and [production readiness criteria](docs/production-readiness.md) |
+
 ## Repository layout
 
 ```text
@@ -113,4 +121,4 @@ Compose stack on a single-node VPS. It does not replace the signed Kubernetes pr
 ## Licensing
 
 The root repository and all four imported components are licensed under AGPL-3.0. Component license
-files are retained for traceability.
+files are retained for traceability. Third-party dependencies retain their respective licenses. [Root license](LICENSE)
