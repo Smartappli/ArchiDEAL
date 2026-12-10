@@ -21,27 +21,15 @@ EXAMPLE_VALUES = ROOT / "deploy/kubernetes/values.example.yaml"
 RELEASE_WORKFLOW = ROOT / ".github/workflows/release-images.yml"
 UPSTREAM_CONFIG = ROOT / "deploy/kubernetes/upstream-images.json"
 UPSTREAM_CONFIG_VALIDATOR = ROOT / "scripts/release-upstream-config.py"
-
-
-def oauth_flags() -> set[str]:
-    workloads = list(
-        yaml.safe_load_all(
-            (ROOT / "deploy/kubernetes/base/workloads.yaml").read_text(
-                encoding="utf-8"
-            )
-        )
-    )
-    oauth = next(
-        document
-        for document in workloads
-        if document
-        and document.get("metadata", {}).get("name") == "oauth2-proxy"
-    )
-    return {
-        argument[2:].split("=", 1)[0]
-        for argument in oauth["spec"]["template"]["spec"]["containers"][0]["args"]
-        if argument.startswith("--")
-    }
+PROXY_HELP = "".join(f"      --{flag} value\n" for flag in (
+    "provider oidc-issuer-url oidc-groups-claim oidc-extra-audience allowed-group scope "
+    "code-challenge-method email-domain reverse-proxy upstream http-address metrics-address "
+    "redirect-url proxy-prefix skip-provider-button silence-ping-logging trusted-proxy-ip "
+    "skip-auth-route bearer-token-login-fallback extra-jwt-issuers session-store-type "
+    "skip-jwt-bearer-tokens pass-authorization-header set-authorization-header pass-access-token "
+    "set-xauthrequest pass-user-headers cookie-name cookie-path cookie-secure cookie-httponly "
+    "cookie-samesite cookie-refresh cookie-expire cookie-csrf-per-request cookie-csrf-expire"
+).split())
 
 
 class ReleaseVerifierTests(unittest.TestCase):
@@ -155,7 +143,25 @@ class ReleaseVerifierTests(unittest.TestCase):
             "extra-jwt-issuers session-store-type",
         ):
             self.assertIn(required, workflow)
-        configured_flags = oauth_flags()
+        workloads = list(
+            yaml.safe_load_all(
+                (ROOT / "deploy/kubernetes/base/workloads.yaml").read_text(
+                    encoding="utf-8"
+                )
+            )
+        )
+        oauth = next(
+            document
+            for document in workloads
+            if document
+            and document.get("metadata", {}).get("name") == "oauth2-proxy"
+        )
+        configured_flags = {
+            argument[2:].split("=", 1)[0]
+            for argument in oauth["spec"]["template"]["spec"]["containers"][0]["args"]
+            if argument.startswith("--")
+        }
+        self.assertEqual(configured_flags, {line.split()[0][2:] for line in PROXY_HELP.splitlines()})
         verifier = VERIFY.read_text(encoding="utf-8")
         self.assertEqual(len(configured_flags), 36)
         for flag in configured_flags:
@@ -313,11 +319,10 @@ class ReleaseVerifierTests(unittest.TestCase):
                     base_evidence["registryTagProof"] = registry_proof(
                         component, inputs.image, inputs.release, inputs.tag,
                     )
-                    flags = "".join(f"      --{flag} value\n" for flag in sorted(oauth_flags()))
                     base_evidence["runtimeOutput"] = text_evidence(
                         f"runtime-output-{component}.txt",
                         f"image={values[values_key]}\nuser=65532:65532\n"
-                        f"oauth2-proxy {inputs.tag}-archideal (built with go{inputs.go_version})\n{flags}",
+                        f"oauth2-proxy {inputs.tag}-archideal (built with go{inputs.go_version})\n{PROXY_HELP}",
                     )
                 provenance = evidence(
                     f"provenance-{component}.json",
@@ -427,12 +432,8 @@ class ReleaseVerifierTests(unittest.TestCase):
                 registry_tag_proof = registry_proof(
                     component, values[values_key], source_release, approved_tag,
                 )
-                runtime_content = "\n".join(
-                    f"      --{flag} value"
-                    for flag in sorted(oauth_flags())
-                ) + "\n"
                 runtime_output = text_evidence(
-                    f"runtime-output-{component}.txt", runtime_content
+                    f"runtime-output-{component}.txt", PROXY_HELP
                 )
                 review = evidence(
                     f"upstream-review-{component}.json",
