@@ -163,6 +163,15 @@ class ProductionImageContracts(unittest.TestCase):
         gate, = [i for i, step in enumerate(steps) if script in step.get("run", "")]
         self.assertTrue(any(step.get("uses", "").startswith("actions/checkout@") for step in steps[:gate]))
         scan, = [step["with"] for step in steps[:gate] if step.get("with", {}).get("format") == "json"]
+        pull, = [i for i, step in enumerate(steps) if "docker pull --platform linux/amd64" in step.get("run", "")]
+        self.assertIn("scripts/retry-registry.sh", steps[pull]["run"])
+        image_ref = steps[pull]["env"]["IMAGE"]
+        image_scans = [step for step in steps if step.get("uses", "").startswith("aquasecurity/trivy-action@")]
+        self.assertEqual({step["with"]["format"] for step in image_scans}, {"json", "cyclonedx"})
+        for step in image_scans:
+            self.assertLess(pull, steps.index(step))
+            self.assertEqual(step["with"]["image-ref"], image_ref)
+            self.assertEqual(step["env"]["TRIVY_IMAGE_SRC"], "docker")
         self.assertIn("steps.build.outputs.digest", scan["image-ref"])
         self.assertEqual(scan["severity"], "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL")
         self.assertIs(scan["ignore-unfixed"], False)

@@ -172,6 +172,11 @@ jobs:
           sbom: true
           provenance: mode=max
 
+      - name: Pull the published linux/amd64 image by digest
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
+        run: bash scripts/retry-registry.sh docker pull --platform linux/amd64 "$IMAGE"
+
       - name: Verify the hardened APISIX runtime by its published digest
         if: matrix.values_key == 'IMAGE_APISIX'
         env:
@@ -212,6 +217,8 @@ jobs:
 
       - name: Scan the published digest
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IMAGE_SRC: docker
         with:
           version: v0.77.0
           # Fetch the current advisory database for both externally sourced runtimes.
@@ -248,6 +255,8 @@ jobs:
 
       - name: Generate CycloneDX evidence
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IMAGE_SRC: docker
         with:
           version: v0.77.0
           image-ref: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
@@ -308,15 +317,15 @@ jobs:
                 }
               }
             }' > "provenance-${{ matrix.name }}.json"
-          cosign sign --yes \
+          bash scripts/retry-registry.sh cosign sign --yes \
             --bundle "signature-${{ matrix.name }}.sigstore.json" \
             "${IMAGE}@${DIGEST}"
-          cosign attest --yes \
+          bash scripts/retry-registry.sh cosign attest --yes \
             --type cyclonedx \
             --predicate "sbom-${{ matrix.name }}.cdx.json" \
             --bundle "attestation-cyclonedx-${{ matrix.name }}.sigstore.json" \
             "${IMAGE}@${DIGEST}"
-          cosign attest --yes \
+          bash scripts/retry-registry.sh cosign attest --yes \
             --type slsaprovenance1 \
             --predicate "provenance-${{ matrix.name }}.json" \
             --bundle "attestation-provenance-${{ matrix.name }}.sigstore.json" \
@@ -337,9 +346,10 @@ jobs:
             --certificate-github-workflow-sha "$GITHUB_SHA"
             --certificate-github-workflow-trigger "$GITHUB_EVENT_NAME"
           )
-          cosign verify "${claims[@]}" "$IMAGE" > /dev/null
+          bash scripts/retry-registry.sh cosign verify "${claims[@]}" "$IMAGE" > /dev/null
           for predicate in cyclonedx slsaprovenance1; do
-            cosign verify-attestation --type "$predicate" "${claims[@]}" "$IMAGE" > /dev/null
+            bash scripts/retry-registry.sh cosign verify-attestation \
+              --type "$predicate" "${claims[@]}" "$IMAGE" > /dev/null
           done
 
       - name: Create release fragment
