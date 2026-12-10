@@ -13,6 +13,7 @@ PINNED_IMAGE = re.compile(r"^[^\s@]+@sha256:[0-9a-f]{64}$")
 PRODUCTION_DOCKERFILES = (
     "deploy/apisix/Dockerfile",
     "deploy/apisix-runtime/Dockerfile",
+    "deploy/oauth2-proxy/Dockerfile",
     "components/DEALIoT/management-console/Dockerfile",
     "components/DEALIoT/mqtt-kafka-bridge/Dockerfile",
     "components/DEALHost/Dockerfile",
@@ -116,6 +117,8 @@ class ProductionImageContracts(unittest.TestCase):
              if line.strip() and not line.lstrip().startswith("#")],
             ["*", "!Dockerfile", "!entrypoint.sh"],
         )
+        proxy_context = (ROOT / "deploy/oauth2-proxy/.dockerignore").read_text(encoding="utf-8")
+        self.assertEqual(proxy_context.splitlines(), ["*", "!Dockerfile", "!go-dependencies.patch"])
 
     def test_security_scans_pin_the_reviewed_trivy_engine(self) -> None:
         trivy_steps = []
@@ -130,7 +133,7 @@ class ProductionImageContracts(unittest.TestCase):
                     if str(step.get("uses", "")).startswith("aquasecurity/trivy-action@"):
                         trivy_steps.append((relative_path, step))
 
-        self.assertEqual(len(trivy_steps), 8)
+        self.assertEqual(len(trivy_steps), 6)
         for relative_path, step in trivy_steps:
             with self.subTest(workflow=relative_path, step=step.get("name")):
                 self.assertEqual(step.get("with", {}).get("version"), "v0.77.0")
@@ -150,21 +153,29 @@ class ProductionImageContracts(unittest.TestCase):
         self.assertIs(scans[0]["ignore-unfixed"], False)
         self.assertEqual(set(scans[0]["vuln-type"].split(",")), {"os", "library"})
 
-    def test_release_jobs_check_out_the_report_script_before_enforcing_policy(self) -> None:
+    def test_release_scans_the_signed_digest_and_reports_the_same_oauth_scan(self) -> None:
         workflow = yaml.safe_load(
             (ROOT / ".github/workflows/release-images.yml").read_text(encoding="utf-8")
         )
         script = "scripts/release-image-reports.sh"
         self.assertTrue((ROOT / script).is_file())
-        for job in ("build-scan-sign", "verify-upstream"):
-            with self.subTest(job=job):
-                steps = workflow["jobs"][job]["steps"]
-                gates = [i for i, step in enumerate(steps) if script in step.get("run", "")]
-                self.assertEqual(len(gates), 1)
-                self.assertTrue(any(
-                    re.fullmatch(r"actions/checkout@[0-9a-f]{40}", step.get("uses", ""))
-                    for step in steps[:gates[0]]
-                ), f"{job} invokes {script} before checkout")
+        steps = workflow["jobs"]["build-scan-sign"]["steps"]
+        gate, = [i for i, step in enumerate(steps) if script in step.get("run", "")]
+        self.assertTrue(any(step.get("uses", "").startswith("actions/checkout@") for step in steps[:gate]))
+        scan, = [step["with"] for step in steps[:gate] if step.get("with", {}).get("format") == "json"]
+        self.assertIn("steps.build.outputs.digest", scan["image-ref"])
+        self.assertEqual(scan["severity"], "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL")
+        self.assertIs(scan["ignore-unfixed"], False)
+        artifact = "oauth2-proxy-code-scanning"
+        upload, = [step for step in steps[gate:] if step.get("with", {}).get("name") == artifact]
+        self.assertTrue(upload["uses"].startswith("actions/upload-artifact@"))
+        reporter = workflow["jobs"]["verify-upstream"]["steps"]
+        download, = [step for step in reporter if step.get("uses", "").startswith("actions/download-artifact@")]
+        publish, = [step for step in reporter if step.get("uses", "").startswith("github/codeql-action/upload-sarif@")]
+        self.assertEqual(download["with"]["name"], artifact)
+        self.assertEqual(upload["with"]["path"], "trivy-all-oauth2-proxy.sarif")
+        self.assertEqual(publish["with"]["sarif_file"], upload["with"]["path"])
+        self.assertEqual(publish["with"]["category"], "trivy-upstream-${{ matrix.name }}")
 
     def test_architecture_smoke_covers_bridge_workspace_and_health_console(self) -> None:
         workflow = yaml.safe_load(

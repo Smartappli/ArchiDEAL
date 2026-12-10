@@ -44,8 +44,9 @@ def reconcile(pin, release, tickets, endpoint):
         f"ArchiDEAL currently pins {current} at `{pin['image']}`.\n\n"
         f"Review the release notes and resolve `quay.io/{UPSTREAM}:{latest}` to its digest. "
         "Open a pull request updating both `source_release` and `image` in "
-        "`deploy/kubernetes/upstream-images.json`. Check the Trivy findings, runtime flags "
-        "and signed release evidence before promoting the new digest."
+        "`deploy/kubernetes/upstream-images.json`. Update the source commit, archive checksum, "
+        "version and base in `deploy/oauth2-proxy/Dockerfile` and review the Go dependency patch. "
+        "Check Trivy, the runtime flags and signed release evidence for the rebuilt digest."
     )
     fields = {"title": title, "body": body}
     if ticket:

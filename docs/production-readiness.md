@@ -35,7 +35,7 @@ NO-GO.
 | Gate | Minimum evidence |
 | --- | --- |
 | Release identity | Verified Sigstore bundle, Git commit, exact policy hash, rendered manifest hash and ten image digests |
-| Supply chain | Signed manifest and hashed evidence package; SBOM, provenance, signature, signed attestations and blocking scan per first-party image; official APISIX base bound to the gateway build and verified through the registry; upstream review for oauth2-proxy; runtime evidence and blocking scans for both promoted digests |
+| Supply chain | Signed manifest, SBOM, provenance, signature, attestations and blocking scan for all ten images. Registry proofs identify the official APISIX and OAuth2 Proxy bases. OAuth2 Proxy provenance identifies the source commit, archive and Go builder. Non-root runtime checks exercise both published digests. |
 | Secret generation | Release-scoped `CreatedOnce` runtime Secret patched and verified with native `immutable: true`, every Pod/Job bound to the same release name, staged credential overlap, and a tested new-release rotation/old-release rollback |
 | TLS and identity | Valid public chain, OIDC issuer/audience/group tests, secure cookie inspection, and a `rediss://` Valkey session URL validated against the approved host and TLS port |
 | Authorization | Anonymous rejection, distinct `OIDC_ALLOWED_GROUP` admission/read and `OIDC_ADMIN_GROUP` write groups, read-only denial of writes, and dual-membership administrator access tests |
