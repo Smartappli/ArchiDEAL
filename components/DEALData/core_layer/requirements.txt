@@ -16,7 +16,7 @@ djangorestframework-simplejwt==5.5.1
 granian==2.7.9
 
 # --- Postgres driver ---
-psycopg[binary,pool]==3.3.9
+psycopg[binary,pool]==3.3.10
 python-dotenv==1.2.4
 sentry-sdk[django]==2.66.0
 servestatic[brotli]==4.3.1
