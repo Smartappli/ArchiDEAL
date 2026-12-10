@@ -52,6 +52,10 @@ jobs:
             values_key: IMAGE_APISIX
             context: ./deploy/apisix-runtime
             dockerfile: ./deploy/apisix-runtime/Dockerfile
+          - name: oauth2-proxy
+            values_key: IMAGE_OAUTH2_PROXY
+            context: ./deploy/oauth2-proxy
+            dockerfile: ./deploy/oauth2-proxy/Dockerfile
           - name: mqtt-kafka-bridge
             values_key: IMAGE_MQTT_KAFKA_BRIDGE
             context: ./components/DEALIoT
@@ -130,6 +134,29 @@ jobs:
           EXPECTED_REPOSITORY: apache/apisix
         run: bash scripts/registry-tag-proof.sh
 
+      - name: Read the reviewed OAuth2 Proxy build inputs
+        if: matrix.values_key == 'IMAGE_OAUTH2_PROXY'
+        id: proxy
+        run: python3 deploy/kubernetes/oauth2_base.py --github-output "$GITHUB_OUTPUT"
+
+      - name: Verify the official OAuth2 Proxy source commit and base digest
+        if: matrix.values_key == 'IMAGE_OAUTH2_PROXY'
+        env:
+          COMPONENT: oauth2-proxy
+          IMAGE: ${{ steps.proxy.outputs.image }}
+          SOURCE_RELEASE: ${{ steps.proxy.outputs.release }}
+          SOURCE_TAG: ${{ steps.proxy.outputs.tag }}
+          SOURCE_COMMIT: ${{ steps.proxy.outputs.commit }}
+          APPROVED_TAG: ${{ steps.proxy.outputs.tag }}
+          EXPECTED_REPOSITORY: quay.io/oauth2-proxy/oauth2-proxy
+        run: |
+          set -euo pipefail
+          tag="refs/tags/$SOURCE_TAG"
+          commit=$(git ls-remote --exit-code https://github.com/oauth2-proxy/oauth2-proxy.git "$tag" "$tag^{}" |
+            awk -v tag="$tag" '$2 == tag {direct=$1} $2 == tag "^{}" {peeled=$1} END {print (peeled ? peeled : direct)}')
+          test "$commit" = "$SOURCE_COMMIT"
+          bash scripts/registry-tag-proof.sh
+
       - name: Build and push with BuildKit attestations
         id: build
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
@@ -156,10 +183,39 @@ jobs:
             --entrypoint apisix "$IMAGE" version >> runtime-output-apisix.txt 2>&1
           grep -Fx "$RELEASE_VERSION" runtime-output-apisix.txt
 
+      - name: Verify the rebuilt OAuth2 Proxy and deployment flags by published digest
+        if: matrix.values_key == 'IMAGE_OAUTH2_PROXY'
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
+          TAG: ${{ steps.proxy.outputs.tag }}
+          GO_VERSION: ${{ steps.proxy.outputs.go_version }}
+        run: |
+          set -euo pipefail
+          output=runtime-output-oauth2-proxy.txt
+          printf 'image=%s\nuser=65532:65532\n' "$IMAGE" > "$output"
+          docker run --rm --platform linux/amd64 --user 65532:65532 "$IMAGE" --version >> "$output"
+          grep -Fx "oauth2-proxy $TAG-archideal (built with go$GO_VERSION)" "$output"
+          docker run --rm --platform linux/amd64 --user 65532:65532 "$IMAGE" --help >> "$output" 2>&1
+          for flag in \
+            provider oidc-issuer-url oidc-groups-claim oidc-extra-audience \
+            allowed-group scope code-challenge-method email-domain reverse-proxy \
+            upstream http-address metrics-address redirect-url proxy-prefix \
+            skip-provider-button silence-ping-logging \
+            trusted-proxy-ip skip-auth-route bearer-token-login-fallback \
+            extra-jwt-issuers session-store-type skip-jwt-bearer-tokens \
+            pass-authorization-header set-authorization-header pass-access-token \
+            set-xauthrequest pass-user-headers cookie-name cookie-path cookie-secure \
+            cookie-httponly cookie-samesite cookie-refresh cookie-expire \
+            cookie-csrf-per-request cookie-csrf-expire; do
+            grep -Eq -- "(^|[[:space:],])--${flag}([[:space:]=,]|$)" "$output"
+          done
+
       - name: Scan the published digest
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           version: v0.77.0
+          # Fetch the current advisory database for both externally sourced runtimes.
+          cache: ${{ matrix.name != 'apisix' && matrix.name != 'oauth2-proxy' }}
           image-ref: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
           format: json
           output: trivy-${{ matrix.name }}.json
@@ -173,8 +229,18 @@ jobs:
           COMPONENT: ${{ matrix.name }}
         run: bash scripts/release-image-reports.sh "$COMPONENT"
 
+      - name: Retain the rebuilt proxy scan for its existing Code Scanning configuration
+        if: always() && matrix.values_key == 'IMAGE_OAUTH2_PROXY' && hashFiles('trivy-all-oauth2-proxy.sarif') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: oauth2-proxy-code-scanning
+          path: trivy-all-oauth2-proxy.sarif
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
       - name: Upload vulnerability results
-        if: always() && hashFiles(format('trivy-all-{0}.sarif', matrix.name)) != ''
+        if: always() && matrix.values_key != 'IMAGE_OAUTH2_PROXY' && hashFiles(format('trivy-all-{0}.sarif', matrix.name)) != ''
         uses: github/codeql-action/upload-sarif@7188fc363630916deb702c7fdcf4e481b751f97a # releases/v4
         with:
           sarif_file: trivy-all-${{ matrix.name }}.sarif
@@ -200,12 +266,14 @@ jobs:
           DOCKERFILE: ${{ matrix.dockerfile }}
           BASE_IMAGE: ${{ steps.base.outputs.image }}
           BASE_VERSION: ${{ steps.base.outputs.version }}
+          PROXY_DEPENDENCIES: ${{ steps.proxy.outputs.dependencies || '[]' }}
         run: |
           jq -n \
             --arg repository "$GITHUB_REPOSITORY" \
             --arg revision "$GITHUB_SHA" \
             --arg base_image "$BASE_IMAGE" \
             --arg base_version "$BASE_VERSION" \
+            --argjson proxy_dependencies "$PROXY_DEPENDENCIES" \
             --arg context "$CONTEXT" \
             --arg dockerfile "$DOCKERFILE" \
             --arg run_id "$GITHUB_RUN_ID" \
@@ -228,7 +296,7 @@ jobs:
                 }] + (if $base_image != "" then [{
                   uri: ("pkg:docker/apache/apisix@" + $base_version + "-ubuntu"),
                   digest: {sha256: ($base_image | split("@sha256:")[1])}
-                }] else [] end))
+                }] else [] end) + $proxy_dependencies)
               },
               runDetails: {
                 builder: {id: "https://github.com/docker/build-push-action"},
@@ -253,6 +321,26 @@ jobs:
             --predicate "provenance-${{ matrix.name }}.json" \
             --bundle "attestation-provenance-${{ matrix.name }}.sigstore.json" \
             "${IMAGE}@${DIGEST}"
+
+      - name: Verify the rebuilt proxy signature and attestations in GHCR
+        if: matrix.values_key == 'IMAGE_OAUTH2_PROXY'
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          claims=(
+            --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF"
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+            --certificate-github-workflow-repository "$GITHUB_REPOSITORY"
+            --certificate-github-workflow-ref "$GITHUB_REF"
+            --certificate-github-workflow-sha "$GITHUB_SHA"
+            --certificate-github-workflow-trigger "$GITHUB_EVENT_NAME"
+          )
+          cosign verify "${claims[@]}" "$IMAGE" > /dev/null
+          for predicate in cyclonedx slsaprovenance1; do
+            cosign verify-attestation --type "$predicate" "${claims[@]}" "$IMAGE" > /dev/null
+          done
 
       - name: Create release fragment
         env:
@@ -299,15 +387,21 @@ jobs:
             }' \
             > "release-${{ matrix.name }}.json"
 
-      - name: Include the APISIX base proof and final runtime evidence
-        if: matrix.values_key == 'IMAGE_APISIX'
+      - name: Include the upstream base proof and final runtime evidence
+        if: matrix.values_key == 'IMAGE_APISIX' || matrix.values_key == 'IMAGE_OAUTH2_PROXY'
+        env:
+          COMPONENT: ${{ matrix.name }}
         run: |
-          jq --arg proof "$(sha256sum registry-tag-proof-apisix.json | cut -d' ' -f1)" \
-             --arg runtime "$(sha256sum runtime-output-apisix.txt | cut -d' ' -f1)" \
-             '.evidence.registryTagProof = {file:"registry-tag-proof-apisix.json",sha256:$proof}
-              | .evidence.runtimeOutput = {file:"runtime-output-apisix.txt",sha256:$runtime}' \
-             release-apisix.json > fragment.tmp
-          mv fragment.tmp release-apisix.json
+          set -euo pipefail
+          proof="registry-tag-proof-$COMPONENT.json"
+          runtime="runtime-output-$COMPONENT.txt"
+          jq --arg proof "$proof" --arg runtime "$runtime" \
+             --arg proof_sha "$(sha256sum "$proof" | cut -d' ' -f1)" \
+             --arg runtime_sha "$(sha256sum "$runtime" | cut -d' ' -f1)" \
+             '.evidence.registryTagProof = {file:$proof,sha256:$proof_sha}
+              | .evidence.runtimeOutput = {file:$runtime,sha256:$runtime_sha}' \
+             "release-$COMPONENT.json" > fragment.tmp
+          mv fragment.tmp "release-$COMPONENT.json"
 
       - name: Upload image evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -326,228 +420,32 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  # Retain this job ID and matrix so GitHub compares the actual rebuilt image's scan
+  # with the previous results for the same OAuth2 Proxy configuration.
   verify-upstream:
-    name: Verify upstream ${{ matrix.name }}
-    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
-    needs: [release-config]
+    name: Report rebuilt ${{ matrix.name }} image
+    if: ${{ !cancelled() && needs.release-config.result == 'success' }}
+    needs: [release-config, build-scan-sign]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
       security-events: write
     strategy:
-      fail-fast: false
       matrix: ${{ fromJSON(needs.release-config.outputs.matrix) }}
     steps:
-      - name: Checkout the release reporting script
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
           persist-credentials: false
-
-      - name: Set up Docker Buildx for registry inspection
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-
-      - name: Validate approved upstream coordinates
-        id: upstream
-        env:
-          IMAGE: ${{ matrix.image }}
-          EXPECTED_REPOSITORY: ${{ matrix.expected_repository }}
-          SOURCE_RELEASE: ${{ matrix.source_release }}
-          SOURCE_RELEASE_PREFIX: ${{ matrix.source_release_prefix }}
-          MINIMUM_VERSION: ${{ matrix.minimum_version }}
-          IMAGE_TAG_SUFFIX: ${{ matrix.image_tag_suffix }}
-        run: |
-          set -euo pipefail
-          image_repository="${IMAGE%@sha256:*}"
-          image_digest="${IMAGE##*@sha256:}"
-          if [[ "$image_repository" != "$EXPECTED_REPOSITORY" ]] || \
-             [[ ! "$image_digest" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "The upstream image repository variable must contain the approved repository and a sha256 digest." >&2
-            exit 1
-          fi
-          source_tag="${SOURCE_RELEASE#"$SOURCE_RELEASE_PREFIX"}"
-          if [[ "$SOURCE_RELEASE" != "${SOURCE_RELEASE_PREFIX}${source_tag}" ]] || \
-             [[ ! "$source_tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "The upstream source release variable must identify a stable semantic release URL." >&2
-            exit 1
-          fi
-          release_version="${source_tag#v}"
-          python3 - "$release_version" "$MINIMUM_VERSION" <<'PY'
-          import re
-          import sys
-
-          current, minimum = sys.argv[1:]
-          if not all(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", item) for item in (current, minimum)):
-              raise SystemExit("Invalid upstream semantic version policy")
-          if tuple(map(int, current.split("."))) < tuple(map(int, minimum.split("."))):
-              raise SystemExit(f"Upstream version {current} is below required minimum {minimum}")
-          PY
-          approved_tag="${source_tag}${IMAGE_TAG_SUFFIX}"
-          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
-          echo "source_release=$SOURCE_RELEASE" >> "$GITHUB_OUTPUT"
-          echo "source_tag=$source_tag" >> "$GITHUB_OUTPUT"
-          echo "release_version=$release_version" >> "$GITHUB_OUTPUT"
-          echo "approved_tag=$approved_tag" >> "$GITHUB_OUTPUT"
-
-      - name: Bind approved source tag to the scanned digest
-        env:
-          IMAGE: ${{ steps.upstream.outputs.image }}
-          SOURCE_RELEASE: ${{ steps.upstream.outputs.source_release }}
-          SOURCE_TAG: ${{ steps.upstream.outputs.source_tag }}
-          APPROVED_TAG: ${{ steps.upstream.outputs.approved_tag }}
-          EXPECTED_REPOSITORY: ${{ matrix.expected_repository }}
-          COMPONENT: ${{ matrix.name }}
-        run: bash scripts/registry-tag-proof.sh
-
-      - name: Validate upstream runtime contract
-        env:
-          IMAGE: ${{ steps.upstream.outputs.image }}
-          RELEASE_VERSION: ${{ steps.upstream.outputs.release_version }}
-          RUNTIME_CONTRACT: ${{ matrix.runtime_contract }}
-        run: |
-          set -euo pipefail
-          output="runtime-output-${{ matrix.name }}.txt"
-          case "$RUNTIME_CONTRACT" in
-            oauth2-proxy-sensitive-flags-v1)
-              docker run --rm --platform linux/amd64 "$IMAGE" --help > "$output" 2>&1
-              for flag in \
-                provider oidc-issuer-url oidc-groups-claim oidc-extra-audience \
-                allowed-group scope code-challenge-method email-domain reverse-proxy \
-                upstream http-address metrics-address redirect-url proxy-prefix \
-                skip-provider-button silence-ping-logging \
-                trusted-proxy-ip skip-auth-route bearer-token-login-fallback \
-                extra-jwt-issuers session-store-type skip-jwt-bearer-tokens \
-                pass-authorization-header set-authorization-header pass-access-token \
-                set-xauthrequest pass-user-headers cookie-name cookie-path cookie-secure \
-                cookie-httponly cookie-samesite cookie-refresh cookie-expire \
-                cookie-csrf-per-request cookie-csrf-expire; do
-                grep -F -- "--${flag}" "$output" >/dev/null
-              done
-              ;;
-            *)
-              echo "Unsupported upstream runtime contract: $RUNTIME_CONTRACT" >&2
-              exit 1
-              ;;
-          esac
-          test -s "$output"
-          test "$(stat -c '%s' "$output")" -le 1048576
-
-      - name: Scan the exact upstream digest
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          version: v0.77.0
-          image-ref: ${{ steps.upstream.outputs.image }}
-          format: json
-          output: trivy-${{ matrix.name }}.json
-          exit-code: "0"
-          ignore-unfixed: false
-          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-          vuln-type: os,library
-
-      - name: Enforce image vulnerability policy
-        env:
-          COMPONENT: ${{ matrix.name }}
-        run: bash scripts/release-image-reports.sh "$COMPONENT"
-
-      - name: Upload upstream vulnerability results
-        if: always() && hashFiles(format('trivy-all-{0}.sarif', matrix.name)) != ''
+          name: oauth2-proxy-code-scanning
+      - name: Publish all severities for the rebuilt digest
         uses: github/codeql-action/upload-sarif@7188fc363630916deb702c7fdcf4e481b751f97a # releases/v4
         with:
-          sarif_file: trivy-all-${{ matrix.name }}.sarif
+          sarif_file: trivy-all-oauth2-proxy.sarif
           category: trivy-upstream-${{ matrix.name }}
-
-      - name: Generate independent upstream CycloneDX evidence
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.77.0
-          image-ref: ${{ steps.upstream.outputs.image }}
-          format: cyclonedx
-          output: sbom-${{ matrix.name }}.cdx.json
-          exit-code: "0"
-
-      - name: Create upstream review and release fragment
-        env:
-          IMAGE: ${{ steps.upstream.outputs.image }}
-          SOURCE_RELEASE: ${{ steps.upstream.outputs.source_release }}
-          APPROVED_TAG: ${{ steps.upstream.outputs.approved_tag }}
-        run: |
-          jq -n \
-            --arg component "${{ matrix.name }}" \
-            --arg reference "$IMAGE" \
-            --arg source_repository "${{ matrix.source_repository }}" \
-            --arg build_repository "${{ matrix.build_repository }}" \
-            --arg source_release "$SOURCE_RELEASE" \
-            --arg approved_tag "$APPROVED_TAG" \
-            --arg minimum_version "${{ matrix.minimum_version }}" \
-            --arg runtime_contract "${{ matrix.runtime_contract }}" \
-            '{
-              schemaVersion: "archideal.upstream-review/v2",
-              component: $component,
-              reference: $reference,
-              sourceRepository: $source_repository,
-              buildRepository: $build_repository,
-              sourceRelease: $source_release,
-              approvedImageTag: $approved_tag,
-              checks: {
-                officialImageRepository: true,
-                digestPinned: true,
-                sourceVersionAtLeast: $minimum_version,
-                registryTagResolvesToDigest: true,
-                runtimeCompatibility: $runtime_contract,
-                independentTrivyScan: "HIGH,CRITICAL",
-                independentCycloneDxSbom: true,
-                upstreamCryptographicSignature: "not-assumed"
-              }
-            }' > "upstream-review-${{ matrix.name }}.json"
-          sbom_sha="$(sha256sum "sbom-${{ matrix.name }}.cdx.json" | cut -d' ' -f1)"
-          scan_sha="$(sha256sum "trivy-${{ matrix.name }}.sarif" | cut -d' ' -f1)"
-          review_sha="$(sha256sum "upstream-review-${{ matrix.name }}.json" | cut -d' ' -f1)"
-          registry_tag_proof_sha="$(sha256sum "registry-tag-proof-${{ matrix.name }}.json" | cut -d' ' -f1)"
-          runtime_output_sha="$(sha256sum "runtime-output-${{ matrix.name }}.txt" | cut -d' ' -f1)"
-          jq -n \
-            --arg values_key "${{ matrix.values_key }}" \
-            --arg component "${{ matrix.name }}" \
-            --arg reference "$IMAGE" \
-            --arg source_repository "${{ matrix.source_repository }}" \
-            --arg build_repository "${{ matrix.build_repository }}" \
-            --arg source_release "$SOURCE_RELEASE" \
-            --arg sbom_sha "$sbom_sha" \
-            --arg scan_sha "$scan_sha" \
-            --arg review_sha "$review_sha" \
-            --arg registry_tag_proof_sha "$registry_tag_proof_sha" \
-            --arg runtime_output_sha "$runtime_output_sha" \
-            '{
-              valuesKey: $values_key,
-              component: $component,
-              kind: "upstream",
-              reference: $reference,
-              sourceRepository: $source_repository,
-              buildRepository: $build_repository,
-              sourceRelease: $source_release,
-              evidence: {
-                scanPolicy: "trivy:HIGH,CRITICAL:no-unfixed-exception",
-                sbom: {file: ("sbom-" + $component + ".cdx.json"), sha256: $sbom_sha},
-                scan: {file: ("trivy-" + $component + ".sarif"), sha256: $scan_sha},
-                upstreamReview: {file: ("upstream-review-" + $component + ".json"), sha256: $review_sha},
-                registryTagProof: {file: ("registry-tag-proof-" + $component + ".json"), sha256: $registry_tag_proof_sha},
-                runtimeOutput: {file: ("runtime-output-" + $component + ".txt"), sha256: $runtime_output_sha}
-              }
-            }' > "release-${{ matrix.name }}.json"
-
-      - name: Upload upstream evidence
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: release-fragment-${{ matrix.name }}
-          path: |
-            release-${{ matrix.name }}.json
-            sbom-${{ matrix.name }}.cdx.json
-            trivy-${{ matrix.name }}.sarif
-            upstream-review-${{ matrix.name }}.json
-            registry-tag-proof-${{ matrix.name }}.json
-            runtime-output-${{ matrix.name }}.txt
-          if-no-files-found: error
-          retention-days: 90
 
   release-manifest:
     name: Assemble signed release manifest

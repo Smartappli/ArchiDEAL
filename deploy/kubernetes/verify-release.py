@@ -22,6 +22,7 @@ from typing import Any
 import yaml
 
 import apisix_base
+import oauth2_base
 import render as renderer
 
 
@@ -193,6 +194,11 @@ def load_policy(path: Path) -> dict[str, Any]:
         image = require_keys(image, required, f"policy.images.{values_key}")
         if values_key == "IMAGE_APISIX":
             apisix_base.validate_base(image, path.parents[2])
+        elif values_key == "IMAGE_OAUTH2_PROXY" and kind == "first-party":
+            if (image["repository"], image["context"], image["dockerfile"]) != (
+                oauth2_base.REPOSITORY, oauth2_base.CONTEXT, oauth2_base.DOCKERFILE,
+            ):
+                fail("OAuth2 Proxy must use the reviewed ArchiDEAL build and repository.")
         component = image["component"]
         if (
             not isinstance(component, str)
@@ -339,6 +345,7 @@ def validate_upstream_runtime_output(
     release_version: str,
     label: str,
     final_reference: str | None = None,
+    go_version: str | None = None,
 ) -> None:
     if path.stat().st_size == 0 or path.stat().st_size > 1024 * 1024:
         fail(f"{label} has an invalid size.")
@@ -354,6 +361,12 @@ def validate_upstream_runtime_output(
             fail(f"{label} does not report the approved APISIX version.")
         return
     if contract == "oauth2-proxy-sensitive-flags-v1":
+        if final_reference is not None and output.splitlines()[:3] != [
+            f"image={final_reference}",
+            "user=65532:65532",
+            f"oauth2-proxy v{release_version}-archideal (built with go{go_version})",
+        ]:
+            fail(f"{label} does not match the published digest, non-root user and Go build.")
         missing = [
             flag
             for flag in OAUTH2_PROXY_REQUIRED_FLAGS
@@ -522,7 +535,9 @@ def validate_manifest(
                     "signatureBundle",
                     "sbomAttestationBundle",
                     "provenanceAttestationBundle",
-                } | ({"registryTagProof", "runtimeOutput"} if values_key == "IMAGE_APISIX" else set()),
+                } | ({"registryTagProof", "runtimeOutput"} if values_key in {
+                    "IMAGE_APISIX", "IMAGE_OAUTH2_PROXY",
+                } else set()),
                 f"{values_key}.evidence",
             )
             if evidence["signature"] != {
@@ -636,6 +651,25 @@ def validate_manifest(
                 validate_upstream_runtime_output(
                     runtime, contract="apisix-version-non-root-v1", release_version=version,
                     label="APISIX final runtime output", final_reference=entry["reference"],
+                )
+            elif values_key == "IMAGE_OAUTH2_PROXY":
+                inputs = oauth2_base.read_inputs(policy_path.parents[2])
+                dependencies.extend(inputs.dependencies())
+                proof = resolve_evidence(
+                    evidence_dir, evidence["registryTagProof"], "OAuth2 Proxy base tag proof", used_evidence
+                )
+                validate_registry_tag_proof(
+                    proof, component=entry["component"], reference=inputs.image,
+                    source_release=inputs.release, source_tag=inputs.tag, approved_tag=inputs.tag,
+                    repository=oauth2_base.UPSTREAM_IMAGE, label="OAuth2 Proxy base tag proof",
+                )
+                runtime = resolve_evidence(
+                    evidence_dir, evidence["runtimeOutput"], "OAuth2 Proxy runtime output", used_evidence
+                )
+                validate_upstream_runtime_output(
+                    runtime, contract="oauth2-proxy-sensitive-flags-v1",
+                    release_version=inputs.tag.removeprefix("v"), go_version=inputs.go_version,
+                    label="OAuth2 Proxy runtime output", final_reference=entry["reference"],
                 )
             if (
                 build_definition["buildType"]
@@ -971,7 +1005,7 @@ def main() -> int:
     )
     print(
         "Verified signed release "
-        f"{manifest['revision']} with 9 first-party images and 1 upstream image."
+        f"{manifest['revision']} with {len(first_party_references)} signed first-party images."
     )
     return 0
 

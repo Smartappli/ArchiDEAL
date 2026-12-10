@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -20,6 +21,27 @@ EXAMPLE_VALUES = ROOT / "deploy/kubernetes/values.example.yaml"
 RELEASE_WORKFLOW = ROOT / ".github/workflows/release-images.yml"
 UPSTREAM_CONFIG = ROOT / "deploy/kubernetes/upstream-images.json"
 UPSTREAM_CONFIG_VALIDATOR = ROOT / "scripts/release-upstream-config.py"
+
+
+def oauth_flags() -> set[str]:
+    workloads = list(
+        yaml.safe_load_all(
+            (ROOT / "deploy/kubernetes/base/workloads.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+    )
+    oauth = next(
+        document
+        for document in workloads
+        if document
+        and document.get("metadata", {}).get("name") == "oauth2-proxy"
+    )
+    return {
+        argument[2:].split("=", 1)[0]
+        for argument in oauth["spec"]["template"]["spec"]["containers"][0]["args"]
+        if argument.startswith("--")
+    }
 
 
 class ReleaseVerifierTests(unittest.TestCase):
@@ -50,40 +72,20 @@ class ReleaseVerifierTests(unittest.TestCase):
             set(first_party),
             {key for key, image in policy.items() if image["kind"] == "first-party"},
         )
-        self.assertEqual(
-            set(upstream),
-            {key for key, image in policy.items() if image["kind"] == "upstream"},
-        )
+        self.assertEqual(set(first_party), set(policy))
+        self.assertEqual(set(upstream), {"IMAGE_OAUTH2_PROXY"})
         for values_key, matrix in first_party.items():
             self.assertEqual(matrix["name"], policy[values_key]["component"])
             self.assertEqual(matrix["context"], policy[values_key]["context"])
             self.assertEqual(matrix["dockerfile"], policy[values_key]["dockerfile"])
-        for values_key, matrix in upstream.items():
-            self.assertEqual(matrix["name"], policy[values_key]["component"])
-            self.assertEqual(
-                matrix["expected_repository"], policy[values_key]["repository"]
-            )
-            self.assertEqual(
-                matrix["source_repository"], policy[values_key]["sourceRepository"]
-            )
-            self.assertEqual(
-                matrix["build_repository"], policy[values_key]["buildRepository"]
-            )
-            self.assertEqual(
-                matrix["source_release_prefix"],
-                policy[values_key]["sourceReleasePrefix"],
-            )
-            self.assertEqual(
-                matrix["minimum_version"], policy[values_key]["minimumVersion"]
-            )
-            self.assertEqual(
-                matrix["image_tag_suffix"], policy[values_key]["imageTagSuffix"]
-            )
-            self.assertEqual(
-                matrix["runtime_contract"], policy[values_key]["runtimeContract"]
-            )
+        proxy = upstream["IMAGE_OAUTH2_PROXY"]
+        self.assertEqual(proxy["name"], first_party["IMAGE_OAUTH2_PROXY"]["name"])
+        self.assertEqual(proxy["expected_repository"], "quay.io/oauth2-proxy/oauth2-proxy")
+        self.assertEqual(proxy["source_repository"], "https://github.com/oauth2-proxy/oauth2-proxy")
+        self.assertEqual(proxy["build_repository"], proxy["source_repository"])
+        self.assertEqual(proxy["runtime_contract"], "oauth2-proxy-sensitive-flags-v1")
         self.assertEqual(jobs["build-scan-sign"]["needs"], ["release-config"])
-        self.assertEqual(jobs["verify-upstream"]["needs"], ["release-config"])
+        self.assertEqual(jobs["verify-upstream"]["needs"], ["release-config", "build-scan-sign"])
         self.assertEqual(
             jobs["verify-upstream"]["strategy"]["matrix"],
             "${{ fromJSON(needs.release-config.outputs.matrix) }}",
@@ -153,24 +155,7 @@ class ReleaseVerifierTests(unittest.TestCase):
             "extra-jwt-issuers session-store-type",
         ):
             self.assertIn(required, workflow)
-        workloads = list(
-            yaml.safe_load_all(
-                (ROOT / "deploy/kubernetes/base/workloads.yaml").read_text(
-                    encoding="utf-8"
-                )
-            )
-        )
-        oauth = next(
-            document
-            for document in workloads
-            if document
-            and document.get("metadata", {}).get("name") == "oauth2-proxy"
-        )
-        configured_flags = {
-            argument[2:].split("=", 1)[0]
-            for argument in oauth["spec"]["template"]["spec"]["containers"][0]["args"]
-            if argument.startswith("--")
-        }
+        configured_flags = oauth_flags()
         verifier = VERIFY.read_text(encoding="utf-8")
         self.assertEqual(len(configured_flags), 36)
         for flag in configured_flags:
@@ -183,9 +168,11 @@ class ReleaseVerifierTests(unittest.TestCase):
         source_policy = source_root / "deploy/kubernetes/supply-chain-policy.yaml"
         source_policy.parent.mkdir(parents=True)
         shutil.copyfile(POLICY, source_policy)
-        dockerfile = Path(policy["images"]["IMAGE_APISIX"]["dockerfile"])
-        (source_root / dockerfile).parent.mkdir(parents=True)
-        shutil.copyfile(ROOT / dockerfile, source_root / dockerfile)
+        for name in ("IMAGE_APISIX", "IMAGE_OAUTH2_PROXY"):
+            dockerfile = Path(policy["images"][name]["dockerfile"])
+            (source_root / dockerfile).parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / dockerfile, source_root / dockerfile)
+        shutil.copyfile(UPSTREAM_CONFIG, source_policy.with_name(UPSTREAM_CONFIG.name))
         for command in (
             ["git", "init", "--quiet", str(source_root)],
             ["git", "-C", str(source_root), "config", "user.name", "Release Test"],
@@ -319,6 +306,19 @@ class ReleaseVerifierTests(unittest.TestCase):
                         f"runtime-output-{component}.txt",
                         f"image={values[values_key]}\nuser=636:636\n{version}\n",
                     )
+                elif values_key == "IMAGE_OAUTH2_PROXY":
+                    read_inputs = runpy.run_path(str(ROOT / "deploy/kubernetes/oauth2_base.py"))["read_inputs"]
+                    inputs = read_inputs(source_root)
+                    dependencies.extend(inputs.dependencies())
+                    base_evidence["registryTagProof"] = registry_proof(
+                        component, inputs.image, inputs.release, inputs.tag,
+                    )
+                    flags = "".join(f"      --{flag} value\n" for flag in sorted(oauth_flags()))
+                    base_evidence["runtimeOutput"] = text_evidence(
+                        f"runtime-output-{component}.txt",
+                        f"image={values[values_key]}\nuser=65532:65532\n"
+                        f"oauth2-proxy {inputs.tag}-archideal (built with go{inputs.go_version})\n{flags}",
+                    )
                 provenance = evidence(
                     f"provenance-{component}.json",
                     {
@@ -429,44 +429,7 @@ class ReleaseVerifierTests(unittest.TestCase):
                 )
                 runtime_content = "\n".join(
                     f"      --{flag} value"
-                    for flag in (
-                        "provider",
-                        "oidc-issuer-url",
-                        "oidc-groups-claim",
-                        "oidc-extra-audience",
-                        "allowed-group",
-                        "scope",
-                        "code-challenge-method",
-                        "email-domain",
-                        "reverse-proxy",
-                        "upstream",
-                        "http-address",
-                        "metrics-address",
-                        "redirect-url",
-                        "proxy-prefix",
-                        "skip-provider-button",
-                        "silence-ping-logging",
-                        "trusted-proxy-ip",
-                        "skip-auth-route",
-                        "bearer-token-login-fallback",
-                        "extra-jwt-issuers",
-                        "session-store-type",
-                        "skip-jwt-bearer-tokens",
-                        "pass-authorization-header",
-                        "set-authorization-header",
-                        "pass-access-token",
-                        "set-xauthrequest",
-                        "pass-user-headers",
-                        "cookie-name",
-                        "cookie-path",
-                        "cookie-secure",
-                        "cookie-httponly",
-                        "cookie-samesite",
-                        "cookie-refresh",
-                        "cookie-expire",
-                        "cookie-csrf-per-request",
-                        "cookie-csrf-expire",
-                    )
+                    for flag in sorted(oauth_flags())
                 ) + "\n"
                 runtime_output = text_evidence(
                     f"runtime-output-{component}.txt", runtime_content
@@ -609,22 +572,20 @@ class ReleaseVerifierTests(unittest.TestCase):
             result = self.verify(fixture)
             self.assertEqual(result.returncode, 0, result.stderr)
             commands = fixture["cosign_log"].read_text(encoding="utf-8").splitlines()
-            apisix = yaml.safe_load(fixture["values"].read_text(encoding="utf-8"))["IMAGE_APISIX"]
-            apisix_commands = [line for line in commands if line.split()[-1] == apisix]
-            self.assertEqual(len(apisix_commands), 3)
-            self.assertTrue(any(line.startswith("verify ") for line in apisix_commands))
-            for predicate in ("cyclonedx", "slsaprovenance1"):
-                self.assertTrue(any(
-                    line.startswith("verify-attestation ") and f"--type {predicate} " in line
-                    for line in apisix_commands
-                ))
-        self.assertEqual(len(commands), 28)
+            values = yaml.safe_load(fixture["values"].read_text(encoding="utf-8"))
+            for name in ("IMAGE_APISIX", "IMAGE_OAUTH2_PROXY"):
+                image_commands = [line for line in commands if line.split()[-1] == values[name]]
+                self.assertEqual(len(image_commands), 3)
+                self.assertTrue(any(line.startswith("verify ") for line in image_commands))
+                for predicate in ("cyclonedx", "slsaprovenance1"):
+                    self.assertTrue(any(
+                        line.startswith("verify-attestation ") and f"--type {predicate} " in line
+                        for line in image_commands
+                    ))
+        self.assertEqual(len(commands), 31)
         self.assertEqual(sum(command.startswith("verify-blob ") for command in commands), 1)
-        self.assertEqual(sum(command.startswith("verify ") for command in commands), 9)
-        self.assertEqual(
-            sum(command.startswith("verify-attestation ") for command in commands),
-            18,
-        )
+        self.assertEqual(sum(command.startswith("verify ") for command in commands), 10)
+        self.assertEqual(sum(command.startswith("verify-attestation ") for command in commands), 20)
         self.assertIn(" --bundle ", f" {commands[0]} ")
         for command in commands[1:]:
             # Cosign v3 has no detached --bundle input for image verification;
@@ -639,11 +600,11 @@ class ReleaseVerifierTests(unittest.TestCase):
                 self.assertIn(claim, command)
         self.assertEqual(
             sum("--type cyclonedx" in command for command in commands),
-            9,
+            10,
         )
         self.assertEqual(
             sum("--type slsaprovenance1" in command for command in commands),
-            9,
+            10,
         )
 
     def test_rejects_values_digest_not_in_signed_manifest(self) -> None:
@@ -825,24 +786,36 @@ class ReleaseVerifierTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 2, result.stdout)
                     self.assertIn("APISIX", result.stderr)
 
-    def test_rejects_upstream_source_below_minimum(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            fixture = self.build_release(Path(temporary_directory))
-            manifest = json.loads(fixture["manifest"].read_text(encoding="utf-8"))
-            oauth = next(
-                image
-                for image in manifest["images"]
-                if image["valuesKey"] == "IMAGE_OAUTH2_PROXY"
+    def test_rejects_oauth_provenance_with_another_source_commit(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self.build_release(Path(directory))
+            provenance = json.loads(
+                (fixture["evidence"] / "provenance-oauth2-proxy.json").read_text(encoding="utf-8")
             )
-            oauth["sourceRelease"] = (
-                "https://github.com/oauth2-proxy/oauth2-proxy/releases/tag/v7.15.2"
+            source = next(
+                item for item in provenance["buildDefinition"]["resolvedDependencies"]
+                if item["uri"].startswith("git+https://github.com/oauth2-proxy/")
             )
-            fixture["manifest"].write_text(
-                json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8"
+            source["digest"]["gitCommit"] = "a" * 40
+            self.replace_signed_evidence(
+                fixture, values_key="IMAGE_OAUTH2_PROXY", evidence_key="provenance",
+                content=json.dumps(provenance),
             )
             result = self.verify(fixture)
         self.assertEqual(result.returncode, 2)
-        self.assertIn("below the approved minimum", result.stderr)
+        self.assertIn("provenance", result.stderr)
+
+    def test_rejects_oauth_runtime_built_with_another_go_version(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self.build_release(Path(directory))
+            path = fixture["evidence"] / "runtime-output-oauth2-proxy.txt"
+            self.replace_signed_evidence(
+                fixture, values_key="IMAGE_OAUTH2_PROXY", evidence_key="runtimeOutput",
+                content=path.read_text(encoding="utf-8").replace("built with go", "built with go0."),
+            )
+            result = self.verify(fixture)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Go build", result.stderr)
 
     def test_rejects_unapproved_image_repository(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

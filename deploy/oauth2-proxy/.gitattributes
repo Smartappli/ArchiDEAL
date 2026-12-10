@@ -1,0 +1,2 @@
+# Unified diff context lines contain the upstream go.mod tab after the leading space.
+go-dependencies.patch text eol=lf whitespace=-space-before-tab

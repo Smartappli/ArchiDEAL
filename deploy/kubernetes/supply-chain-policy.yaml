@@ -19,14 +19,10 @@ images:
       sourceRelease: https://github.com/apache/apisix/releases/tag/3.21.0
   IMAGE_OAUTH2_PROXY:
     component: oauth2-proxy
-    kind: upstream
-    repository: quay.io/oauth2-proxy/oauth2-proxy
-    sourceRepository: https://github.com/oauth2-proxy/oauth2-proxy
-    buildRepository: https://github.com/oauth2-proxy/oauth2-proxy
-    sourceReleasePrefix: https://github.com/oauth2-proxy/oauth2-proxy/releases/tag/
-    minimumVersion: "7.15.3"
-    imageTagSuffix: ""
-    runtimeContract: oauth2-proxy-sensitive-flags-v1
+    kind: first-party
+    repository: ghcr.io/smartappli/archideal-oauth2-proxy
+    context: ./deploy/oauth2-proxy
+    dockerfile: ./deploy/oauth2-proxy/Dockerfile
   IMAGE_APISIX_BOOTSTRAP:
     component: apisix-bootstrap
     kind: first-party

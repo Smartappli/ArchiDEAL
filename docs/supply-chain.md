@@ -1,8 +1,7 @@
 # Production supply-chain contract
 
-Production promotion accepts one signed release record containing exactly the ten images used by
-the Kubernetes values file. ArchiDEAL builds nine of them, including the APISIX gateway. The tenth is the official oauth2-proxy image. A
-digest alone is not a release authorization.
+ArchiDEAL builds and signs all ten images in the Kubernetes values file, including the APISIX
+gateway and OAuth2 Proxy. Production promotion verifies their immutable digests against one signed release.
 
 ## Trust root
 
@@ -33,8 +32,9 @@ required checks.
 
 ArchiDEAL builds `ghcr.io/smartappli/archideal-apisix` from the official Apache
 `apache/apisix:3.21.0-ubuntu` image. The Dockerfile pins the registry digest and upgrades the
-installed packages from signed Ubuntu repositories. The build verifies that `libc6` and
-`libc-bin` are at least `2.39-0ubuntu8.13` and returns to UID/GID `636:636`.
+installed packages from signed Ubuntu repositories. The build requires `libc6` and
+`libc-bin` at or above `2.39-0ubuntu8.13` and `tar` at or above `1.35+dfsg-3ubuntu0.5`,
+then returns to UID/GID `636:636`.
 
 The final filesystem omits Apache's example TLS key and certificate and the OpenResty
 documentation containing a sample private key. At startup the gateway creates a fallback
@@ -52,19 +52,24 @@ and confirm that the rendered Kubernetes values use the signed **ArchiDEAL** dig
 
 ### OAuth2 Proxy
 
-The official release and digest for `quay.io/oauth2-proxy/oauth2-proxy` are recorded in
-`deploy/kubernetes/upstream-images.json`. Release configuration checks the publisher, repository,
-version floor and runtime contract. The registry tag must resolve to the digest under review.
-The workflow executes that image's `--help` and checks the authentication, authorization-header,
-cookie and session options used by the deployment. The signed release manifest binds the registry
-proof, runtime output, SBOM, Trivy report and upstream review by hash.
+ArchiDEAL builds `ghcr.io/smartappli/archideal-oauth2-proxy` from the official v7.15.6 source.
+The workflow resolves the upstream Git tag to its commit and verifies the official runtime digest
+in `deploy/kubernetes/upstream-images.json`. The Dockerfile checks the source archive's SHA-256,
+applies `go-dependencies.patch` to the Go module files, verifies the downloaded modules and builds
+with Go 1.27.5. The patch updates `golang.org/x/net` to v0.65.0 and `golang.org/x/crypto` to v0.61.0.
+The final image replaces the official binary and inherits the upstream entrypoint and CA certificates.
+
+The workflow runs the published digest as UID/GID `65532:65532` and records its application
+version, Go version and support for the 36 Kubernetes authentication, cookie and session flags.
+The signed provenance identifies the upstream commit, source archive, Go builder and runtime base.
 
 The **Watch official OAuth2 Proxy releases** workflow checks the publisher's latest stable
 release daily at 06:23 UTC and can also be run manually from Actions. It maintains one review
 issue when a newer tag is available. If maintainers close the issue, the workflow waits for
 another stable version before reopening it. Once the reviewed pin catches up, it closes any
-open review. To adopt a release, update both the source release and the official registry
-digest in a pull request and run the existing release checks.
+open review. To adopt a release, update the source release and registry digest in the pin file,
+update the Dockerfile's source commit, archive checksum, version and base, then refresh or retire
+the dependency patch and run the release checks.
 
 For each first-party digest the workflow additionally produces BuildKit `mode=max` provenance, a
 normalized SLSA provenance predicate, a CycloneDX SBOM, a blocking Trivy SARIF result, a keyless
@@ -90,7 +95,7 @@ corresponding verification command before claiming offline verification.
 After all ten matrix entries pass, the workflow:
 
 1. derives a stable, execution-unique lowercase DNS-label `releaseId` from the commit SHA, workflow
-   run ID and run attempt, then hashes every SBOM, SARIF, provenance, upstream-review,
+   run ID and run attempt, then hashes every SBOM, SARIF, provenance,
    registry-tag proof and runtime-output file into `release-manifest.json`;
 2. signs that manifest as `release-manifest.sigstore.json`;
 3. packages the manifest, Sigstore bundle, exact policy and evidence as
@@ -135,11 +140,11 @@ following are true:
   signature/attestation archive has the expected Sigstore bundle structure;
 - SBOMs are CycloneDX JSON and HIGH/CRITICAL Trivy SARIF results are empty;
 - first-party provenance describes the exact repository, commit, workflow, build context and run;
-- all nine first-party registry signatures and both signed attestations verify with Cosign;
-- the oauth2-proxy review and APISIX base records meet their version floors and identify their official releases;
-- the registry proofs bind oauth2-proxy to its deployment digest and the official APISIX base to the digest used to build the gateway;
-- the retained APISIX non-root version result and oauth2-proxy security-option help output satisfy
-  the policy's runtime contract.
+- Cosign verifies the signature and both attestations for each of the ten image digests
+- the registry proofs bind the official APISIX and OAuth2 Proxy base tags to their build digests
+- the OAuth2 Proxy provenance matches the pinned Git commit, source archive checksum and Go builder
+- the non-root runtime records identify the final digests and versions of both images, including the
+  Go version and Kubernetes security options for OAuth2 Proxy.
 
 Cosign, transparency services and registry access are mandatory for promotion. There is
 deliberately no skip flag. Offline CI and change review remain supported through `render.py`; an
