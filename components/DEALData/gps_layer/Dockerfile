@@ -1,5 +1,5 @@
 # Stage 1: Build with all dependencies
-FROM python:3.14-alpine@sha256:612257d84643cd0004760235eac1b33ca0b4b7d45910a9644033020e9a316487 AS builder
+FROM python:3.14-alpine@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86 AS builder
 
 ARG APP_HOME=/app
 WORKDIR ${APP_HOME}
@@ -19,7 +19,7 @@ RUN apk add --no-cache --virtual .lz4-build-deps build-base linux-headers lz4-de
  && apk del .lz4-build-deps
 
 # Stage 2: Lightweight runtime image
-FROM python:3.14-alpine@sha256:612257d84643cd0004760235eac1b33ca0b4b7d45910a9644033020e9a316487 AS runtime
+FROM python:3.14-alpine@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86 AS runtime
 
 ARG APP_HOME=/app
 WORKDIR ${APP_HOME}
