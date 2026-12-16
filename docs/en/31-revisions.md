@@ -4,7 +4,7 @@
 
 [Interactive lab](../index.html#en/31-revisions)
 
-An operator sends an authorised, valid PATCH. Each row represents a different device.
+You’ve edited three device records. You have permission to change all three, and each PATCH request is valid. Did someone save a change while you were editing?
 
 ## 1. Experiment
 
@@ -23,13 +23,13 @@ flowchart TD
 | B | `2 / "1"` |
 | C | `2 / "3"` |
 
-Open lab 2 in the offline lab. Predict each result before checking it and note the rule you used.
+Pay particular attention to C. Would a revision ahead of the server’s count be safe to accept?
 
 ## 2. Worked solution
 
 **A → 200 · B → 412 · C → 412**
 
-Only A matches. B is stale and C anticipates a future revision. The server requires equality and preserves data on conflict.
+A sends revision 1 while the record is still at 1. The server saves the edit and returns 200. B and C both target revision 2. Sending 1 or 3 returns 412 and leaves the record intact.
 
 ## 3. Further practice
 

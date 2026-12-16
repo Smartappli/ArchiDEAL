@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/16-http.md) · [English](../en/16-http.md) · [Deutsch](../de/16-http.md) · [Nederlands](../nl/16-http.md) · **Español** · [Português](../pt/16-http.md)
 
-**A · 10 min** — Un colector dispone de posiciones decodificadas. Envía una a IoARRData mediante APISIX. La prueba guarda una posición ficticia en el volumen GPS local. Comprueba antes las rutas según la primera sesión.
+**A · 10 min** — El colector ya ha decodificado una posición GPS. ¿Qué ocurre si repite la solicitud HTTP al agotarse el tiempo de espera? Comprueba las rutas como en la [primera sesión](10-start.md) y envía una posición ficticia a través de APISIX. La prueba la guarda en el volumen GPS local.
 
 ## 1. Elige el contrato
 

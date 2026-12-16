@@ -4,7 +4,7 @@
 
 [Laboratorio interactivo](../index.html#es/32-storage)
 
-Una clave de `media-derived` recibió objetos de 120, 84 y 96 bytes. Llamamos V1, V2 y V3 a las versiones.
+Tu equipo ha guardado tres archivos con la misma clave en `media-derived`. V1 ocupa 120 bytes, V2 ocupa 84 y V3 ocupa 96. Una compañera necesita recuperar el primer archivo.
 
 ## 1. Experimento
 
@@ -23,13 +23,13 @@ flowchart LR
 | B | `GET versionId=V1` |
 | C | `GET versionId=V2` |
 
-Abre la práctica 3 en el laboratorio sin conexión. Predice cada resultado antes de comprobarlo y anota la regla aplicada.
+Señala la solicitud que usarías para recuperar el original. ¿Cambiará lo que vea la siguiente persona?
 
 ## 2. Solución razonada
 
 **A → 96 · B → 120 · C → 84**
 
-Sin identificador se lee V3. V1 y V2 siguen accesibles por identificador. Comprueba también el hash.
+Un GET sin versión devuelve el último archivo, V3 de 96 bytes. Al pedir V1 recuperas los 120 bytes originales. V2 devuelve 84 bytes. Comprueba también el hash antes de entregar el archivo.
 
 ## 3. Ampliación
 

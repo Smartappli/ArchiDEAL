@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/16-http.md) · [English](../en/16-http.md) · [Deutsch](../de/16-http.md) · **Nederlands** · [Español](../es/16-http.md) · [Português](../pt/16-http.md)
 
-**A · 10 min** — Een verzamelaar heeft al gedecodeerde posities. Stuur er één via APISIX naar IoARRData. De test schrijft één fictieve positie naar het lokale gps-volume. Controleer eerst de routes zoals bij de eerste sessie.
+**A · 10 min** — De gegevenscollector heeft al een gps-positie gedecodeerd. Wat gebeurt er als hij na een time-out het HTTP-verzoek herhaalt? Controleer de routes zoals in de [eerste oefening](10-start.md) en stuur een fictieve positie via APISIX. De test slaat die op het lokale gps-volume op.
 
 ## 1. Kies het contract
 

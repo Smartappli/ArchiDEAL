@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/20-field.md) · [English](../en/20-field.md) · [Deutsch](../de/20-field.md) · **Nederlands** · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
 
-**A · 60 min** — Een technicus installeert B17. Een analist moet twee afleveringen van één meting herkennen.
+**A · 60 min** — U hebt B17 net in het veld geïnstalleerd. Na een verbindingsstoring stuurt het station zijn gps-positie opnieuw. Laat het onderzoeksteam vóór de analyse zien hoe het kan nagaan of de positie dubbel is geteld.
 
 ## Voorbereiding · 10 min
 
@@ -16,7 +16,7 @@ Maak een testapparaat en simuleer een conflict. Publiceer beide metingen met de 
 
 ## Onderlinge controle · 15 min
 
-Wissel van rol. Herhaal GPS en vergelijk MQTT- en Kafka-topics, HTTP-antwoorden en rijen. Waarom volstaat HTTP 200 op de startpagina niet?
+Wissel van rol. Voorspel hoeveel rijen u zult zien voordat u de gps-positie opnieuw verstuurt. Vergelijk de MQTT- en Kafka-topics, de HTTP-antwoorden en het aantal rijen. De startpagina geeft code 200 terug. Van welke meting weet u daardoor zeker dat ze is opgeslagen?
 
 ## Resultaat · 10 min
 

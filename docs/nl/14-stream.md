@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/14-stream.md) · [English](../en/14-stream.md) · [Deutsch](../de/14-stream.md) · **Nederlands** · [Español](../es/14-stream.md) · [Português](../pt/14-stream.md)
 
-**B · 35 min** — Gebruik twee terminals, een recente Docker Compose, Python en GNU `timeout`. Stop de compacte omgeving. Gebruik ontwikkelpoorten alleen op een vertrouwd werkstation.
+**B · 35 min** — Volg hoe Flink tijdens de verwerking een checkpoint in RustFS opslaat. Start de test in één terminalvenster en bekijk de taak in een tweede venster voordat de test de taak stopt.
+
+Stop eerst de compacte omgeving. Gebruik een vertrouwde computer met een recente versie van Docker Compose, Python en GNU `timeout`. Scherm de ontwikkelpoorten af.
 
 ## 1. Bereid lokale waarden voor
 

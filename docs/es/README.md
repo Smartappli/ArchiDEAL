@@ -10,15 +10,15 @@
 
 [Laboratorio interactivo](../index.html#es/30-replay)
 
-IoARR conecta dispositivos MQTT con servicios de datos y una interfaz web. Una estación ficticia envía su posición GPS y la temperatura. Sigue una medición desde el sensor hasta su consulta en PostgreSQL.
+A las 9, la estación B17 envía su posición GPS y una temperatura de 21,5 °C. Se corta la conexión y B17 vuelve a enviar la posición. ¿Cuántas mediciones encontrarás en la base de datos, dos o tres? [Pruébalo en el navegador](../index.html#es/30-replay). Después podrás seguir esas mismas mediciones desde MQTT hasta PostgreSQL en tu equipo.
 
 [GitHub Actions](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain) · Para leer sin conexión elige una ejecución correcta, descarga `IoARR-handbook`, extrae el ZIP y abre `index.html`.
 
-## Itinerarios recomendados
+## ¿Por dónde quieres empezar?
 
-- **Primer uso** · Lee el capítulo de arquitectura, inicia el entorno compacto y registra una estación. Reserva tiempo para la primera compilación de las imágenes.
-- **Integración** · Publica ambas mediciones, comprueba el reenvío e investiga los errores de contrato en IoARRIoT.
-- **Operaciones** · Genera los manifiestos de Kubernetes en local, asigna las alertas y realiza el taller de recuperación. Todos los ejercicios usan datos ficticios.
+- **Conocer IoARR.** [Sigue una medición](01-architecture.md), [inicia los cuatro componentes](10-start.md) y [registra una estación](11-registry.md). La primera vez necesitarás algo más de tiempo para crear las imágenes.
+- **Comprobar los datos.** [Envía dos mediciones](12-events.md), repite una e [investiga por qué se rechazó el mensaje de una cámara](21-streaming.md).
+- **Prepararte para una incidencia.** [Revisa los recursos de Kubernetes en local](15-render.md), [consulta las alertas](43-alerts.md) y [decide cuándo reanudar las escrituras](22-recovery.md). Los ejercicios usan datos ficticios.
 
 Los enlaces de idioma de cada página abren la misma lección. Ejecuta los bloques Bash desde la raíz del repositorio salvo que se indique otra cosa. Las duraciones son orientativas y excluyen las descargas.
 
@@ -65,4 +65,4 @@ Los enlaces de idioma de cada página abren la misma lección. Ejecuta los bloqu
 
 ## Fuentes técnicas
 
-[IoARRIoT](../../components/IoARRIoT/README.md) · [IoARRHost](../../components/IoARRHost/README.md) · [IoARRData](../../components/IoARRData/README.md) · [IoARRInterface](../../components/IoARRInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)
+[IoARRIoT](../../components/IoARRIoT/README.es.md) · [IoARRHost](../../components/IoARRHost/README.es.md) · [IoARRData](../../components/IoARRData/README.es.md) · [IoARRInterface](../../components/IoARRInterface/README.es.md) · [Kubernetes](../../deploy/kubernetes/README.md)

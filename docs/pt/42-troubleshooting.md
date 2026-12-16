@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · **Português**
 
-Comece pelo ambiente, serviço, hora UTC e primeiro erro. Remova segredos, cookies e dados pessoais dos excertos partilhados.
+Escolha uma medição em falta. Anote o identificador, o ambiente, o serviço e a hora em UTC. Procure o primeiro erro nesse intervalo. Antes de partilhar um excerto do registo, retire os segredos, os cookies e os dados pessoais.
 
 ```bash
 docker compose config --services

@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/15-render.md) · [English](../en/15-render.md) · **Deutsch** · [Nederlands](../nl/15-render.md) · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
 
-**C · 20 Min.** — Installieren Sie Python, PyYAML, Make und `kubectl`. Die Ausgabe verwendet Beispieldomänen und eine Testkennung. Reservieren Sie `build/production-example` für die Übung, da der Ordner neu geschrieben wird.
+**C · 20 Min.** — Welche Ressourcen würde Kubernetes für dieses Beispiel anlegen? Die vollständige Liste können Sie auf Ihrem Rechner prüfen. Die Domänen und die Release-ID sind Beispiele.
+
+Installieren Sie Python, PyYAML, Make und `kubectl`. Verwenden Sie `build/production-example` nur für diese Übung. Der Befehl ersetzt den Inhalt des Verzeichnisses.
 
 ## 1. Bestand erfassen
 

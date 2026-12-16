@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/15-render.md) · [English](../en/15-render.md) · [Deutsch](../de/15-render.md) · **Nederlands** · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
 
-**C · 20 min** — Installeer Python, PyYAML, Make en `kubectl`. De uitvoer bevat voorbeelddomeinen en een testversie. Reserveer `build/production-example` voor deze oefening omdat de map wordt herschreven.
+**C · 20 min** — Welke resources zou Kubernetes voor dit voorbeeld aanmaken? U kunt de volledige lijst op uw eigen computer bekijken. De domeinnamen en de release-ID zijn fictief.
+
+Installeer Python, PyYAML, Make en `kubectl`. Gebruik `build/production-example` alleen voor deze oefening. De opdracht vervangt de inhoud van die map.
 
 ## 1. Maak de inventaris
 

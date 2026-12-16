@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/13-rustfs.md) · **English** · [Deutsch](../de/13-rustfs.md) · [Nederlands](../nl/13-rustfs.md) · [Español](../es/13-rustfs.md) · [Português](../pt/13-rustfs.md)
 
-**B · 15 min** — A job replaces a derived image. Check that the previous version is still readable. Run the standalone test from the root with Bash, OpenSSL and Docker. It generates keys, isolates the volumes and removes them on exit.
+**B · 15 min** — A processing job replaces an image. Can you still retrieve the original version? Run the test from the repository root with Bash, OpenSSL and Docker. It creates its own keys and volumes and removes the test volumes when it finishes.
 
 ```bash
 cd components/IoARRIoT

@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · **Português**
 
-**C · 60 min** — Simulação sem acesso ao cluster. Às 10:00 UTC falha a região principal.
+**C · 60 min** — Às 10 h UTC, a região principal fica indisponível. A equipa quer retomar as escritas. De que provas precisam para dar autorização? Reconstituam o incidente em papel, sem aceder ao cluster.
 
 ## Preparação · 10 min
 
@@ -16,7 +16,7 @@ Calculem a perda potencial por serviço. Desenhem a suspensão das escritas, a r
 
 ## Revisão por pares · 15 min
 
-A interface devolve HTTP 200. Adiem a retoma. O Kafka tem nove minutos de atraso para um limite de cinco. Procurem uma cópia mais recente e quantifiquem os eventos em falta.
+A pessoa que observa o exercício volta a abrir a consola e comunica um código HTTP 200. Retomariam as escritas? Aguardem. A cópia do Kafka tem nove minutos, quatro acima do limite acordado. Procurem uma cópia mais recente e contem os eventos que ainda faltam.
 
 ## Entrega · 10 min
 

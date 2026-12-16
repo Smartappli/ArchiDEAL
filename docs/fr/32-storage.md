@@ -4,7 +4,7 @@
 
 [Laboratoire interactif](../index.html#fr/32-storage)
 
-Une clé de `media-derived` a reçu trois objets successifs de 120, 84 et 96 octets. On appelle leurs versions V1, V2, V3.
+Votre équipe a déposé trois fichiers sous la même clé dans `media-derived`. La version V1 contient 120 octets, V2 en contient 84 et V3 en contient 96. Une collègue vous demande de retrouver le premier fichier.
 
 ## 1. Expérience
 
@@ -23,13 +23,13 @@ flowchart LR
 | B | `GET versionId=V1` |
 | C | `GET versionId=V2` |
 
-Ouvrez le TP 3 dans le laboratoire hors ligne. Prédisez chaque résultat avant de le vérifier et notez la règle utilisée.
+Entourez la requête qui permet de retrouver le fichier d’origine. Changera-t-elle ce que verra la prochaine personne ?
 
 ## 2. Corrigé expliqué
 
 **A → 96 · B → 120 · C → 84**
 
-Sans identifiant on lit V3. V1 et V2 restent accessibles par leur identifiant. En pratique, vérifiez aussi l’empreinte des données.
+Un simple GET renvoie le dernier fichier, V3 (96 octets). En précisant V1, vous retrouvez les 120 octets du premier fichier. V2 en renvoie 84. Vérifiez aussi l’empreinte du fichier avant de le transmettre.
 
 ## 3. Pour aller plus loin
 

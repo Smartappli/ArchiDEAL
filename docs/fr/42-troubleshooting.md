@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
 
-Commencez par l’environnement, le service, l’heure UTC et le premier message d’erreur. Retirez les secrets, cookies et données personnelles des extraits partagés.
+Choisissez une mesure qui manque à l’appel. Notez son identifiant, l’environnement, le service et l’heure en UTC. Cherchez la première erreur sur cette période. Avant de partager un extrait de journal, retirez les secrets, les cookies et les données personnelles.
 
 ```bash
 docker compose config --services

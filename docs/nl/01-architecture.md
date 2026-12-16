@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/01-architecture.md) · [English](../en/01-architecture.md) · [Deutsch](../de/01-architecture.md) · **Nederlands** · [Español](../es/01-architecture.md) · [Português](../pt/01-architecture.md)
 
-Om 09.00 uur meet station B17 21,5 °C. Wanneer iemand die meting opvraagt, komen twee routes samen. Volg eerst het bericht en daarna het browserverzoek.
+Op het scherm staat 21,5 °C naast B17. Waar komt die waarde vandaan? Volg in het schema de meting die de sensor om 9 uur verstuurde. Begin daarna bij de browser. Beide routes komen uit bij dezelfde databank.
 
 ```mermaid
 flowchart LR
@@ -38,4 +38,4 @@ flowchart LR
 
 ---
 
-← [IoARR](README.md) · [IoARR](README.md) · [Identiteit, validatie en opslag](02-contracts.md) →
+← [IoARR](README.md) · [Identiteit, validatie en opslag](02-contracts.md) →

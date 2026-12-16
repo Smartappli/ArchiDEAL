@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/04-operations.md) · [English](../en/04-operations.md) · **Deutsch** · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · [Português](../pt/04-operations.md)
 
+Die Seite lädt schnell, zeigt für B17 aber noch die Temperatur von gestern. Prüfen Sie zuerst den Zeitpunkt der letzten Messung. In der Tabelle sehen Sie, welches Team Ihnen bei der Suche nach der Verzögerung helfen kann.
+
 ## Ziele über 30 Tage
 
 | Kennzahl | Ziel | Zuständigkeit |

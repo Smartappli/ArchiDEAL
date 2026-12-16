@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/04-operations.md) · [English](../en/04-operations.md) · [Deutsch](../de/04-operations.md) · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · **Português**
 
+A página abre depressa, mas a B17 ainda mostra a temperatura de ontem. Comece por verificar quando foi feita a última medição. A tabela indica a equipa que pode ajudar a localizar a causa do atraso.
+
 ## Objetivos móveis de 30 dias
 
 | Indicador | Meta | Responsável |

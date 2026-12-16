@@ -10,15 +10,15 @@
 
 [Laboratoire interactif](../index.html#fr/30-replay)
 
-IoARR relie des appareils MQTT à des services de données et à une interface web. Le fil conducteur de ce guide est une station fictive qui envoie une position GPS et une température. Suivez une mesure depuis le capteur jusqu’à sa lecture dans PostgreSQL.
+À 9 h, la station B17 envoie sa position GPS et une température de 21,5 °C. La connexion s’interrompt, puis B17 renvoie sa position. Combien de relevés retrouverez-vous dans la base, deux ou trois ? [Faites l’essai dans votre navigateur](../index.html#fr/30-replay). Vous pourrez ensuite suivre ces mêmes mesures de MQTT à PostgreSQL sur votre poste.
 
 [GitHub Actions](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain) · Pour lire ce guide hors ligne, ouvrez une exécution réussie, téléchargez `IoARR-handbook`, extrayez le ZIP et ouvrez `index.html`.
 
-## Parcours conseillés
+## Par où commencer ?
 
-- **Première utilisation** · Lisez le manuel d’architecture, lancez la pile compacte et enregistrez une station. Prévoyez du temps pour la première compilation des images.
-- **Intégration** · Publiez les deux mesures, vérifiez le rejeu, puis étudiez les erreurs de contrat dans IoARRIoT.
-- **Exploitation** · Préparez un rendu Kubernetes hors ligne, attribuez les alertes et réalisez l’atelier de reprise. Tous les exercices utilisent des données fictives.
+- **Découvrir IoARR.** [Suivez une mesure](01-architecture.md), [lancez les quatre composants](10-start.md), puis [enregistrez une station](11-registry.md). La première construction des images prend un peu plus de temps.
+- **Vérifier les données.** [Envoyez deux mesures](12-events.md), rejouez-en une et [cherchez pourquoi le message d’une caméra a été rejeté](21-streaming.md).
+- **Préparer une intervention.** [Examinez les ressources Kubernetes en local](15-render.md), [passez les alertes en revue](43-alerts.md) et [décidez quand reprendre les écritures](22-recovery.md). Tous les exercices utilisent des données fictives.
 
 Les liens de langue en tête de chaque page ouvrent la même leçon. Copiez les blocs Bash dans un terminal ouvert à la racine du dépôt, sauf indication contraire. Les durées sont indicatives et excluent les téléchargements.
 
@@ -65,4 +65,4 @@ Les liens de langue en tête de chaque page ouvrent la même leçon. Copiez les 
 
 ## Sources techniques
 
-[IoARRIoT](../../components/IoARRIoT/README.md) · [IoARRHost](../../components/IoARRHost/README.md) · [IoARRData](../../components/IoARRData/README.md) · [IoARRInterface](../../components/IoARRInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)
+[IoARRIoT](../../components/IoARRIoT/README.fr.md) · [IoARRHost](../../components/IoARRHost/README.fr.md) · [IoARRData](../../components/IoARRData/README.fr.md) · [IoARRInterface](../../components/IoARRInterface/README.fr.md) · [Kubernetes](../../deploy/kubernetes/README.md)

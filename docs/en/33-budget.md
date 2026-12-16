@@ -4,7 +4,7 @@
 
 [Interactive lab](../index.html#en/33-budget)
 
-Over 30 days APISIX targets 99.9% successful eligible requests. Count 2xx, 3xx and 5xx responses.
+You’re reviewing 30 days of APISIX traffic. The target is 99.9% successful requests. The first number counts all 2xx, 3xx and 5xx responses. The second counts just the 5xx errors.
 
 ## 1. Experiment
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `100000 / 73` |
 | C | `50000 / 54` |
 
-Open lab 4 in the offline lab. Predict each result before checking it and note the rule you used.
+Work out how many errors the target allows before you subtract the ones you’ve already seen.
 
 ## 2. Worked solution
 
 **A → 6 · B → 27 · C → 0**
 
-Multiply the total by 0.001 and subtract errors. In C the budget of 50 is exceeded by 4.
+Allow one error per thousand requests. A has 10 available and has used 4, leaving 6. B has used 73 of 100, leaving 27. C has 54 errors against a limit of 50. That leaves zero and puts the team 4 over budget.
 
 ## 3. Further practice
 

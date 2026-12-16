@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/11-registry.md) · [Deutsch](../de/11-registry.md) · [Nederlands](../nl/11-registry.md) · [Español](../es/11-registry.md) · [Português](../pt/11-registry.md)
 
-**A · 15 min** — Deux personnes ouvrent la fiche B17. L’une active l’appareil. L’autre tente de le renommer depuis la fiche initiale. Gardez le même terminal pour tout l’exercice.
+**A · 15 min** — Vous ouvrez la fiche de B17 pour la renommer. Pendant que vous écrivez, une collègue active la station. Que se passe-t-il quand vous enregistrez ? Jouez les deux rôles dans le même terminal en gardant la révision initiale sous la main.
 
 ```mermaid
 sequenceDiagram

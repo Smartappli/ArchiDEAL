@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/06-interface.md) · [Deutsch](../de/06-interface.md) · [Nederlands](../nl/06-interface.md) · [Español](../es/06-interface.md) · [Português](../pt/06-interface.md)
 
-Après le démarrage de A, ouvrez la page d’accueil et sélectionnez un module dans la barre latérale. Conservez l’origine de la page et remplacez uniquement la partie après `#` pour accéder directement à un espace.
+Ouvrez l’accueil de l’environnement A et choisissez un module dans la barre latérale. Pour montrer le même écran à un collègue, gardez l’adresse du site et remplacez la partie après `#` par le chemin voulu.
 
 | Adresse locale | Action à essayer |
 | --- | --- |

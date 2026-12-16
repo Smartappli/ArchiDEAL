@@ -4,7 +4,7 @@
 
 [Laboratorio interactivo](../index.html#es/34-lag)
 
-Los relojes están sincronizados en UTC. Las mediciones son del mismo día.
+B17 midió la temperatura a las 10:00:50. PostgreSQL la guardó a las 10:02:05. ¿Cuánto tiempo pasó? Los tres casos corresponden al mismo día y los relojes están sincronizados en UTC.
 
 ## 1. Experimento
 
@@ -26,13 +26,13 @@ sequenceDiagram
 | B | `10:00:50 / 10:02:05` |
 | C | `10:01:13 / 10:02:13` |
 
-Abre la práctica 5 en el laboratorio sin conexión. Predice cada resultado antes de comprobarlo y anota la regla aplicada.
+Si el contador de segundos vuelve a cero, divide el intervalo en tramos al cambiar de minuto y suma los segundos.
 
 ## 2. Solución razonada
 
 **A → 15 · B → 75 · C → 60**
 
-B cambia de minuto. C tarda exactamente 60 segundos. El objetivo p95 es inferior a 60 segundos. Tres muestras no representan 30 días.
+En A pasan 15 segundos. En B cuenta 10 segundos hasta el minuto siguiente, luego 60 y después 5. En total son 75 segundos. En C pasan exactamente 60. El objetivo es que el percentil 95 quede por debajo de 60 segundos. Para evaluarlo necesitas los datos de los 30 días.
 
 ## 3. Ampliación
 

@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/21-streaming.md) · [English](../en/21-streaming.md) · [Deutsch](../de/21-streaming.md) · [Nederlands](../nl/21-streaming.md) · **Español** · [Português](../pt/21-streaming.md)
 
-**B · 60 min** — Los sensores funcionan pero la cámara no produce vídeo útil. Distinguid un error de contrato de un fallo de almacenamiento.
+**B · 60 min** — Siguen llegando las temperaturas de B17, pero falta el último vídeo. Una compañera sospecha que falla RustFS. ¿Podéis saber por el mensaje de la cámara si la grabación llegó al almacenamiento?
 
 ## Preparación · 10 min
 
@@ -16,7 +16,7 @@ Ejecutad Flink. Anotad los campos ausentes en `dlq.events`, el `source_event_id`
 
 ## Revisión entre pares · 15 min
 
-Faltan `bucket`, `format` y `object_key`, entre otros. Pedid pruebas de escritura. Una lectura S3 y un checkpoint completo son señales distintas.
+Al mensaje rechazado le faltan `bucket`, `format` y `object_key`. Pedid al equipo emisor que complete los campos y al de almacenamiento que lea ese objeto concreto. ¿Qué demuestra esa lectura que un punto de control de Flink completado no garantiza?
 
 ## Entrega · 10 min
 

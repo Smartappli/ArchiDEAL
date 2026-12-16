@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · **Español** · [Português](../pt/42-troubleshooting.md)
 
-Empieza por entorno, servicio, hora UTC y primer error. Elimina secretos, cookies y datos personales de los fragmentos compartidos.
+Elige una medición que falte. Anota el identificador, el entorno, el servicio y la hora en UTC. Busca el primer error de ese intervalo. Antes de compartir un fragmento del registro, retira los secretos, las cookies y los datos personales.
 
 ```bash
 docker compose config --services

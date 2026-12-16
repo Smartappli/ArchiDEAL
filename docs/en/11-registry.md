@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/11-registry.md) · **English** · [Deutsch](../de/11-registry.md) · [Nederlands](../nl/11-registry.md) · [Español](../es/11-registry.md) · [Português](../pt/11-registry.md)
 
-**A · 15 min** — Two people open B17. One activates the device. The other tries to rename it from the original form. Keep one terminal throughout.
+**A · 15 min** — You open B17’s record to change its name. While you’re typing, a colleague activates the station. What happens when you save? Use one terminal to play both roles and keep the original revision handy.
 
 ```mermaid
 sequenceDiagram

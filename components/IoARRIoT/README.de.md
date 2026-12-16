@@ -6,7 +6,7 @@
 
 [IoARR](../../README.de.md) · [Handbuch](https://smartappli.github.io/IoARR/de/) · [Interaktive Übungen](https://smartappli.github.io/IoARR/lab.html#de/34-lag)
 
-IoARRIoT verarbeitet Telemetrie, GPS-Positionen und Medienmetadaten in Echtzeit für die Forschung in der Tierhaltung, Präzisionslandwirtschaft und industrielles IoT. Vom Gerät bis zum aufbereiteten Datensatz verwaltet es Schemata, Datenströme, Orchestrierung und Konformitätsnachweise.
+Eine Station meldet die Temperatur, ein GPS-Sender übermittelt seine Position und eine Kamera meldet eine neue Aufnahme. IoARRIoT prüft jede Nachricht anhand ihres Schemas und verarbeitet den Datenstrom. Es plant außerdem Aufgaben und hält fest, aus welchen Quellen ein Datensatz stammt. Die Beispiele kommen aus der Tierhaltungsforschung, der Präzisionslandwirtschaft und dem industriellen IoT.
 
 ## Warum Teams IoARRIoT einsetzen
 

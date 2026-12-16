@@ -4,7 +4,7 @@
 
 [Interactive lab](../index.html#en/30-replay)
 
-A device retransmits after a disconnect. One letter stands for a complete event. Repeated letters are identical, and different letters have different payloads.
+B17 loses its connection and sends some readings again. Each letter stands for one complete event. Two Xs carry exactly the same data. Y and Z each carry different data.
 
 ## 1. Experiment
 
@@ -24,13 +24,13 @@ flowchart LR
 | B | `X Y X` |
 | C | `Y X Y Z Y` |
 
-Open lab 1 in the offline lab. Predict each result before checking it and note the rule you used.
+For each row, cross out every occurrence of a letter after its first appearance.
 
 ## 2. Worked solution
 
 **A → 1 · B → 2 · C → 3**
 
-In B three deliveries carry two events. The second X adds no row. In C, Z adds a reading despite repeated Y deliveries.
+A stores X once. In B you receive X, Y, then X again, so the table contains two rows. In C the five messages contain three distinct readings, Y, X and Z.
 
 ## 3. Further practice
 

@@ -4,7 +4,7 @@
 
 [Interaktives Labor](../index.html#de/32-storage)
 
-Ein Schlüssel in `media-derived` erhielt nacheinander 120, 84 und 96 Byte. Die Versionen heißen V1, V2 und V3.
+Ihr Team hat drei Dateien unter demselben Schlüssel in `media-derived` gespeichert. V1 hat 120 Byte, V2 hat 84 und V3 hat 96. Eine Kollegin braucht wieder die erste Datei.
 
 ## 1. Versuch
 
@@ -23,13 +23,13 @@ flowchart LR
 | B | `GET versionId=V1` |
 | C | `GET versionId=V2` |
 
-Öffnen Sie Übung 3 im Offline-Labor. Sagen Sie jedes Ergebnis voraus und notieren Sie die verwendete Regel.
+Markieren Sie die Anfrage für die ursprüngliche Datei. Ändert sich dadurch, was die nächste Person beim Lesen erhält?
 
 ## 2. Musterlösung
 
 **A → 96 · B → 120 · C → 84**
 
-Ohne ID lesen Sie V3. V1 und V2 bleiben per ID abrufbar. Prüfen Sie auch die Prüfsumme.
+Ein GET ohne Versionsangabe liefert die letzte Datei, V3 mit 96 Byte. Mit V1 erhalten Sie die ursprünglichen 120 Byte, mit V2 sind es 84 Byte. Prüfen Sie vor der Weitergabe auch den Hashwert der Datei.
 
 ## 3. Vertiefung
 

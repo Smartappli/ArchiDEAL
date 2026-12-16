@@ -6,7 +6,7 @@
 
 [IoARR](../../README.nl.md) · [Handleiding](https://smartappli.github.io/IoARR/nl/) · [Interactieve practica](https://smartappli.github.io/IoARR/lab.html#nl/31-revisions)
 
-IoARRInterface brengt de beheer-API’s van IoARR samen in één webconsole. Elke module beheert zijn eigen bewerkingen.
+In IoARRInterface kunt u een station opzoeken, een uitrol volgen of een dataset vinden. De console stuurt elk verzoek door naar de module die de gegevens beheert. Hieronder ziet u welke API elke taak afhandelt.
 
 - [IoARRHost](../IoARRHost/README.nl.md) — applicatiecatalogus, onveranderlijke versiegegevens, asynchrone afstemming in Kubernetes, APISIX-routes en statuscontroles.
 - [IoARRIoT](../IoARRIoT/README.nl.md) — apparaten, telemetrie en verwerking aan de rand van het netwerk.

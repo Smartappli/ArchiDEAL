@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/12-events.md) · **English** · [Deutsch](../de/12-events.md) · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
 
-**A · 20 min** — Start the compact stack. Review `.env` before loading it. Work on a private test machine with Bash tracing `set -x` disabled. The local MQTT client uses the demo password.
+**A · 20 min** — Send a GPS position and a temperature, then send the same position again. You’ll use the two APIs to check what was stored.
+
+Start the compact stack on a private test machine. Review `.env` before loading it. The MQTT client uses the demo password, so keep Bash tracing (`set -x`) off.
 
 ## 1. Produce two distinct events
 

@@ -10,15 +10,15 @@
 
 [Laboratório interativo](../index.html#pt/30-replay)
 
-O IoARR liga dispositivos MQTT a serviços de dados e a uma interface web. Uma estação fictícia envia a posição GPS e a temperatura. Acompanhe uma medição desde o sensor até à consulta no PostgreSQL.
+Às 9 h, a estação B17 envia a sua posição GPS e uma temperatura de 21,5 °C. A ligação falha e a B17 volta a enviar a posição. Quantas medições vai encontrar na base de dados, duas ou três? [Experimente no navegador](../index.html#pt/30-replay). Depois, pode acompanhar essas medições desde o MQTT até ao PostgreSQL no seu computador.
 
 [GitHub Actions](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain) · Para ler offline selecione uma execução bem-sucedida, descarregue `IoARR-handbook`, extraia o ZIP e abra `index.html`.
 
-## Percursos recomendados
+## Por onde quer começar?
 
-- **Primeira utilização** · Leia o capítulo sobre arquitetura, inicie o ambiente compacto e registe uma estação. Reserve tempo para a primeira compilação das imagens.
-- **Integração** · Publique as duas medições, verifique o reenvio e investigue os erros de contrato no IoARRIoT.
-- **Operações** · Gere os manifestos do Kubernetes localmente, atribua os alertas e realize o workshop de recuperação. Todos os exercícios usam dados fictícios.
+- **Conhecer o IoARR.** [Siga uma medição](01-architecture.md), [inicie os quatro componentes](10-start.md) e [registe uma estação](11-registry.md). A primeira criação das imagens pode demorar um pouco mais.
+- **Verificar os dados.** [Envie duas medições](12-events.md), repita uma delas e [investigue por que motivo foi rejeitada uma mensagem da câmara](21-streaming.md).
+- **Preparar a resposta a um incidente.** [Examine os recursos do Kubernetes localmente](15-render.md), [consulte os alertas](43-alerts.md) e [decida quando retomar as escritas](22-recovery.md). Todos os exercícios usam dados fictícios.
 
 As ligações de idioma no topo de cada página abrem a mesma lição. Execute os blocos Bash na raiz do repositório, salvo indicação em contrário. Os tempos são estimativas e excluem as transferências.
 
@@ -65,4 +65,4 @@ As ligações de idioma no topo de cada página abrem a mesma lição. Execute o
 
 ## Fontes técnicas
 
-[IoARRIoT](../../components/IoARRIoT/README.md) · [IoARRHost](../../components/IoARRHost/README.md) · [IoARRData](../../components/IoARRData/README.md) · [IoARRInterface](../../components/IoARRInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)
+[IoARRIoT](../../components/IoARRIoT/README.pt.md) · [IoARRHost](../../components/IoARRHost/README.pt.md) · [IoARRData](../../components/IoARRData/README.pt.md) · [IoARRInterface](../../components/IoARRInterface/README.pt.md) · [Kubernetes](../../deploy/kubernetes/README.md)

@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/10-start.md) · [English](../en/10-start.md) · **Deutsch** · [Nederlands](../nl/10-start.md) · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
 
-**A · 25 Min.** — Öffnen Sie die Oberfläche und weisen Sie die Speicherung eines Testmesswerts nach. Arbeiten Sie in einem privaten Verzeichnis mit laufendem Docker.
+**A · 25 Min.** — Am Ende dieser Übung können Sie eine Messung anhand ihrer Kennung wiederfinden. Starten Sie Docker und arbeiten Sie in einem privaten Verzeichnis. Planen Sie beim ersten Start etwas mehr Zeit für den Download der Images ein.
 
 ## 1. Werkzeuge prüfen
 

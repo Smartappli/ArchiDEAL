@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/02-contracts.md) · [English](../en/02-contracts.md) · [Deutsch](../de/02-contracts.md) · **Nederlands** · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
 
+B17 meldt tweemaal 21,5 °C. Heeft de sensor twee metingen gedaan of is hetzelfde bericht twee keer aangekomen? Vergelijk de identificatiecodes in de tabel voordat u de rijen telt.
+
 ## Identificatie en koppeling
 
 | Veld | Voorbeeld of topic | Gebruik |

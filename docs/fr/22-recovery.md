@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
 
-**C · 60 min** — Exercice sur table sans accès au cluster. À 10 h 00 UTC, la région principale devient indisponible.
+**C · 60 min** — À 10 h UTC, la région principale tombe en panne. L’équipe souhaite reprendre les écritures. De quelles preuves avez-vous besoin pour donner votre accord ? Reconstituez l’incident sur papier, sans accès au cluster.
 
 ## Préparation · 10 min
 
@@ -16,7 +16,7 @@ Reconstituez la perte potentielle de chaque service. Dessinez la séquence de ge
 
 ## Revue croisée · 15 min
 
-L’observateur annonce que l’interface répond en HTTP 200. Refusez la reprise immédiate. Kafka accuse neuf minutes de retard pour une limite de cinq. Recherchez une copie plus récente et chiffrez les événements manquants.
+La personne qui observe l’exercice rouvre la console et annonce un code HTTP 200. Reprenez-vous les écritures ? Attendez. La copie Kafka date de neuf minutes, soit quatre de plus que la limite convenue. Cherchez une copie plus récente et comptez les événements encore manquants.
 
 ## Livrable · 10 min
 

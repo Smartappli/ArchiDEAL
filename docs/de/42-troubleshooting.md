@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · **Deutsch** · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
 
-Beginnen Sie mit Umgebung, Dienst, UTC-Zeit und erstem Fehler. Entfernen Sie Geheimnisse, Cookies und persönliche Daten aus geteilten Auszügen.
+Wählen Sie eine fehlende Messung aus. Notieren Sie Kennung, Umgebung, Dienst und Uhrzeit in UTC. Suchen Sie nach dem ersten Fehler in diesem Zeitraum. Entfernen Sie Zugangsdaten, Cookies und personenbezogene Daten, bevor Sie einen Protokollauszug weitergeben.
 
 ```bash
 docker compose config --services

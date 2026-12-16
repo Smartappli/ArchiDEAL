@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/11-registry.md) · [English](../en/11-registry.md) · **Deutsch** · [Nederlands](../nl/11-registry.md) · [Español](../es/11-registry.md) · [Português](../pt/11-registry.md)
 
-**A · 15 Min.** — Zwei Personen öffnen B17. Eine aktiviert das Gerät. Die andere versucht es aus der ursprünglichen Ansicht umzubenennen. Nutzen Sie durchgehend dasselbe Terminal.
+**A · 15 Min.** — Sie öffnen den Eintrag von B17, um die Station umzubenennen. Während Sie tippen, aktiviert eine Kollegin die Station. Was passiert beim Speichern? Spielen Sie beide Rollen im selben Terminal durch und halten Sie die ursprüngliche Revision bereit.
 
 ```mermaid
 sequenceDiagram

@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/04-operations.md) · [English](../en/04-operations.md) · [Deutsch](../de/04-operations.md) · [Nederlands](../nl/04-operations.md) · **Español** · [Português](../pt/04-operations.md)
 
+La página carga rápido, pero B17 aún muestra la temperatura de ayer. Comprueba primero cuándo se tomó la última medición. La tabla te indica a qué equipo acudir para localizar el retraso.
+
 ## Objetivos móviles a 30 días
 
 | Indicador | Objetivo | Responsable |

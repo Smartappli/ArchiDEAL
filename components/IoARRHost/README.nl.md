@@ -6,7 +6,7 @@
 
 [IoARR](../../README.nl.md) · [Handleiding](https://smartappli.github.io/IoARR/nl/) · [Interactieve practica](https://smartappli.github.io/IoARR/lab.html#nl/35-release)
 
-IoARRHost beheert de applicatiecatalogus, onveranderlijke versiegegevens, statuscontroles en Apache APISIX-routes voor [Smartappli/IoARR](../../README.nl.md). Granian draait de Django 6 ASGI-applicatie.
+Welke versie hebt u gepubliceerd en welke draait er nu? IoARRHost beheert de toepassingencatalogus van [Smartappli/IoARR](../../README.nl.md) en bewaart de metadata van elke gepubliceerde versie. De dienst controleert de status van de toepassingen en beheert de routes in Apache APISIX. Granian draait de Django 6-toepassing via ASGI.
 
 Publicatie legt de hashes van images en de gecontroleerde uitvoeringsprofielen vast. Voor de implementatie van een beoordeelde versie in Kubernetes is een afzonderlijk verzoek aan de runtime-API nodig. Een worker en een geïsoleerde controller stemmen de toestand asynchroon af. Images bouwen, eigen domeinen en tenantquota vallen buiten deze dienst.
 

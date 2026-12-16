@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · **Français** · [English](../en/14-stream.md) · [Deutsch](../de/14-stream.md) · [Nederlands](../nl/14-stream.md) · [Español](../es/14-stream.md) · [Português](../pt/14-stream.md)
 
-**B · 35 min** — Utilisez deux terminaux, Docker Compose récent, Python et GNU `timeout`. Arrêtez la pile compacte. Les ports de développement doivent rester sur un poste de confiance.
+**B · 35 min** — Observez comment Flink enregistre un point de contrôle dans RustFS pendant le traitement des mesures. Lancez le test dans un terminal et examinez la tâche dans un second avant que le test ne l’arrête.
+
+Arrêtez d’abord la pile compacte. Utilisez un poste de confiance avec une version récente de Docker Compose, Python et GNU `timeout`. Limitez l’accès aux ports de développement à ce poste.
 
 ## 1. Préparer les valeurs locales
 

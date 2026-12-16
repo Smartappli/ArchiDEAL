@@ -10,15 +10,15 @@
 
 [Interactive lab](../index.html#en/30-replay)
 
-IoARR connects MQTT devices to data services and a web interface. This guide follows a fictional station that sends a GPS position and a temperature. Trace a reading from the sensor to its retrieval from PostgreSQL.
+At 9 am, station B17 sends its GPS position and a temperature of 21.5 °C. The connection drops and B17 sends the position again. Would you expect two readings in the database, or three? [Try it in your browser](../index.html#en/30-replay). You can then follow the same readings from MQTT to PostgreSQL on your own machine.
 
 [GitHub Actions](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain) · For offline reading, select a successful run, download `IoARR-handbook`, extract the ZIP and open `index.html`.
 
-## Suggested paths
+## What would you like to do?
 
-- **First use** · Read the architecture chapter, start the compact stack and register a station. Allow extra time for the first image build.
-- **Integration** · Publish both readings, verify replay and investigate contract errors in IoARRIoT.
-- **Operations** · Render Kubernetes resources locally, assign alerts and run the recovery workshop. All exercises use synthetic data.
+- **Explore IoARR for the first time.** [Follow a reading](01-architecture.md), [start the four components](10-start.md) and [register a station](11-registry.md). Allow extra time for the first image build.
+- **Check the data.** [Send two readings](12-events.md), replay one and [investigate a rejected camera message](21-streaming.md).
+- **Practise handling an incident.** [Inspect the Kubernetes resources locally](15-render.md), [review the alerts](43-alerts.md) and [decide when to resume writes](22-recovery.md). All exercises use synthetic data.
 
 The language links at the top of each page open the same lesson. Run Bash blocks from the repository root unless told otherwise. Durations are estimates and exclude downloads.
 

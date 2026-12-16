@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/14-stream.md) · [English](../en/14-stream.md) · [Deutsch](../de/14-stream.md) · [Nederlands](../nl/14-stream.md) · **Español** · [Português](../pt/14-stream.md)
 
-**B · 35 min** — Usa dos terminales, Docker Compose reciente, Python y GNU `timeout`. Detén el entorno compacto. Usa los puertos de desarrollo en un equipo de confianza.
+**B · 35 min** — Observa cómo Flink guarda un punto de control en RustFS mientras procesa las mediciones. Inicia la prueba en una terminal y examina la tarea en otra antes de que la prueba la detenga.
+
+Detén primero el entorno compacto. Usa un equipo de confianza con una versión reciente de Docker Compose, Python y GNU `timeout`. Mantén los puertos de desarrollo en la red privada.
 
 ## 1. Prepara los valores locales
 

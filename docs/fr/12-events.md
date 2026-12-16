@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · **Français** · [English](../en/12-events.md) · [Deutsch](../de/12-events.md) · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
 
-**A · 20 min** — La pile compacte doit fonctionner. Vérifiez `.env` avant de le charger. Utilisez un poste de test privé, sans trace Bash `set -x`. Le client MQTT local utilise le mot de passe de démonstration.
+**A · 20 min** — Envoyez une position GPS et une température, puis renvoyez la même position. Vous interrogerez les deux API pour savoir ce qui a été enregistré.
+
+Démarrez la pile compacte sur une machine de test privée. Vérifiez le contenu de `.env` avant de le charger. Le client MQTT utilise le mot de passe de démonstration. Laissez le traçage Bash (`set -x`) désactivé.
 
 ## 1. Produire deux événements distincts
 

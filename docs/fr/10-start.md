@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/10-start.md) · [Deutsch](../de/10-start.md) · [Nederlands](../nl/10-start.md) · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
 
-**A · 25 min** — Ouvrez l’interface et démontrez la persistance d’une mesure fictive. Travaillez dans un répertoire privé avec Docker démarré.
+**A · 25 min** — À la fin de cette séance, vous pourrez retrouver une mesure à partir de son identifiant. Démarrez Docker et travaillez dans un dossier privé. Au premier lancement, prévoyez un peu plus de temps pour télécharger les images.
 
 ## 1. Vérifier les outils
 

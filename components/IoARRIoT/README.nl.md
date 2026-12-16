@@ -6,7 +6,7 @@
 
 [IoARR](../../README.nl.md) · [Handleiding](https://smartappli.github.io/IoARR/nl/) · [Interactieve practica](https://smartappli.github.io/IoARR/lab.html#nl/34-lag)
 
-IoARRIoT verwerkt telemetrie, GPS-posities en mediametadata in realtime voor onderzoek in de veehouderij, precisielandbouw en industriële IoT. Van apparaat tot samengestelde dataset beheert het schema’s, gegevensstromen, orkestratie en bewijs van naleving.
+Een meetstation stuurt de temperatuur door, een gps-tracker meldt zijn positie en een camera meldt een nieuwe opname. IoARRIoT toetst elk bericht aan het bijbehorende schema en verwerkt de gegevensstroom. Het plant ook taken en houdt bij uit welke bronnen een dataset afkomstig is. De voorbeelden komen uit het veehouderijonderzoek, de precisielandbouw en het industriële IoT.
 
 ## Waarom teams IoARRIoT gebruiken
 

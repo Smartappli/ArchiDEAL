@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/41-recovery.md) · **English** · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
 
-RPO limits tolerable data loss. RTO sets the target recovery time. Record times in UTC. These objectives apply to the Kubernetes platform.
+How many minutes of readings could you lose? How long could the team wait before it can work again? The first answer gives the recovery point objective (RPO), the second the recovery time objective (RTO). Use UTC to compare the Kubernetes targets below with your test results.
 
 | Service | RPO | RTO | Required evidence |
 | --- | --- | --- | --- |

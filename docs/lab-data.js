@@ -33,12 +33,12 @@ const practice = {
       "Do sensor à recuperação do serviço"
     ],
     "intro": [
-      "Six expériences sans installation. Prédisez le résultat des trois cas, vérifiez vos réponses et téléchargez votre carnet.",
-      "Six experiments with no installation. Predict the three outcomes, check your answers and download your notebook.",
-      "Sechs Versuche ohne Installation. Sagen Sie die drei Ergebnisse voraus, prüfen Sie Ihre Antworten und laden Sie Ihr Protokoll herunter.",
-      "Zes proeven zonder installatie. Voorspel de drie uitkomsten, controleer uw antwoorden en download uw verslag.",
-      "Seis experimentos sin instalación. Predice los tres resultados, comprueba tus respuestas y descarga tu cuaderno.",
-      "Seis experiências sem instalação. Preveja os três resultados, verifique as respostas e descarregue o caderno."
+      "Choisissez un TP et essayez de résoudre les trois cas. Vérifiez vos réponses, lisez le corrigé et téléchargez votre carnet. Les six TP se font dans le navigateur.",
+      "Choose a lab and try the three cases. Check your answers, read the explanation and save your work as a notebook. All six labs run in your browser.",
+      "Wählen Sie eine Übung und lösen Sie die drei Fälle. Prüfen Sie Ihre Antworten, lesen Sie die Erklärung und laden Sie Ihr Arbeitsheft herunter. Alle sechs Übungen laufen im Browser.",
+      "Kies een practicum en los de drie gevallen op. Controleer uw antwoorden, lees de uitleg en download uw werkboek. Alle zes practica werken in uw browser.",
+      "Elige una práctica y resuelve los tres casos. Comprueba tus respuestas, lee la explicación y descarga tu cuaderno. Las seis prácticas funcionan en el navegador.",
+      "Escolha um exercício e resolva os três casos. Verifique as respostas, leia a explicação e descarregue o seu caderno. Os seis exercícios funcionam no navegador."
     ],
     "score": [
       "Cas résolus",
@@ -97,20 +97,20 @@ const practice = {
       "Voltar ao primeiro exercício"
     ],
     "privacy": [
-      "Simulation locale sur données fictives. Les réponses restent dans cet onglet jusqu’au rechargement. Exportez votre carnet avant de quitter.",
-      "Local simulation with synthetic data. Answers stay in this tab until reload. Export your notebook before leaving.",
-      "Lokale Simulation mit Testdaten. Antworten bleiben bis zum Neuladen im Tab. Exportieren Sie Ihr Protokoll vor dem Schließen.",
-      "Lokale simulatie met testgegevens. Antwoorden blijven in dit tabblad tot u herlaadt. Exporteer eerst uw verslag.",
-      "Simulación local con datos ficticios. Las respuestas duran hasta que recargues la pestaña. Exporta el cuaderno antes de salir.",
-      "Simulação local com dados fictícios. As respostas ficam neste separador até à atualização. Exporte o caderno antes de sair."
+      "Les données sont fictives. Vous pouvez changer de langue en cours de route. Téléchargez votre carnet avant de fermer ou de recharger cet onglet pour conserver vos réponses.",
+      "These examples use fictional data. You can change languages as you work. Download your notebook before you close or reload this tab or you’ll lose your answers.",
+      "Die Daten sind frei erfunden. Sie können jederzeit die Sprache wechseln. Laden Sie Ihr Arbeitsheft herunter, bevor Sie diesen Tab schließen oder neu laden. Sonst gehen Ihre Antworten verloren.",
+      "De gegevens zijn fictief. U kunt tussendoor van taal wisselen. Download uw werkboek voordat u dit tabblad sluit of opnieuw laadt, anders gaan uw antwoorden verloren.",
+      "Los datos son ficticios. Puedes cambiar de idioma en cualquier momento. Descarga el cuaderno antes de cerrar o recargar esta pestaña para conservar tus respuestas.",
+      "Os dados são fictícios. Pode mudar de idioma a qualquer momento. Descarregue o caderno antes de fechar ou recarregar este separador para conservar as respostas."
     ],
     "again": [
-      "Revoyez les cas marqués ×.",
-      "Review cases marked ×.",
-      "Prüfen Sie die mit × markierten Fälle.",
-      "Bekijk de gevallen met × opnieuw.",
-      "Revisa los casos con ×.",
-      "Reveja os casos com ×."
+      "Reprenez les cas marqués d’une croix × et réessayez. Vos réponses justes restent dans cet onglet.",
+      "Check the cases marked × and try again. Your correct answers are saved in this tab.",
+      "Sehen Sie sich die mit × markierten Fälle noch einmal an. Ihre richtigen Antworten bleiben in diesem Tab erhalten.",
+      "Bekijk de gevallen met een × en probeer het opnieuw. Uw juiste antwoorden blijven in dit tabblad staan.",
+      "Revisa los casos marcados con × y vuelve a intentarlo. Las respuestas correctas se conservan en esta pestaña.",
+      "Reveja os casos marcados com × e tente de novo. As respostas certas ficam guardadas neste separador."
     ],
     "yes": [
       "Correct",
@@ -149,12 +149,12 @@ const practice = {
           "Exercício 1 · Quantas medições?"
         ],
         [
-          "Un appareil retransmet après une perte de connexion. Une lettre désigne un événement complet. Les occurrences d’une lettre sont strictement identiques et deux lettres différentes ont des contenus distincts.",
-          "A device retransmits after a disconnect. One letter stands for a complete event. Repeated letters are identical, and different letters have different payloads.",
-          "Nach einem Verbindungsabbruch sendet ein Gerät erneut. Ein Buchstabe steht für ein Ereignis. Gleiche Buchstaben sind identisch, verschiedene haben unterschiedliche Nutzdaten.",
-          "Een apparaat verzendt opnieuw na een onderbreking. Een letter staat voor een volledig bericht. Gelijke letters zijn identiek en verschillende hebben een andere inhoud.",
-          "Un dispositivo reenvía tras perder la conexión. Cada letra representa un evento completo. Las letras iguales son idénticas y las diferentes tienen contenidos distintos.",
-          "Um dispositivo reenvia após uma falha de ligação. Cada letra representa um evento. Letras iguais são idênticas e letras diferentes têm conteúdos distintos."
+          "B17 perd la connexion et renvoie certaines mesures. Chaque lettre représente un événement complet. Deux X contiennent exactement les mêmes données. Y et Z correspondent chacun à une autre mesure.",
+          "B17 loses its connection and sends some readings again. Each letter stands for one complete event. Two Xs carry exactly the same data. Y and Z each carry different data.",
+          "B17 verliert die Verbindung und sendet einige Messwerte erneut. Jeder Buchstabe steht für ein vollständiges Ereignis. Zwei X enthalten genau dieselben Daten. Y und Z stehen jeweils für eine andere Messung.",
+          "B17 verliest de verbinding en stuurt enkele metingen opnieuw. Elke letter staat voor één volledige gebeurtenis. Twee keer X betekent twee keer exact dezelfde gegevens. Y en Z zijn elk een andere meting.",
+          "B17 pierde la conexión y vuelve a enviar algunas mediciones. Cada letra representa un evento completo. Dos X contienen exactamente los mismos datos. Y y Z corresponden a otras dos mediciones.",
+          "A B17 perde a ligação e volta a enviar algumas medições. Cada letra representa um evento completo. Dois X contêm exatamente os mesmos dados. Y e Z correspondem a outras duas medições."
         ],
         [
           "Calculez le nombre de lignes persistées par cas en partant d’une table vide. Comptez aussi les livraisons.",
@@ -173,12 +173,12 @@ const practice = {
           "Entregas MQTT"
         ],
         [
-          "Dans B, trois livraisons transportent deux événements. La seconde occurrence de X ne crée aucune ligne. Dans C, Z ajoute une mesure malgré les répétitions de Y.",
-          "In B three deliveries carry two events. The second X adds no row. In C, Z adds a reading despite repeated Y deliveries.",
-          "In B enthalten drei Zustellungen zwei Ereignisse. Das zweite X fügt keine Zeile hinzu. In C ergänzt Z trotz wiederholtem Y einen Messwert.",
-          "In B leveren drie berichten twee gebeurtenissen. De tweede X voegt geen rij toe. In C voegt Z ondanks de herhalingen van Y een meting toe.",
-          "En B tres entregas contienen dos eventos. La segunda X no añade una fila. En C, Z añade una medición pese a las repeticiones de Y.",
-          "Em B três entregas transportam dois eventos. O segundo X não cria uma linha. Em C, Z acrescenta uma medição apesar das repetições de Y."
+          "Dans le cas A, X n’occupe qu’une ligne. Dans B, vous recevez X, puis Y, puis de nouveau X. Deux lignes suffisent. Dans C, les cinq messages contiennent trois mesures distinctes, Y, X et Z.",
+          "A stores X once. In B you receive X, Y, then X again, so the table contains two rows. In C the five messages contain three distinct readings, Y, X and Z.",
+          "In A wird X einmal gespeichert. In B empfangen Sie X, Y und nochmals X. Das ergibt zwei Zeilen. Die fünf Nachrichten in C enthalten drei verschiedene Messungen, Y, X und Z.",
+          "In A wordt X één keer opgeslagen. In B ontvangt u X, Y en opnieuw X. Dat levert twee rijen op. De vijf berichten in C bevatten drie verschillende metingen, Y, X en Z.",
+          "En A, X se guarda una sola vez. En B recibes X, luego Y y de nuevo X. Quedan dos filas. Los cinco mensajes de C contienen tres mediciones distintas, Y, X y Z.",
+          "No caso A, X fica guardado uma só vez. Em B, recebe X, depois Y e de novo X. Ficam duas linhas. As cinco mensagens de C contêm três medições distintas, Y, X e Z."
         ],
         [
           "Rejouez le GPS du tutoriel sans reconstruire le message. Expliquez pourquoi modifier uniquement l’heure ne constitue plus un rejeu identique.",
@@ -216,12 +216,12 @@ const practice = {
           "Exercício 2 · Diagnosticar um conflito"
         ],
         [
-          "Un opérateur envoie un PATCH valide et autorisé. Chaque ligne représente un appareil différent.",
-          "An operator sends an authorised, valid PATCH. Each row represents a different device.",
-          "Ein Bediener sendet einen gültigen, autorisierten PATCH. Jede Zeile steht für ein anderes Gerät.",
-          "Een beheerder verzendt een geldige, toegestane PATCH. Elke rij betreft een ander apparaat.",
-          "Un operador envía un PATCH válido y autorizado. Cada fila representa un dispositivo distinto.",
-          "Um operador envia um PATCH válido e autorizado. Cada linha representa um dispositivo diferente."
+          "Vous avez modifié trois fiches d’appareils. Vous avez les droits nécessaires et chaque requête PATCH est valide. Quelqu’un a-t-il enregistré une modification entre-temps ?",
+          "You’ve edited three device records. You have permission to change all three, and each PATCH request is valid. Did someone save a change while you were editing?",
+          "Sie haben drei Geräteeinträge bearbeitet. Sie dürfen alle drei ändern und jede PATCH-Anfrage ist gültig. Hat in der Zwischenzeit jemand eine Änderung gespeichert?",
+          "U hebt drie apparaatfiches bewerkt. U mag ze alle drie wijzigen en elk PATCH-verzoek is geldig. Heeft iemand intussen een wijziging opgeslagen?",
+          "Has editado las fichas de tres dispositivos. Tienes permisos para modificarlas y cada solicitud PATCH es válida. ¿Alguien ha guardado un cambio mientras editabas las fichas?",
+          "Alterou as fichas de três dispositivos. Tem autorização para as editar e cada pedido PATCH é válido. Alguém guardou uma alteração entretanto?"
         ],
         [
           "Prédisez le code HTTP. Comparez la révision actuelle à la valeur de ~If-Match~ entre guillemets.",
@@ -240,12 +240,12 @@ const practice = {
           "Revisão / If-Match"
         ],
         [
-          "Seul le cas A correspond. B est périmé et C anticipe une révision inexistante. Le serveur compare l’égalité exacte et conserve les données en cas de conflit.",
-          "Only A matches. B is stale and C anticipates a future revision. The server requires equality and preserves data on conflict.",
-          "Nur A stimmt überein. B ist veraltet, C greift vor. Der Server verlangt Gleichheit und behält bei einem Konflikt die Daten bei.",
-          "Alleen A klopt. B is verouderd en C loopt vooruit. De server vereist gelijkheid en behoudt de gegevens bij een conflict.",
-          "Solo A coincide. B está desactualizado y C anticipa una revisión futura. El servidor exige igualdad y conserva los datos en caso de conflicto.",
-          "Apenas A coincide. B está desatualizado e C antecipa uma revisão futura. O servidor exige igualdade e conserva os dados em caso de conflito."
+          "Dans A, vous envoyez 1 et la fiche est encore à la révision 1. Le serveur enregistre la modification et répond 200. Dans B et C, la fiche est à la révision 2. Envoyer 1 ou 3 donne le même résultat, une réponse 412 et une fiche intacte.",
+          "A sends revision 1 while the record is still at 1. The server saves the edit and returns 200. B and C both target revision 2. Sending 1 or 3 returns 412 and leaves the record intact.",
+          "In A senden Sie 1 und der Eintrag hat noch die Revision 1. Der Server speichert die Änderung und antwortet mit 200. In B und C gilt Revision 2. Bei 1 und bei 3 antwortet der Server mit 412 und lässt den Eintrag unverändert.",
+          "In A stuurt u 1 en staat de fiche nog op revisie 1. De server slaat de wijziging op en antwoordt met 200. In B en C is de huidige revisie 2. Zowel 1 als 3 levert code 412 op en de fiche blijft ongewijzigd.",
+          "En A envías 1 y la ficha sigue en la revisión 1. El servidor guarda el cambio y responde con 200. En B y C la revisión actual es la 2. Tanto si envías 1 como si envías 3, recibes un 412 y la ficha queda intacta.",
+          "Em A, envia 1 e a ficha continua na revisão 1. O servidor guarda a alteração e responde com 200. Em B e C, a revisão atual é a 2. Quer envie 1 ou 3, recebe o código 412 e a ficha fica intacta."
         ],
         [
           "Rédigez le message à afficher à l’autre opérateur. Proposez de relire la fiche avant de fusionner les changements.",
@@ -283,12 +283,12 @@ const practice = {
           "Exercício 3 · Recuperar uma versão"
         ],
         [
-          "Une clé de ~media-derived~ a reçu trois objets successifs de 120, 84 et 96 octets. On appelle leurs versions V1, V2, V3.",
-          "One ~media-derived~ key received successive objects of 120, 84 and 96 bytes. Call the versions V1, V2, V3.",
-          "Ein Schlüssel in ~media-derived~ erhielt nacheinander 120, 84 und 96 Byte. Die Versionen heißen V1, V2 und V3.",
-          "Onder één sleutel in ~media-derived~ staan achtereenvolgens 120, 84 en 96 bytes. De versies heten V1, V2 en V3.",
-          "Una clave de ~media-derived~ recibió objetos de 120, 84 y 96 bytes. Llamamos V1, V2 y V3 a las versiones.",
-          "Uma chave de ~media-derived~ recebeu objetos de 120, 84 e 96 bytes. Chamamos V1, V2 e V3 às versões."
+          "Votre équipe a déposé trois fichiers sous la même clé dans ~media-derived~. La version V1 contient 120 octets, V2 en contient 84 et V3 en contient 96. Une collègue vous demande de retrouver le premier fichier.",
+          "Your team uploaded three files to the same key in ~media-derived~. V1 contains 120 bytes, V2 contains 84 and V3 contains 96. A colleague needs the first file again.",
+          "Ihr Team hat drei Dateien unter demselben Schlüssel in ~media-derived~ gespeichert. V1 hat 120 Byte, V2 hat 84 und V3 hat 96. Eine Kollegin braucht wieder die erste Datei.",
+          "Uw team heeft drie bestanden onder dezelfde sleutel in ~media-derived~ opgeslagen. V1 telt 120 bytes, V2 telt er 84 en V3 telt er 96. Een collega heeft het eerste bestand weer nodig.",
+          "Tu equipo ha guardado tres archivos con la misma clave en ~media-derived~. V1 ocupa 120 bytes, V2 ocupa 84 y V3 ocupa 96. Una compañera necesita recuperar el primer archivo.",
+          "A sua equipa guardou três ficheiros com a mesma chave em ~media-derived~. A V1 ocupa 120 bytes, a V2 ocupa 84 e a V3 ocupa 96. Uma colega precisa de recuperar o primeiro ficheiro."
         ],
         [
           "Indiquez le nombre d’octets renvoyés par chaque lecture après les trois écritures.",
@@ -307,12 +307,12 @@ const practice = {
           "Leitura S3"
         ],
         [
-          "Sans identifiant on lit V3. V1 et V2 restent accessibles par leur identifiant. En pratique, vérifiez aussi l’empreinte des données.",
-          "Without an ID you read V3. V1 and V2 remain addressable by ID. In practice check the data hash too.",
-          "Ohne ID lesen Sie V3. V1 und V2 bleiben per ID abrufbar. Prüfen Sie auch die Prüfsumme.",
-          "Zonder ID leest u V3. V1 en V2 blijven via hun ID beschikbaar. Controleer ook de hash.",
-          "Sin identificador se lee V3. V1 y V2 siguen accesibles por identificador. Comprueba también el hash.",
-          "Sem identificador lê-se V3. V1 e V2 continuam acessíveis por identificador. Verifique também o hash."
+          "Un simple GET renvoie le dernier fichier, V3 (96 octets). En précisant V1, vous retrouvez les 120 octets du premier fichier. V2 en renvoie 84. Vérifiez aussi l’empreinte du fichier avant de le transmettre.",
+          "A plain GET returns the latest file, V3 (96 bytes). Requesting V1 retrieves the original 120 bytes. V2 returns 84 bytes. Before handing over the file, check its hash too.",
+          "Ein GET ohne Versionsangabe liefert die letzte Datei, V3 mit 96 Byte. Mit V1 erhalten Sie die ursprünglichen 120 Byte, mit V2 sind es 84 Byte. Prüfen Sie vor der Weitergabe auch den Hashwert der Datei.",
+          "Een GET zonder versie geeft het laatste bestand terug, V3 van 96 bytes. Met V1 krijgt u de oorspronkelijke 120 bytes en met V2 krijgt u 84 bytes. Controleer ook de hashwaarde voordat u het bestand doorgeeft.",
+          "Un GET sin versión devuelve el último archivo, V3 de 96 bytes. Al pedir V1 recuperas los 120 bytes originales. V2 devuelve 84 bytes. Comprueba también el hash antes de entregar el archivo.",
+          "Um GET sem versão devolve o último ficheiro, a V3 com 96 bytes. Ao pedir a V1, recupera os 120 bytes originais. A V2 devolve 84 bytes. Verifique também o hash antes de entregar o ficheiro."
         ],
         [
           "Proposez une restauration dans une autre clé pour examiner V1 sans remplacer V3. Gardez une copie indépendante hors de l’hôte.",
@@ -350,12 +350,12 @@ const practice = {
           "Exercício 4 · Calcular um orçamento de erros"
         ],
         [
-          "Sur 30 jours, l’objectif APISIX est de 99,9 % de requêtes admissibles sans erreur. Comptez les réponses 2xx, 3xx et 5xx.",
-          "Over 30 days APISIX targets 99.9% successful eligible requests. Count 2xx, 3xx and 5xx responses.",
-          "Für 30 Tage gilt ein Ziel von 99,9 % fehlerfreien Anfragen. Zählen Sie 2xx, 3xx und 5xx.",
-          "APISIX streeft over 30 dagen naar 99,9% geslaagde meetellende verzoeken. Tel 2xx, 3xx en 5xx.",
-          "El objetivo a 30 días es un 99,9 % de peticiones válidas sin error. Cuenta las respuestas 2xx, 3xx y 5xx.",
-          "A meta para 30 dias é 99,9 % dos pedidos elegíveis sem erros. Conte as respostas 2xx, 3xx e 5xx."
+          "Vous examinez 30 jours de trafic APISIX. L’objectif est de réussir 99,9 % des requêtes retenues. Le premier nombre regroupe les réponses 2xx, 3xx et 5xx. Le second compte uniquement les erreurs 5xx.",
+          "You’re reviewing 30 days of APISIX traffic. The target is 99.9% successful requests. The first number counts all 2xx, 3xx and 5xx responses. The second counts just the 5xx errors.",
+          "Sie werten 30 Tage APISIX-Verkehr aus. Das Ziel sind 99,9 % erfolgreiche Anfragen. Die erste Zahl umfasst alle Antworten der Klassen 2xx, 3xx und 5xx. Die zweite zählt nur die 5xx-Fehler.",
+          "U bekijkt het APISIX-verkeer van de afgelopen 30 dagen. Het doel is dat 99,9% van de meegetelde verzoeken slaagt. Het eerste getal omvat alle antwoorden met 2xx, 3xx en 5xx. Het tweede telt alleen de 5xx-fouten.",
+          "Revisas 30 días de tráfico de APISIX. El objetivo es que el 99,9 % de las solicitudes contabilizadas tenga éxito. La primera cifra incluye las respuestas 2xx, 3xx y 5xx. La segunda solo cuenta los errores 5xx.",
+          "Está a analisar 30 dias de tráfego do APISIX. O objetivo é que 99,9 % dos pedidos considerados tenham êxito. O primeiro número inclui as respostas 2xx, 3xx e 5xx. O segundo conta apenas os erros 5xx."
         ],
         [
           "Combien d’erreurs supplémentaires sont possibles sans dépasser le budget ? En cas de dépassement, saisissez zéro.",
@@ -374,12 +374,12 @@ const practice = {
           "Pedidos elegíveis / 5xx"
         ],
         [
-          "Multipliez le total par 0,001 et soustrayez les erreurs. Dans C, le budget de 50 est dépassé de 4.",
-          "Multiply the total by 0.001 and subtract errors. In C the budget of 50 is exceeded by 4.",
-          "Multiplizieren Sie die Gesamtzahl mit 0,001 und ziehen Sie Fehler ab. In C liegt die Fehlerzahl um vier über dem Budget von 50.",
-          "Vermenigvuldig het totaal met 0,001 en trek de fouten af. In C is het budget van 50 met 4 overschreden.",
-          "Multiplica el total por 0,001 y resta los errores. En C el presupuesto de 50 se supera en 4.",
-          "Multiplique o total por 0,001 e subtraia os erros. Em C o orçamento de 50 foi excedido em 4."
+          "Comptez une erreur permise pour mille requêtes. Dans A, il en reste 6 sur 10 après les 4 erreurs observées. Dans B, il en reste 27 sur 100 après 73 erreurs. Dans C, les 54 erreurs dépassent de 4 la limite de 50. La marge restante est donc nulle.",
+          "Allow one error per thousand requests. A has 10 available and has used 4, leaving 6. B has used 73 of 100, leaving 27. C has 54 errors against a limit of 50. That leaves zero and puts the team 4 over budget.",
+          "Pro tausend Anfragen ist ein Fehler zulässig. In A bleiben nach 4 von 10 Fehlern noch 6 übrig. In B sind es nach 73 von 100 noch 27. In C liegen 54 Fehler vor. Damit ist das Limit von 50 um 4 überschritten und es bleibt kein Spielraum.",
+          "Per duizend verzoeken is één fout toegestaan. In A blijven er na 4 van de 10 fouten nog 6 over. In B zijn er 73 van de 100 gebruikt en blijven er 27 over. In C zijn er 54 fouten, 4 boven de grens van 50. De resterende marge is dus nul.",
+          "Se admite un error por cada mil solicitudes. En A quedan 6 de los 10 permitidos tras registrar 4 errores. En B quedan 27 de 100 tras registrar 73. En C hay 54 errores, 4 por encima del límite de 50. El margen restante es cero.",
+          "Admite-se um erro por cada mil pedidos. Em A, depois de 4 erros, restam 6 dos 10 permitidos. Em B, após 73 erros, restam 27 de 100. Em C, os 54 erros excedem em 4 o limite de 50. A margem restante é zero."
         ],
         [
           "Quel incident échappe à ce calcul ? Une panne de connexion OIDC peut bloquer le trafic avant APISIX. Ajoutez un contrôle de connexion séparé.",
@@ -417,12 +417,12 @@ const practice = {
           "Exercício 5 · Medir a atualidade dos dados"
         ],
         [
-          "Les horloges sont synchronisées en UTC. Les trois mesures appartiennent au même jour.",
-          "Clocks are synchronised to UTC. The three readings belong to one day.",
-          "Die Uhren sind auf UTC synchronisiert. Die Messungen stammen vom selben Tag.",
-          "De klokken lopen synchroon op UTC. Alle metingen zijn van dezelfde dag.",
-          "Los relojes están sincronizados en UTC. Las mediciones son del mismo día.",
-          "Os relógios estão sincronizados em UTC. As medições são do mesmo dia."
+          "B17 a mesuré la température à 10 h 00 min 50 s. PostgreSQL l’a enregistrée à 10 h 02 min 05 s. Combien de temps s’est écoulé ? Les trois cas se déroulent le même jour, avec des horloges synchronisées en UTC.",
+          "B17 recorded a temperature at 10:00:50. PostgreSQL stored it at 10:02:05. How long did it take? In all three cases the clocks use UTC and the two times fall on the same day.",
+          "B17 misst um 10:00:50 Uhr die Temperatur. PostgreSQL speichert sie um 10:02:05 Uhr. Wie viel Zeit ist vergangen? Alle Zeitangaben beziehen sich auf denselben Tag und die Uhren sind auf UTC abgestimmt.",
+          "B17 mat om 10.00.50 uur de temperatuur. PostgreSQL sloeg de meting op om 10.02.05 uur. Hoeveel tijd zat daartussen? Alle tijdstippen vallen op dezelfde dag en de klokken zijn gesynchroniseerd op UTC.",
+          "B17 midió la temperatura a las 10:00:50. PostgreSQL la guardó a las 10:02:05. ¿Cuánto tiempo pasó? Los tres casos corresponden al mismo día y los relojes están sincronizados en UTC.",
+          "A B17 mediu a temperatura às 10:00:50. O PostgreSQL guardou a medição às 10:02:05. Quanto tempo passou? Os três casos referem-se ao mesmo dia e os relógios estão sincronizados em UTC."
         ],
         [
           "Calculez l’âge de chaque mesure à la première insertion, en secondes.",
@@ -441,12 +441,12 @@ const practice = {
           "Medição / inserção"
         ],
         [
-          "B traverse un changement de minute. C atteint exactement 60 secondes. L’objectif p95 est strictement inférieur à 60 secondes. Trois points isolés ne suffisent pas à évaluer 30 jours.",
-          "B crosses a minute boundary. C takes exactly 60 seconds. The p95 target is strictly below 60 seconds. Three readings cannot establish a 30-day result.",
-          "B überschreitet eine Minutengrenze. C dauert genau 60 Sekunden. Das p95-Ziel liegt unter 60 Sekunden. Drei Werte belegen kein 30-Tage-Ergebnis.",
-          "B overschrijdt een minuutgrens. C duurt precies 60 seconden. Het p95-doel is minder dan 60 seconden. Drie metingen bewijzen geen resultaat over 30 dagen.",
-          "B cambia de minuto. C tarda exactamente 60 segundos. El objetivo p95 es inferior a 60 segundos. Tres muestras no representan 30 días.",
-          "B muda de minuto. C demora exatamente 60 segundos. A meta p95 é inferior a 60 segundos. Três amostras não representam 30 dias."
+          "Dans A, le délai est de 15 secondes. Dans B, comptez 10 secondes jusqu’à la minute suivante, puis 60, puis 5. Vous obtenez 75 secondes. Dans C, le délai est de 60 secondes exactement. L’objectif fixe le 95ᵉ percentile sous 60 secondes. Pour l’évaluer, il faut les données des 30 jours.",
+          "A takes 15 seconds. In B, count 10 seconds to the next minute, then 60, then 5. That gives 75 seconds. C takes exactly 60. The target for the 95th percentile is under 60 seconds. You need the full 30 days of data to assess it.",
+          "In A vergehen 15 Sekunden. In B zählen Sie 10 Sekunden bis zur nächsten vollen Minute, dann 60 und noch 5. Das ergibt 75 Sekunden. In C sind es genau 60. Das 95. Perzentil soll unter 60 Sekunden liegen. Um das zu prüfen, brauchen Sie die Daten aller 30 Tage.",
+          "In A duurt het 15 seconden. Tel in B eerst 10 seconden tot de volgende minuut, dan 60 en nog eens 5. Dat is samen 75 seconden. In C duurt het precies 60 seconden. Het 95e percentiel moet onder 60 seconden liggen. Om dat te beoordelen hebt u de gegevens van alle 30 dagen nodig.",
+          "En A pasan 15 segundos. En B cuenta 10 segundos hasta el minuto siguiente, luego 60 y después 5. En total son 75 segundos. En C pasan exactamente 60. El objetivo es que el percentil 95 quede por debajo de 60 segundos. Para evaluarlo necesitas los datos de los 30 días.",
+          "Em A passam 15 segundos. Em B, conte 10 segundos até ao minuto seguinte, depois 60 e mais 5. São 75 segundos ao todo. Em C passam exatamente 60. O objetivo é manter o percentil 95 abaixo dos 60 segundos. Para o avaliar, precisa dos dados dos 30 dias."
         ],
         [
           "Si l’âge devient négatif, vérifiez l’horodatage source et la dérive de l’horloge avant d’incriminer Kafka.",
@@ -484,12 +484,12 @@ const practice = {
           "Exercício 6 · Escolher um ponto de recuperação"
         ],
         [
-          "Une panne survient à 10 h 00 UTC. La dernière copie vérifiée de PostgreSQL, Kafka et etcd a la même heure dans chaque scénario.",
-          "An outage occurs at 10:00 UTC. Within each scenario the latest verified PostgreSQL, Kafka and etcd copies share the given timestamp.",
-          "Ein Ausfall tritt um 10:00 UTC ein. Die letzten geprüften Kopien von PostgreSQL, Kafka und etcd tragen je Fall denselben Zeitstempel.",
-          "Een storing begint om 10.00 UTC. In elk scenario hebben de laatste geverifieerde kopieën van PostgreSQL, Kafka en etcd dezelfde tijd.",
-          "Hay un fallo a las 10:00 UTC. En cada caso las últimas copias verificadas de PostgreSQL, Kafka y etcd comparten la hora indicada.",
-          "Há uma falha às 10:00 UTC. Em cada caso as últimas cópias verificadas do PostgreSQL, Kafka e etcd têm a mesma hora."
+          "Le site tombe en panne à 10 h UTC. Dans chaque cas, vous disposez de trois sauvegardes vérifiées, une pour PostgreSQL, une pour Kafka et une pour etcd. Les trois datent de l’heure indiquée sur la ligne.",
+          "The site goes offline at 10:00 UTC. In each case you have three verified backups, one each for PostgreSQL, Kafka and etcd. All three have the time shown in that row.",
+          "Der Standort fällt um 10 Uhr UTC aus. Für jeden Fall liegen drei geprüfte Sicherungen vor, je eine für PostgreSQL, Kafka und etcd. Für alle drei gilt die Uhrzeit in der jeweiligen Zeile.",
+          "De locatie valt om 10.00 uur UTC uit. In elk geval hebt u drie gecontroleerde back-ups, één voor PostgreSQL, één voor Kafka en één voor etcd. Voor alle drie geldt het tijdstip in die rij.",
+          "El sitio deja de funcionar a las 10:00 UTC. En cada caso tienes tres copias de seguridad verificadas, una de PostgreSQL, otra de Kafka y otra de etcd. Las tres se hicieron a la hora que figura en la fila.",
+          "O serviço fica indisponível às 10:00 UTC. Em cada caso, dispõe de três cópias de segurança verificadas, uma do PostgreSQL, outra do Kafka e outra do etcd. As três têm a hora indicada nessa linha."
         ],
         [
           "Combien des trois services respectent leur perte maximale de données (RPO) ? PostgreSQL et Kafka acceptent 5 minutes, etcd 60.",
@@ -508,12 +508,12 @@ const practice = {
           "Última cópia UTC"
         ],
         [
-          "Les écarts sont de 4, 18 et 61 minutes. Dans B seul etcd satisfait son RPO. Dans C il faut signaler les trois dépassements.",
-          "The gaps are 4, 18 and 61 minutes. Only etcd meets its RPO in B. Report all three breaches in C.",
-          "Die Abstände betragen 4, 18 und 61 Minuten. In B erfüllt nur etcd das RPO. Melden Sie in C alle drei Überschreitungen.",
-          "De verschillen zijn 4, 18 en 61 minuten. In B haalt alleen etcd het RPO. Meld in C alle drie de overschrijdingen.",
-          "Las diferencias son 4, 18 y 61 minutos. En B solo etcd cumple su RPO. En C comunica los tres incumplimientos.",
-          "Os intervalos são 4, 18 e 61 minutos. Em B só o etcd cumpre o RPO. Em C comunique os três incumprimentos."
+          "À 9 h 56, l’écart est de 4 minutes. Les trois services respectent leur objectif. À 9 h 42, les 18 minutes d’écart restent acceptables pour etcd seul. À 8 h 59, l’écart atteint 61 minutes. Signalez un dépassement pour les trois services.",
+          "At 09:56 the gap is 4 minutes, so all three services meet their targets. At 09:42 the gap is 18 minutes. Only etcd is within its limit. At 08:59 the gap is 61 minutes, so report a breach for all three.",
+          "Um 09:56 Uhr beträgt die Lücke 4 Minuten. Alle drei Dienste halten ihr Ziel ein. Um 09:42 Uhr sind es 18 Minuten. Nur etcd bleibt innerhalb seines Grenzwerts. Um 08:59 Uhr beträgt die Lücke 61 Minuten. Melden Sie die Überschreitung für alle drei Dienste.",
+          "Om 09.56 uur is het verschil 4 minuten en halen alle drie de diensten hun doel. Om 09.42 uur is het verschil 18 minuten. Alleen etcd blijft binnen de grens. Om 08.59 uur loopt het verschil op tot 61 minuten. Meld de overschrijding voor alle drie de diensten.",
+          "A las 09:56 faltan 4 minutos para el fallo y los tres servicios cumplen su objetivo. A las 09:42 la diferencia es de 18 minutos. Solo etcd cumple su objetivo. A las 08:59 la diferencia llega a 61 minutos. Informa del incumplimiento de los tres servicios.",
+          "Às 09:56 faltam 4 minutos para a falha e os três serviços cumprem o objetivo. Às 09:42 a diferença é de 18 minutos. Só o etcd cumpre o objetivo. Às 08:59 a diferença chega aos 61 minutos. Comunique o incumprimento dos três serviços."
         ],
         [
           "Expliquez pourquoi une copie récente doit encore être restaurée et contrôlée avant de rouvrir les écritures.",

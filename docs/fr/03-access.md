@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · **Français** · [English](../en/03-access.md) · [Deutsch](../de/03-access.md) · [Nederlands](../nl/03-access.md) · [Español](../es/03-access.md) · [Português](../pt/03-access.md)
 
+La page d’accueil s’ouvre. Pouvez-vous pour autant consulter les mesures ? Envoyez les sept requêtes suivantes sans vous connecter. La dernière réponse vous permet de vérifier que le service protège les relevés.
+
 ## Suivre un appel du navigateur
 
 Exécutez ces blocs après l’étape 3 de la première visite, dans le terminal qui contient `base`. Comparez les routes de santé et la collection protégée.

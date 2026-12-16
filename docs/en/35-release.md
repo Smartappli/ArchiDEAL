@@ -4,7 +4,7 @@
 
 [Interactive lab](../index.html#en/35-release)
 
-An outage occurs at 10:00 UTC. Within each scenario the latest verified PostgreSQL, Kafka and etcd copies share the given timestamp.
+The site goes offline at 10:00 UTC. In each case you have three verified backups, one each for PostgreSQL, Kafka and etcd. All three have the time shown in that row.
 
 ## 1. Experiment
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `09:42` |
 | C | `08:59` |
 
-Open lab 6 in the offline lab. Predict each result before checking it and note the rule you used.
+Work out the gap in minutes once per row. Compare it with each service’s limit before counting the services.
 
 ## 2. Worked solution
 
 **A → 3 · B → 1 · C → 0**
 
-The gaps are 4, 18 and 61 minutes. Only etcd meets its RPO in B. Report all three breaches in C.
+At 09:56 the gap is 4 minutes, so all three services meet their targets. At 09:42 the gap is 18 minutes. Only etcd is within its limit. At 08:59 the gap is 61 minutes, so report a breach for all three.
 
 ## 3. Further practice
 

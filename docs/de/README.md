@@ -10,15 +10,15 @@
 
 [Interaktives Labor](../index.html#de/30-replay)
 
-IoARR verbindet MQTT-Geräte mit Datendiensten und einer Weboberfläche. Eine fiktive Station sendet eine GPS-Position und eine Temperatur. Verfolgen Sie einen Messwert vom Sensor bis zum Abruf aus PostgreSQL.
+Um 9 Uhr meldet die Station B17 ihre GPS-Position und eine Temperatur von 21,5 °C. Die Verbindung bricht ab. Danach sendet B17 die Position erneut. Wie viele Messwerte erwarten Sie in der Datenbank, zwei oder drei? [Probieren Sie es im Browser aus](../index.html#de/30-replay). Anschließend können Sie die Messwerte auf Ihrem Rechner von MQTT bis PostgreSQL verfolgen.
 
 [GitHub Actions](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain) · Wählen Sie zum Offline-Lesen einen erfolgreichen Lauf aus, laden Sie `IoARR-handbook` herunter, entpacken Sie das ZIP-Archiv und öffnen Sie `index.html`.
 
-## Empfohlene Lernpfade
+## Was möchten Sie ausprobieren?
 
-- **Einstieg** · Lesen Sie das Architekturkapitel, starten Sie die kompakte Umgebung und registrieren Sie eine Station. Planen Sie Zeit für den ersten Image-Build ein.
-- **Integration** · Senden Sie beide Messwerte, prüfen Sie die Wiederholung und untersuchen Sie Vertragsverletzungen in IoARRIoT.
-- **Betrieb** · Erzeugen Sie die Kubernetes-Manifeste lokal, weisen Sie Alarme zu und führen Sie den Wiederherstellungsworkshop durch. Alle Übungen verwenden synthetische Daten.
+- **IoARR kennenlernen.** [Verfolgen Sie einen Messwert](01-architecture.md), [starten Sie die vier Komponenten](10-start.md) und [registrieren Sie eine Station](11-registry.md). Planen Sie für den ersten Image-Build etwas mehr Zeit ein.
+- **Daten prüfen.** [Senden Sie zwei Messwerte](12-events.md), wiederholen Sie einen davon und [untersuchen Sie eine abgewiesene Kameranachricht](21-streaming.md).
+- **Den Ernstfall üben.** [Prüfen Sie die Kubernetes-Ressourcen lokal](15-render.md), [gehen Sie die Alarme durch](43-alerts.md) und [entscheiden Sie, wann Schreibzugriffe wieder möglich sind](22-recovery.md). Alle Übungen verwenden fiktive Daten.
 
 Die Sprachlinks oben öffnen dieselbe Lektion. Führen Sie Bash-Blöcke im Stammverzeichnis des Repositorys aus, sofern nichts anderes angegeben ist. Zeitangaben sind Schätzungen ohne Downloads.
 
@@ -65,4 +65,4 @@ Die Sprachlinks oben öffnen dieselbe Lektion. Führen Sie Bash-Blöcke im Stamm
 
 ## Technische Quellen
 
-[IoARRIoT](../../components/IoARRIoT/README.md) · [IoARRHost](../../components/IoARRHost/README.md) · [IoARRData](../../components/IoARRData/README.md) · [IoARRInterface](../../components/IoARRInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)
+[IoARRIoT](../../components/IoARRIoT/README.de.md) · [IoARRHost](../../components/IoARRHost/README.de.md) · [IoARRData](../../components/IoARRData/README.de.md) · [IoARRInterface](../../components/IoARRInterface/README.de.md) · [Kubernetes](../../deploy/kubernetes/README.md)

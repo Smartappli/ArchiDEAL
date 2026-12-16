@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/01-architecture.md) · [English](../en/01-architecture.md) · [Deutsch](../de/01-architecture.md) · [Nederlands](../nl/01-architecture.md) · [Español](../es/01-architecture.md) · **Português**
 
-Às 09:00 a estação B17 mede 21,5 °C. Quando alguém consulta a medição, cruzam-se dois percursos. Siga primeiro a mensagem e depois o pedido do navegador.
+No ecrã, junto à B17, lê-se 21,5 °C. De onde vem este valor? Siga no diagrama a medição que o sensor enviou às 9 h. Depois, comece pelo navegador. Os dois percursos chegam à mesma base de dados.
 
 ```mermaid
 flowchart LR
@@ -38,4 +38,4 @@ flowchart LR
 
 ---
 
-← [IoARR](README.md) · [IoARR](README.md) · [Identidade, validação e persistência](02-contracts.md) →
+← [IoARR](README.md) · [Identidade, validação e persistência](02-contracts.md) →

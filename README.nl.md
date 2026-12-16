@@ -6,7 +6,7 @@
 
 [![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](components/IoARRIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](components/IoARRIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](LICENSE)
 
-IoARR helpt onderzoekers in de veehouderij om GPS-posities en sensormetingen te verzamelen. [IoARRIoT](components/IoARRIoT/README.nl.md) ontvangt MQTT-berichten, [IoARRData](components/IoARRData/README.nl.md) slaat de metingen op, [IoARRHost](components/IoARRHost/README.nl.md) beheert de modulecatalogus en [IoARRInterface](components/IoARRInterface/README.nl.md) biedt beheerders een webconsole.
+Met IoARR volgen onderzoekers in de veehouderij een meting van het veld tot in de databank. [IoARRIoT](components/IoARRIoT/README.nl.md) ontvangt de MQTT-berichten en [IoARRData](components/IoARRData/README.nl.md) slaat de metingen op. Open [IoARRInterface](components/IoARRInterface/README.nl.md) om een apparaatfiche te controleren of de modules uit de catalogus van [IoARRHost](components/IoARRHost/README.nl.md) te bekijken.
 
 Een meetstation verstuurt zijn positie en een temperatuur van **21,5 °C**. Zodra de verbinding hersteld is, verstuurt het dezelfde positie opnieuw. **Hoeveel metingen moet PostgreSQL opslaan?** [Probeer het eerste practicum](https://smartappli.github.io/IoARR/lab.html#nl/30-replay) of [verstuur de berichten lokaal](docs/nl/12-events.md).
 

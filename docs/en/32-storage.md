@@ -4,7 +4,7 @@
 
 [Interactive lab](../index.html#en/32-storage)
 
-One `media-derived` key received successive objects of 120, 84 and 96 bytes. Call the versions V1, V2, V3.
+Your team uploaded three files to the same key in `media-derived`. V1 contains 120 bytes, V2 contains 84 and V3 contains 96. A colleague needs the first file again.
 
 ## 1. Experiment
 
@@ -23,13 +23,13 @@ flowchart LR
 | B | `GET versionId=V1` |
 | C | `GET versionId=V2` |
 
-Open lab 3 in the offline lab. Predict each result before checking it and note the rule you used.
+Circle the request you would use to recover the original. Would it change what the next reader sees?
 
 ## 2. Worked solution
 
 **A → 96 · B → 120 · C → 84**
 
-Without an ID you read V3. V1 and V2 remain addressable by ID. In practice check the data hash too.
+A plain GET returns the latest file, V3 (96 bytes). Requesting V1 retrieves the original 120 bytes. V2 returns 84 bytes. Before handing over the file, check its hash too.
 
 ## 3. Further practice
 

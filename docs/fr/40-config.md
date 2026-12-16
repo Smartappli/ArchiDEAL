@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · **Français** · [English](../en/40-config.md) · [Deutsch](../de/40-config.md) · [Nederlands](../nl/40-config.md) · [Español](../es/40-config.md) · [Português](../pt/40-config.md)
 
+Avant de modifier un port ou un mot de passe, regardez quelle pile vous avez démarrée. Les quatre composants réunis lisent le fichier `.env` à la racine du dépôt. Les exercices Flink et RustFS utilisent un autre fichier dans `components/IoARRIoT`.
+
 ## A · `.env`
 
 | Variable | Utilisation |
@@ -49,6 +51,24 @@ python -m unittest discover -s tests -p 'test_*.py'
 make test-iot
 make test-interface
 ```
+
+## Lancer les tests sous Windows avec PowerShell
+
+À la racine du dépôt, ouvrez PowerShell et activez un environnement virtuel Python 3.14. Installez Git pour Windows si nécessaire. Les tests utilisent Git Bash pour vérifier les scripts et simulent les réponses de Cosign. Vous pouvez les exécuter sans cluster.
+
+```powershell
+python -m pip install PyYAML
+python -m unittest discover -s tests -q
+Push-Location components/IoARRIoT
+try {
+    python -m unittest discover -s tests/unit -q
+    python -m unittest -q tests/integration/test_platform_integration.py tests/deployment/test_deployment_readiness.py tests/test_application_smoke.py
+} finally {
+    Pop-Location
+}
+```
+
+Pour tester les services avec Docker, suivez la [première séance](10-start.md).
 
 ---
 

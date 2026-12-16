@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/06-interface.md) · [English](../en/06-interface.md) · [Deutsch](../de/06-interface.md) · [Nederlands](../nl/06-interface.md) · [Español](../es/06-interface.md) · **Português**
 
-Após iniciar A, abra a página inicial e selecione um módulo na barra lateral. Altere apenas a parte após `#` para abrir diretamente uma área de trabalho.
+Abra a página inicial do ambiente A e escolha um módulo na barra lateral. Para mostrar o mesmo ecrã a um colega, mantenha o endereço do site e substitua a parte a seguir a `#` pelo caminho pretendido.
 
 | Endereço local | Ação |
 | --- | --- |

@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · **Français** · [English](../en/02-contracts.md) · [Deutsch](../de/02-contracts.md) · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
 
+B17 signale deux fois 21,5 °C. Le capteur a-t-il pris deux mesures ou le même message est-il arrivé deux fois ? Comparez les identifiants du tableau avant de compter les lignes.
+
 ## Identifiants et corrélation
 
 | Champ | Exemple ou topic | Usage |

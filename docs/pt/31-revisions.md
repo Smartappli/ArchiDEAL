@@ -4,7 +4,7 @@
 
 [Laboratório interativo](../index.html#pt/31-revisions)
 
-Um operador envia um PATCH válido e autorizado. Cada linha representa um dispositivo diferente.
+Alterou as fichas de três dispositivos. Tem autorização para as editar e cada pedido PATCH é válido. Alguém guardou uma alteração entretanto?
 
 ## 1. Experiência
 
@@ -23,13 +23,13 @@ flowchart TD
 | B | `2 / "1"` |
 | C | `2 / "3"` |
 
-Abra o exercício 2 no laboratório offline. Preveja os resultados antes da verificação e anote a regra aplicada.
+Repare no caso C. Seria seguro aceitar uma revisão que o servidor ainda não criou?
 
 ## 2. Resolução explicada
 
 **A → 200 · B → 412 · C → 412**
 
-Apenas A coincide. B está desatualizado e C antecipa uma revisão futura. O servidor exige igualdade e conserva os dados em caso de conflito.
+Em A, envia 1 e a ficha continua na revisão 1. O servidor guarda a alteração e responde com 200. Em B e C, a revisão atual é a 2. Quer envie 1 ou 3, recebe o código 412 e a ficha fica intacta.
 
 ## 3. Para aprofundar
 

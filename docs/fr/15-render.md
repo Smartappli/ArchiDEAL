@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · **Français** · [English](../en/15-render.md) · [Deutsch](../de/15-render.md) · [Nederlands](../nl/15-render.md) · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
 
-**C · 20 min** — Installez Python, PyYAML, Make et `kubectl`. Le rendu utilise des domaines fictifs et une identité de version de démonstration. Réservez `build/production-example` à cet exercice car le rendu réécrit ce dossier.
+**C · 20 min** — Quelles ressources Kubernetes créerait-il pour cet exemple ? Vous pouvez consulter l’inventaire complet sur votre poste. Les domaines et l’identifiant de version sont fictifs.
+
+Installez Python, PyYAML, Make et `kubectl`. Réservez `build/production-example` à cet exercice. La commande en remplace le contenu.
 
 ## 1. Construire l’inventaire
 

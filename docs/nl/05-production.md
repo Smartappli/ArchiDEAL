@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · **Nederlands** · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
 
-**C** · Kubernetes is bedoeld voor beheerders van één organisatie. Minstens drie zones en hoogbeschikbare externe gegevensdiensten zijn vereist. Deze gids geeft geen productiegoedkeuring.
+**C** · U beoordeelt een versie voor één organisatie. Controleer of Kubernetes minstens drie zones bestrijkt en of de externe datadiensten bij een storing beschikbaar blijven. Noteer na afloop welke bewijzen nog ontbreken. Voor de uitrol naar productie is aparte toestemming nodig.
 
 ```mermaid
 flowchart LR

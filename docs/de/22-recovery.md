@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · **Deutsch** · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
 
-**C · 60 Min.** — Planspiel ohne Clusterzugriff. Um 10:00 UTC fällt die Hauptregion aus.
+**C · 60 Min.** — Um 10 Uhr UTC fällt die Hauptregion aus. Das Team möchte wieder Daten schreiben. Welche Nachweise brauchen Sie für Ihre Freigabe? Spielen Sie den Vorfall gemeinsam auf Papier durch. Sie benötigen keinen Zugang zum Cluster.
 
 ## Vorbereitung · 10 Min.
 
@@ -16,7 +16,7 @@ Schätzen Sie den möglichen Verlust je Dienst. Skizzieren Sie Schreibstopp, iso
 
 ## Gegenseitige Prüfung · 15 Min.
 
-Die Oberfläche liefert HTTP 200. Halten Sie die Freigabe zurück. Kafka liegt neun statt höchstens fünf Minuten zurück. Suchen Sie eine neuere Kopie und zählen Sie fehlende Ereignisse.
+Die beobachtende Person kann die Konsole wieder öffnen und meldet HTTP 200. Würden Sie Schreibzugriffe freigeben? Warten Sie noch. Die Kafka-Kopie ist neun Minuten alt und überschreitet das vereinbarte Limit um vier Minuten. Suchen Sie eine neuere Kopie und zählen Sie die noch fehlenden Ereignisse.
 
 ## Ergebnis · 10 Min.
 

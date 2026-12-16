@@ -4,7 +4,7 @@
 
 [Laboratoire interactif](../index.html#fr/33-budget)
 
-Sur 30 jours, l’objectif APISIX est de 99,9 % de requêtes admissibles sans erreur. Comptez les réponses 2xx, 3xx et 5xx.
+Vous examinez 30 jours de trafic APISIX. L’objectif est de réussir 99,9 % des requêtes retenues. Le premier nombre regroupe les réponses 2xx, 3xx et 5xx. Le second compte uniquement les erreurs 5xx.
 
 ## 1. Expérience
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `100000 / 73` |
 | C | `50000 / 54` |
 
-Ouvrez le TP 4 dans le laboratoire hors ligne. Prédisez chaque résultat avant de le vérifier et notez la règle utilisée.
+Calculez d’abord le nombre d’erreurs admissibles, puis retirez celles que vous avez déjà observées.
 
 ## 2. Corrigé expliqué
 
 **A → 6 · B → 27 · C → 0**
 
-Multipliez le total par 0,001 et soustrayez les erreurs. Dans C, le budget de 50 est dépassé de 4.
+Comptez une erreur permise pour mille requêtes. Dans A, il en reste 6 sur 10 après les 4 erreurs observées. Dans B, il en reste 27 sur 100 après 73 erreurs. Dans C, les 54 erreurs dépassent de 4 la limite de 50. La marge restante est donc nulle.
 
 ## 3. Pour aller plus loin
 

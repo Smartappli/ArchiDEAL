@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · **Nederlands** · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
 
-**C · 60 min** — Simulatie zonder clustertoegang. Om 10.00 UTC valt de primaire regio uit.
+**C · 60 min** — Om 10.00 uur UTC valt de primaire regio uit. Het team wil weer gegevens wegschrijven. Welke informatie hebt u nodig om daar toestemming voor te geven? Bespreek het incident aan de hand van de gegevens hieronder. U hebt geen toegang tot het cluster nodig.
 
 ## Voorbereiding · 10 min
 
@@ -16,7 +16,7 @@ Schat het verlies per dienst. Teken de schrijfstop, het geïsoleerde herstel en 
 
 ## Onderlinge controle · 15 min
 
-De interface geeft HTTP 200. Stel hervatting uit. Kafka loopt negen minuten achter bij een grens van vijf. Zoek een recentere kopie en tel ontbrekende gebeurtenissen.
+De waarnemer kan de console weer openen en meldt HTTP 200. Mag het team nu weer schrijven? Wacht nog even. De Kafka-kopie is negen minuten oud, vier minuten ouder dan afgesproken. Zoek een recentere kopie en tel hoeveel gebeurtenissen nog ontbreken.
 
 ## Resultaat · 10 min
 

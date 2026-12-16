@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/12-events.md) · [English](../en/12-events.md) · [Deutsch](../de/12-events.md) · **Nederlands** · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
 
-**A · 20 min** — Start de compacte omgeving. Controleer `.env` voordat u het laadt. Gebruik een privétestmachine zonder Bash-tracing `set -x`. De lokale MQTT-client gebruikt het demowachtwoord.
+**A · 20 min** — Verstuur een gps-positie en een temperatuur en stuur dezelfde positie nog eens door. Kijk via beide API’s wat er is opgeslagen.
+
+Start de compacte omgeving op een afgeschermde testcomputer. Controleer `.env` voordat u het bestand laadt. De MQTT-client gebruikt het demowachtwoord. Laat daarom de traceerfunctie van Bash (`set -x`) uitgeschakeld.
 
 ## 1. Maak twee afzonderlijke gebeurtenissen
 

@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/43-alerts.md) · [English](../en/43-alerts.md) · [Deutsch](../de/43-alerts.md) · **Nederlands** · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
 
-De namen zijn achtervoegsels van de regels met voorvoegsel `IoARR` in `deploy/kubernetes/base/observability.yaml`. Noteer eerst betrokken diensten, begintijd, laatste gezonde versie en recente wijzigingen.
+Zoek de melding in de tabel op zonder het voorvoegsel `IoARR`. De volledige regel staat in `deploy/kubernetes/base/observability.yaml`. Noteer vooraf welke diensten getroffen zijn, wanneer de melding begon, welke versie nog werkte en wat er sindsdien veranderd is.
 
 | Melding | Eerste controle |
 | --- | --- |
@@ -25,4 +25,4 @@ Sluit na een functionele controle en normalisatie van de indicatoren. Noteer duu
 
 ---
 
-← [Problemen per symptoom oplossen](42-troubleshooting.md) · [IoARR](README.md) · [IoARR](README.md) →
+← [Problemen per symptoom oplossen](42-troubleshooting.md) · [IoARR](README.md) →

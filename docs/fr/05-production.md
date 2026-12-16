@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
 
-**C** · La cible Kubernetes est réservée aux opérateurs d’une seule organisation. Elle requiert au moins trois zones et des services de données externes hautement disponibles. Aucun environnement réel n’est déclaré prêt par ce guide.
+**C** · Vous examinez une version destinée à une seule organisation. Vérifiez que Kubernetes couvre au moins trois zones et que les services de données externes restent disponibles en cas de panne. À la fin de la revue, notez les éléments qu’il reste à vérifier. La mise en production demande une autorisation distincte.
 
 ```mermaid
 flowchart LR

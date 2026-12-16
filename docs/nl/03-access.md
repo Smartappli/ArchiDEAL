@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/03-access.md) · [English](../en/03-access.md) · [Deutsch](../de/03-access.md) · **Nederlands** · [Español](../es/03-access.md) · [Português](../pt/03-access.md)
 
+De startpagina opent. Kunt u nu ook de meetgegevens bekijken? Verstuur de volgende zeven verzoeken zonder u aan te melden. Uit het laatste antwoord blijkt of de dienst de metingen afschermt.
+
 ## Een browserverzoek volgen
 
 Voer deze blokken na stap 3 uit in de terminal met `base`. Vergelijk de statusroutes met de beveiligde verzameling.

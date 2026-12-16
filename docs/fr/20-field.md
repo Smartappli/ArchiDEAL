@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/20-field.md) · [Deutsch](../de/20-field.md) · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
 
-**A · 60 min** — Un technicien installe B17. Une analyste doit pouvoir distinguer deux livraisons d’une seule mesure.
+**A · 60 min** — Vous venez d’installer B17 sur le terrain. Après une coupure, la station renvoie sa position GPS. Avant que l’équipe de recherche utilise les données, montrez-lui comment vérifier si la position a été comptée deux fois.
 
 ## Préparation · 10 min
 
@@ -16,7 +16,7 @@ Créez un appareil d’exercice et simulez le conflit de révision. Publiez ensu
 
 ## Revue croisée · 15 min
 
-Inversez les rôles. Rejouez le GPS, puis comparez sujets MQTT, topics Kafka, réponses HTTP et nombre de lignes. Expliquez pourquoi un HTTP 200 sur la page d’accueil serait insuffisant.
+Inversez les rôles. Avant de renvoyer la position, annoncez le nombre de lignes attendu. Comparez les sujets MQTT, les topics Kafka, les réponses HTTP et les lignes enregistrées. La page d’accueil répond avec le code 200. Est-ce suffisant pour affirmer que la position est enregistrée ?
 
 ## Livrable · 10 min
 

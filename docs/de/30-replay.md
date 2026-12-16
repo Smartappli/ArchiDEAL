@@ -4,7 +4,7 @@
 
 [Interaktives Labor](../index.html#de/30-replay)
 
-Nach einem Verbindungsabbruch sendet ein Gerät erneut. Ein Buchstabe steht für ein Ereignis. Gleiche Buchstaben sind identisch, verschiedene haben unterschiedliche Nutzdaten.
+B17 verliert die Verbindung und sendet einige Messwerte erneut. Jeder Buchstabe steht für ein vollständiges Ereignis. Zwei X enthalten genau dieselben Daten. Y und Z stehen jeweils für eine andere Messung.
 
 ## 1. Versuch
 
@@ -24,13 +24,13 @@ flowchart LR
 | B | `X Y X` |
 | C | `Y X Y Z Y` |
 
-Öffnen Sie Übung 1 im Offline-Labor. Sagen Sie jedes Ergebnis voraus und notieren Sie die verwendete Regel.
+Streichen Sie in jeder Zeile die Wiederholungen eines Buchstabens durch.
 
 ## 2. Musterlösung
 
 **A → 1 · B → 2 · C → 3**
 
-In B enthalten drei Zustellungen zwei Ereignisse. Das zweite X fügt keine Zeile hinzu. In C ergänzt Z trotz wiederholtem Y einen Messwert.
+In A wird X einmal gespeichert. In B empfangen Sie X, Y und nochmals X. Das ergibt zwei Zeilen. Die fünf Nachrichten in C enthalten drei verschiedene Messungen, Y, X und Z.
 
 ## 3. Vertiefung
 

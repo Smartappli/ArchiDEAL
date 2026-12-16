@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/13-rustfs.md) · [English](../en/13-rustfs.md) · **Deutsch** · [Nederlands](../nl/13-rustfs.md) · [Español](../es/13-rustfs.md) · [Português](../pt/13-rustfs.md)
 
-**B · 15 Min.** — Ein Job ersetzt ein abgeleitetes Bild. Prüfen Sie die Lesbarkeit der vorherigen Version. Starten Sie den Test mit Bash, OpenSSL und Docker im Stammverzeichnis. Er erzeugt Schlüssel und entfernt seine isolierten Volumes beim Beenden.
+**B · 15 Min.** — Ein Verarbeitungsschritt ersetzt ein Bild. Können Sie die vorherige Version noch abrufen? Starten Sie den Test mit Bash, OpenSSL und Docker im Hauptverzeichnis des Repositorys. Er erzeugt eigene Schlüssel und Volumes und entfernt die Testvolumes am Ende.
 
 ```bash
 cd components/IoARRIoT

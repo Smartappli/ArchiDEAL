@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/16-http.md) · **English** · [Deutsch](../de/16-http.md) · [Nederlands](../nl/16-http.md) · [Español](../es/16-http.md) · [Português](../pt/16-http.md)
 
-**A · 10 min** — A collector already has decoded positions. Send one to IoARRData through APISIX. This test writes one synthetic position to the local GPS volume. Check route readiness using the first session before you start.
+**A · 10 min** — Your collector has already decoded a GPS position. What happens if it repeats the HTTP request after a timeout? Check the routes as in the [first session](10-start.md), then send a synthetic position through APISIX. The test stores it on the local GPS volume.
 
 ## 1. Choose a contract
 

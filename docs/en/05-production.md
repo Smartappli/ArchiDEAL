@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/05-production.md) · **English** · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
 
-**C** · Kubernetes targets operators of one organisation. It requires at least three zones and highly available external data services. This guide grants no live environment approval.
+**C** · You are reviewing a release for a single organisation. Check that the Kubernetes design spans at least three zones and that the external data services can withstand a failure. Use the checks below to decide what evidence is still missing. A live deployment needs separate approval.
 
 ```mermaid
 flowchart LR

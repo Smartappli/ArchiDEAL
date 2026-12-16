@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
 
-Le RPO mesure la perte de données admissible. Le RTO fixe la durée visée pour rétablir le service. Conservez les heures en UTC. Les valeurs suivantes sont les objectifs de la plateforme Kubernetes.
+Combien de minutes de mesures pourriez-vous perdre ? Combien de temps l’équipe peut-elle attendre avant de reprendre son travail ? La première réponse fixe la perte de données admissible (RPO), la seconde le délai de reprise visé (RTO). Notez les heures en UTC pour comparer votre essai aux objectifs Kubernetes ci-dessous.
 
 | Service | RPO | RTO | Preuve attendue |
 | --- | --- | --- | --- |

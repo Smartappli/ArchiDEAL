@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/13-rustfs.md) · [English](../en/13-rustfs.md) · [Deutsch](../de/13-rustfs.md) · [Nederlands](../nl/13-rustfs.md) · **Español** · [Português](../pt/13-rustfs.md)
 
-**B · 15 min** — Un proceso sustituye una imagen derivada. Comprueba que aún se lee la versión anterior. Lanza la prueba autónoma desde la raíz con Bash, OpenSSL y Docker. Genera claves y elimina sus volúmenes aislados al salir.
+**B · 15 min** — Un proceso sustituye una imagen. ¿Puedes recuperar la versión anterior? Ejecuta la prueba desde la raíz del repositorio con Bash, OpenSSL y Docker. La prueba genera sus propias claves y volúmenes y elimina los volúmenes de prueba al terminar.
 
 ```bash
 cd components/IoARRIoT

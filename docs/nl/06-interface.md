@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/06-interface.md) · [English](../en/06-interface.md) · [Deutsch](../de/06-interface.md) · **Nederlands** · [Español](../es/06-interface.md) · [Português](../pt/06-interface.md)
 
-Open na het starten van A de startpagina en kies een module in de zijbalk. Vervang alleen het deel na `#` om rechtstreeks een werkruimte te openen.
+Open de startpagina van omgeving A en kies een module in de zijbalk. Wilt u een collega hetzelfde scherm laten zien? Behoud dan het adres van de site en vervang het deel na `#` door het gewenste pad.
 
 | Lokaal adres | Probeer dit |
 | --- | --- |

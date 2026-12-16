@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/10-start.md) · **English** · [Deutsch](../de/10-start.md) · [Nederlands](../nl/10-start.md) · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
 
-**A · 25 min** — Open the interface and prove that a synthetic reading is stored. Use a private working directory with Docker running.
+**A · 25 min** — By the end of this session you’ll have a reading you can look up by its identifier. Start Docker and work in a private directory. The first run may take longer while Docker downloads the images.
 
 ## 1. Check the tools
 

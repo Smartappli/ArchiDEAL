@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/01-architecture.md) · **English** · [Deutsch](../de/01-architecture.md) · [Nederlands](../nl/01-architecture.md) · [Español](../es/01-architecture.md) · [Português](../pt/01-architecture.md)
 
-At 09:00 station B17 reads 21.5 °C. Two paths meet when someone looks up the reading. Follow the message first, then the browser request.
+You see 21.5 °C next to B17 on the screen. How did it get there? Start at the sensor in the diagram and follow the reading that B17 sent at 09:00. Then start again at the browser. Both paths lead to the same database.
 
 ```mermaid
 flowchart LR
@@ -38,4 +38,4 @@ flowchart LR
 
 ---
 
-← [IoARR](README.md) · [IoARR](README.md) · [Identity, validation and storage](02-contracts.md) →
+← [IoARR](README.md) · [Identity, validation and storage](02-contracts.md) →

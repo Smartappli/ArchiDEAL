@@ -4,7 +4,7 @@
 
 [Interactief lab](../index.html#nl/31-revisions)
 
-Een beheerder verzendt een geldige, toegestane PATCH. Elke rij betreft een ander apparaat.
+U hebt drie apparaatfiches bewerkt. U mag ze alle drie wijzigen en elk PATCH-verzoek is geldig. Heeft iemand intussen een wijziging opgeslagen?
 
 ## 1. Proef
 
@@ -23,13 +23,13 @@ flowchart TD
 | B | `2 / "1"` |
 | C | `2 / "3"` |
 
-Open practicum 2 in het offline lab. Voorspel elk resultaat voor de controle en noteer de gebruikte regel.
+Kijk vooral naar C. Kan de server veilig een revisie aanvaarden die nog niet bestaat?
 
 ## 2. Uitwerking
 
 **A → 200 · B → 412 · C → 412**
 
-Alleen A klopt. B is verouderd en C loopt vooruit. De server vereist gelijkheid en behoudt de gegevens bij een conflict.
+In A stuurt u 1 en staat de fiche nog op revisie 1. De server slaat de wijziging op en antwoordt met 200. In B en C is de huidige revisie 2. Zowel 1 als 3 levert code 412 op en de fiche blijft ongewijzigd.
 
 ## 3. Verdieping
 

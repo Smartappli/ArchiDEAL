@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · **Deutsch** · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
 
-**C** · Kubernetes ist für das Betriebsteam einer Organisation vorgesehen. Mindestens drei Zonen und hochverfügbare externe Datendienste sind erforderlich. Dieses Handbuch erteilt keine Produktionsfreigabe.
+**C** · Sie prüfen eine Version für eine einzelne Organisation. Klären Sie, ob Kubernetes mindestens drei Zonen abdeckt und die externen Datendienste bei einem Ausfall verfügbar bleiben. Halten Sie nach der Prüfung fest, welche Nachweise noch fehlen. Für den produktiven Einsatz ist eine eigene Freigabe erforderlich.
 
 ```mermaid
 flowchart LR

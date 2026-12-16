@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/04-operations.md) · [English](../en/04-operations.md) · [Deutsch](../de/04-operations.md) · **Nederlands** · [Español](../es/04-operations.md) · [Português](../pt/04-operations.md)
 
+De pagina laadt snel, maar bij B17 staat nog de temperatuur van gisteren. Kijk eerst wanneer de laatste meting is gedaan. In de tabel ziet u welk team kan helpen de oorzaak van de vertraging te vinden.
+
 ## Doelen over 30 dagen
 
 | Indicator | Doel | Verantwoordelijke |

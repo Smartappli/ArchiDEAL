@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/14-stream.md) · **English** · [Deutsch](../de/14-stream.md) · [Nederlands](../nl/14-stream.md) · [Español](../es/14-stream.md) · [Português](../pt/14-stream.md)
 
-**B · 35 min** — Use two terminals, recent Docker Compose, Python and GNU `timeout`. Stop the compact stack. Keep development ports on a trusted workstation.
+**B · 35 min** — Watch Flink write a checkpoint to RustFS while it processes readings. Run the test in one terminal and inspect the job in a second one before the test stops it.
+
+Stop the compact stack first. Use a trusted workstation with a recent Docker Compose, Python and GNU `timeout`. Keep the development ports private.
 
 ## 1. Prepare local values
 

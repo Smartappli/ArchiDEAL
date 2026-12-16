@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/43-alerts.md) · [English](../en/43-alerts.md) · **Deutsch** · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
 
-Die Namen sind Endungen der Regeln mit Präfix `IoARR` in `deploy/kubernetes/base/observability.yaml`. Erfassen Sie vor Eingriffen betroffene Dienste, Alarmbeginn, letzte funktionierende Version und jüngste Änderungen.
+Suchen Sie in der Tabelle nach dem Namen des Alarms ohne das Präfix `IoARR`. Die vollständige Regel steht in `deploy/kubernetes/base/observability.yaml`. Notieren Sie vor dem Eingriff die betroffenen Dienste, die Startzeit, die letzte funktionierende Version und alle seitherigen Änderungen.
 
 | Alarm | Erste Prüfung |
 | --- | --- |
@@ -25,4 +25,4 @@ Schließen Sie nach Funktionstest und Normalisierung der Kennzahlen. Erfassen Si
 
 ---
 
-← [Fehlersuche nach Symptom](42-troubleshooting.md) · [IoARR](README.md) · [IoARR](README.md) →
+← [Fehlersuche nach Symptom](42-troubleshooting.md) · [IoARR](README.md) →

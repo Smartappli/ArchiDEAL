@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/03-access.md) · [English](../en/03-access.md) · [Deutsch](../de/03-access.md) · [Nederlands](../nl/03-access.md) · **Español** · [Português](../pt/03-access.md)
 
+Se abre la página de inicio. ¿Puedes consultar también las mediciones? Envía las siete solicitudes siguientes sin iniciar sesión. La última respuesta te permite comprobar si el servicio protege los datos.
+
 ## Seguir una petición del navegador
 
 Ejecuta estos bloques después del paso 3 en la terminal con `base`. Compara las rutas de salud y la colección protegida.

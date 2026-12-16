@@ -4,7 +4,7 @@
 
 [Laboratorio interactivo](../index.html#es/31-revisions)
 
-Un operador envía un PATCH válido y autorizado. Cada fila representa un dispositivo distinto.
+Has editado las fichas de tres dispositivos. Tienes permisos para modificarlas y cada solicitud PATCH es válida. ¿Alguien ha guardado un cambio mientras editabas las fichas?
 
 ## 1. Experimento
 
@@ -23,13 +23,13 @@ flowchart TD
 | B | `2 / "1"` |
 | C | `2 / "3"` |
 
-Abre la práctica 2 en el laboratorio sin conexión. Predice cada resultado antes de comprobarlo y anota la regla aplicada.
+Fíjate en C. ¿Sería seguro aceptar una revisión que el servidor aún no ha creado?
 
 ## 2. Solución razonada
 
 **A → 200 · B → 412 · C → 412**
 
-Solo A coincide. B está desactualizado y C anticipa una revisión futura. El servidor exige igualdad y conserva los datos en caso de conflicto.
+En A envías 1 y la ficha sigue en la revisión 1. El servidor guarda el cambio y responde con 200. En B y C la revisión actual es la 2. Tanto si envías 1 como si envías 3, recibes un 412 y la ficha queda intacta.
 
 ## 3. Ampliación
 

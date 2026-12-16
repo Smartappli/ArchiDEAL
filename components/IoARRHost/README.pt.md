@@ -6,7 +6,7 @@
 
 [IoARR](../../README.pt.md) · [Manual](https://smartappli.github.io/IoARR/pt/) · [Exercícios interativos](https://smartappli.github.io/IoARR/lab.html#pt/35-release)
 
-O IoARRHost gere o catálogo de aplicações, os metadados imutáveis das versões, as sondas de estado e as rotas do Apache APISIX para o [Smartappli/IoARR](../../README.pt.md). O Granian serve a aplicação Django 6 através de ASGI.
+Que versão publicou e qual está em execução? O IoARRHost mantém o catálogo de aplicações do [Smartappli/IoARR](../../README.pt.md) e conserva os metadados de cada versão publicada. Verifica o estado dos serviços e gere as rotas do Apache APISIX. O Granian executa a aplicação Django 6 através de ASGI.
 
 Publicar uma versão fixa os hashes das imagens e os perfis de execução verificados. Implementar uma versão revista no Kubernetes exige um pedido explícito à API de execução. Um processo e um controlador isolado reconciliam o estado de forma assíncrona. A criação de imagens, os domínios próprios e as quotas por inquilino ficam fora deste serviço.
 

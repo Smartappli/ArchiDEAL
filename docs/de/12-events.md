@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/12-events.md) · [English](../en/12-events.md) · **Deutsch** · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
 
-**A · 20 Min.** — Die kompakte Umgebung muss laufen. Prüfen Sie `.env` vor dem Einlesen. Arbeiten Sie auf einem privaten Testsystem ohne Bash-Tracing `set -x`. Der lokale MQTT-Client verwendet das Demo-Passwort.
+**A · 20 Min.** — Senden Sie eine GPS-Position und eine Temperatur. Senden Sie danach dieselbe Position noch einmal und prüfen Sie über beide APIs, was gespeichert wurde.
+
+Starten Sie die kompakte Umgebung auf einem privaten Testrechner. Prüfen Sie `.env` vor dem Laden. Der MQTT-Client verwendet das Demopasswort. Lassen Sie die Bash-Ablaufverfolgung (`set -x`) ausgeschaltet.
 
 ## 1. Zwei getrennte Ereignisse erzeugen
 

@@ -4,7 +4,7 @@
 
 [Interaktives Labor](../index.html#de/35-release)
 
-Ein Ausfall tritt um 10:00 UTC ein. Die letzten geprüften Kopien von PostgreSQL, Kafka und etcd tragen je Fall denselben Zeitstempel.
+Der Standort fällt um 10 Uhr UTC aus. Für jeden Fall liegen drei geprüfte Sicherungen vor, je eine für PostgreSQL, Kafka und etcd. Für alle drei gilt die Uhrzeit in der jeweiligen Zeile.
 
 ## 1. Versuch
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `09:42` |
 | C | `08:59` |
 
-Öffnen Sie Übung 6 im Offline-Labor. Sagen Sie jedes Ergebnis voraus und notieren Sie die verwendete Regel.
+Berechnen Sie den Abstand in Minuten einmal pro Zeile. Vergleichen Sie ihn mit jedem Grenzwert und zählen Sie die Dienste, die ihr Ziel einhalten.
 
 ## 2. Musterlösung
 
 **A → 3 · B → 1 · C → 0**
 
-Die Abstände betragen 4, 18 und 61 Minuten. In B erfüllt nur etcd das RPO. Melden Sie in C alle drei Überschreitungen.
+Um 09:56 Uhr beträgt die Lücke 4 Minuten. Alle drei Dienste halten ihr Ziel ein. Um 09:42 Uhr sind es 18 Minuten. Nur etcd bleibt innerhalb seines Grenzwerts. Um 08:59 Uhr beträgt die Lücke 61 Minuten. Melden Sie die Überschreitung für alle drei Dienste.
 
 ## 3. Vertiefung
 

@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · **Português**
 
-O RPO limita a perda de dados aceitável. O RTO define o tempo previsto de recuperação. Use UTC. As metas aplicam-se ao Kubernetes.
+Quantos minutos de medições pode perder? Quanto tempo pode a equipa esperar até voltar ao trabalho? A primeira resposta define a perda de dados aceitável (RPO) e a segunda, o tempo de recuperação pretendido (RTO). Registe as horas em UTC para comparar o teste com os objetivos do Kubernetes.
 
 | Serviço | RPO | RTO | Prova |
 | --- | --- | --- | --- |

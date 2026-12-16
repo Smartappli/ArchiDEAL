@@ -6,7 +6,7 @@
 
 [![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](components/IoARRIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](components/IoARRIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](LICENSE)
 
-IoARR helps livestock researchers collect GPS positions and sensor readings. [IoARRIoT](components/IoARRIoT/README.md) receives MQTT messages, [IoARRData](components/IoARRData/README.md) stores the measurements, [IoARRHost](components/IoARRHost/README.md) catalogs the modules and [IoARRInterface](components/IoARRInterface/README.md) gives operators a web console.
+IoARR helps livestock researchers follow a reading from the field to the database. [IoARRIoT](components/IoARRIoT/README.md) receives MQTT messages and [IoARRData](components/IoARRData/README.md) stores the measurements. Open [IoARRInterface](components/IoARRInterface/README.md) to check a device or inspect the modules listed in [IoARRHost](components/IoARRHost/README.md).
 
 A tracking station sends its position and a temperature of **21.5 °C**. After reconnecting, it sends the same position again. **How many readings should PostgreSQL store?** [Try the first lab](https://smartappli.github.io/IoARR/lab.html#en/30-replay) or [publish the messages locally](docs/en/12-events.md).
 

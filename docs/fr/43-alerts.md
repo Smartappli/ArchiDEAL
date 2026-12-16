@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/43-alerts.md) · [Deutsch](../de/43-alerts.md) · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
 
-Chaque nom ci-dessous reprend le suffixe de la règle `IoARR` dans `deploy/kubernetes/base/observability.yaml`. Avant toute intervention, consignez le groupe de services touché, le début de l’alerte, la dernière version saine et les changements récents.
+Pour retrouver une alerte dans le tableau, retirez le préfixe `IoARR` de son nom. La règle complète figure dans `deploy/kubernetes/base/observability.yaml`. Avant d’intervenir, notez les services touchés, l’heure de début, la dernière version qui fonctionnait et ce qui a changé depuis.
 
 | Alerte | Première vérification |
 | --- | --- |
@@ -25,4 +25,4 @@ Fermez l’incident après un test fonctionnel et le retour des indicateurs à l
 
 ---
 
-← [Dépanner par symptôme](42-troubleshooting.md) · [IoARR](README.md) · [IoARR](README.md) →
+← [Dépanner par symptôme](42-troubleshooting.md) · [IoARR](README.md) →

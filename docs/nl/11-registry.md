@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/11-registry.md) · [English](../en/11-registry.md) · [Deutsch](../de/11-registry.md) · **Nederlands** · [Español](../es/11-registry.md) · [Português](../pt/11-registry.md)
 
-**A · 15 min** — Twee mensen openen B17. De ene activeert het apparaat. De andere probeert de naam via het oude formulier te wijzigen. Gebruik steeds dezelfde terminal.
+**A · 15 min** — U opent de fiche van B17 om de naam te wijzigen. Terwijl u typt, activeert een collega het station. Wat gebeurt er als u opslaat? Speel beide rollen in hetzelfde terminalvenster en houd de oorspronkelijke revisie bij de hand.
 
 ```mermaid
 sequenceDiagram

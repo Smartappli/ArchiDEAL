@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/02-contracts.md) · **English** · [Deutsch](../de/02-contracts.md) · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
 
+B17 reports 21.5 °C twice. Did the sensor take two readings, or did the same message arrive twice? Compare the identifiers in the table before you count the rows.
+
 ## Identifiers and correlation
 
 | Field | Example or topic | Use |

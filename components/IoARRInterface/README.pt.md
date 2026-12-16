@@ -6,7 +6,7 @@
 
 [IoARR](../../README.pt.md) · [Manual](https://smartappli.github.io/IoARR/pt/) · [Exercícios interativos](https://smartappli.github.io/IoARR/lab.html#pt/31-revisions)
 
-O IoARRInterface reúne as API de gestão do IoARR numa consola web. Cada módulo controla as suas operações.
+No IoARRInterface pode localizar uma estação, acompanhar uma instalação ou procurar um conjunto de dados. A consola envia cada pedido ao módulo que gere esses dados. A lista seguinte indica qual é a API responsável por cada tarefa.
 
 - [IoARRHost](../IoARRHost/README.pt.md) — catálogo de aplicações, metadados de versão imutáveis, reconciliação assíncrona no Kubernetes, rotas do APISIX e verificações de estado.
 - [IoARRIoT](../IoARRIoT/README.pt.md) — dispositivos, telemetria e operações na periferia da rede.

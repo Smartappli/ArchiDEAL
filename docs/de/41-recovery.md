@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · **Deutsch** · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
 
-RPO begrenzt den tolerierten Datenverlust. RTO legt die angestrebte Wiederherstellungszeit fest. Verwenden Sie UTC. Die Werte gelten für Kubernetes.
+Wie viele Minuten an Messdaten dürfen verloren gehen? Wie lange kann das Team auf die Wiederaufnahme der Arbeit warten? Die erste Antwort bestimmt den maximal tolerierbaren Datenverlust (RPO), die zweite die angestrebte Wiederherstellungszeit (RTO). Halten Sie alle Zeiten in UTC fest und vergleichen Sie den Test mit den folgenden Kubernetes-Zielen.
 
 | Dienst | RPO | RTO | Nachweis |
 | --- | --- | --- | --- |

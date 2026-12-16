@@ -4,7 +4,7 @@
 
 [Laboratorio interactivo](../index.html#es/33-budget)
 
-El objetivo a 30 días es un 99,9 % de peticiones válidas sin error. Cuenta las respuestas 2xx, 3xx y 5xx.
+Revisas 30 días de tráfico de APISIX. El objetivo es que el 99,9 % de las solicitudes contabilizadas tenga éxito. La primera cifra incluye las respuestas 2xx, 3xx y 5xx. La segunda solo cuenta los errores 5xx.
 
 ## 1. Experimento
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `100000 / 73` |
 | C | `50000 / 54` |
 
-Abre la práctica 4 en el laboratorio sin conexión. Predice cada resultado antes de comprobarlo y anota la regla aplicada.
+Calcula primero cuántos errores admite el objetivo y resta los que ya has observado.
 
 ## 2. Solución razonada
 
 **A → 6 · B → 27 · C → 0**
 
-Multiplica el total por 0,001 y resta los errores. En C el presupuesto de 50 se supera en 4.
+Se admite un error por cada mil solicitudes. En A quedan 6 de los 10 permitidos tras registrar 4 errores. En B quedan 27 de 100 tras registrar 73. En C hay 54 errores, 4 por encima del límite de 50. El margen restante es cero.
 
 ## 3. Ampliación
 

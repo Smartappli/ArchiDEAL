@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/21-streaming.md) · **English** · [Deutsch](../de/21-streaming.md) · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
 
-**B · 60 min** — Sensors work but a camera yields no usable video. Distinguish a contract error from a storage outage.
+**B · 60 min** — Temperatures keep arriving from B17, but the latest video is missing. A colleague suspects RustFS. Can you tell from the camera message whether the recording ever reached storage?
 
 ## Preparation · 10 min
 
@@ -16,7 +16,7 @@ Run the Flink test. Record missing fields in `dlq.events`, the sensor `source_ev
 
 ## Peer review · 15 min
 
-The rejection includes missing `bucket`, `format` and `object_key`. Ask storage staff what proves a write. An S3 read and a completed checkpoint are separate signals.
+The rejection lists three missing fields, `bucket`, `format` and `object_key`. Ask the producer to supply them. Then ask the storage team to read the exact object back. What does that read confirm that a completed Flink checkpoint cannot?
 
 ## Deliverable · 10 min
 

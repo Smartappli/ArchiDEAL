@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/03-access.md) · [English](../en/03-access.md) · **Deutsch** · [Nederlands](../nl/03-access.md) · [Español](../es/03-access.md) · [Português](../pt/03-access.md)
 
+Die Startseite öffnet sich. Dürfen Sie damit auch die Messwerte lesen? Senden Sie die sieben folgenden Anfragen ohne Anmeldung. An der letzten Antwort erkennen Sie, ob der Dienst den Zugriff auf die Messwerte einschränkt.
+
 ## Browseranfrage verfolgen
 
 Führen Sie die Blöcke nach Schritt 3 im Terminal mit `base` aus. Vergleichen Sie die Zustandsabfragen mit dem geschützten Datenabruf.

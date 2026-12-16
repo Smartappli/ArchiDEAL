@@ -4,7 +4,7 @@
 
 [Laboratoire interactif](../index.html#fr/35-release)
 
-Une panne survient à 10 h 00 UTC. La dernière copie vérifiée de PostgreSQL, Kafka et etcd a la même heure dans chaque scénario.
+Le site tombe en panne à 10 h UTC. Dans chaque cas, vous disposez de trois sauvegardes vérifiées, une pour PostgreSQL, une pour Kafka et une pour etcd. Les trois datent de l’heure indiquée sur la ligne.
 
 ## 1. Expérience
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `09:42` |
 | C | `08:59` |
 
-Ouvrez le TP 6 dans le laboratoire hors ligne. Prédisez chaque résultat avant de le vérifier et notez la règle utilisée.
+Pour chaque ligne, calculez une seule fois l’écart en minutes. Comparez-le à la limite de chaque service, puis comptez ceux qui la respectent.
 
 ## 2. Corrigé expliqué
 
 **A → 3 · B → 1 · C → 0**
 
-Les écarts sont de 4, 18 et 61 minutes. Dans B seul etcd satisfait son RPO. Dans C il faut signaler les trois dépassements.
+À 9 h 56, l’écart est de 4 minutes. Les trois services respectent leur objectif. À 9 h 42, les 18 minutes d’écart restent acceptables pour etcd seul. À 8 h 59, l’écart atteint 61 minutes. Signalez un dépassement pour les trois services.
 
 ## 3. Pour aller plus loin
 

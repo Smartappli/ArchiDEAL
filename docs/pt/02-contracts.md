@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/02-contracts.md) · [English](../en/02-contracts.md) · [Deutsch](../de/02-contracts.md) · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · **Português**
 
+A B17 comunica duas vezes 21,5 °C. O sensor fez duas medições ou a mesma mensagem chegou duas vezes? Compare os identificadores da tabela antes de contar as linhas.
+
 ## Identificadores e correlação
 
 | Campo | Exemplo ou tópico | Utilização |

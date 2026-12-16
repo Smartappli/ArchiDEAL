@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/03-access.md) · **English** · [Deutsch](../de/03-access.md) · [Nederlands](../nl/03-access.md) · [Español](../es/03-access.md) · [Português](../pt/03-access.md)
 
+The home page opens, but can you read the sensor data? Make the next seven requests without signing in. The last response tells you whether the data service protects the readings.
+
 ## Trace a browser request
 
 Run these blocks after step 3 of the first session in the terminal containing `base`. Compare health endpoints with the protected collection.

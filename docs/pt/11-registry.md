@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/11-registry.md) · [English](../en/11-registry.md) · [Deutsch](../de/11-registry.md) · [Nederlands](../nl/11-registry.md) · [Español](../es/11-registry.md) · **Português**
 
-**A · 15 min** — Duas pessoas abrem B17. Uma ativa o dispositivo. A outra tenta mudar o nome na ficha original. Mantenha o mesmo terminal durante o exercício.
+**A · 15 min** — Abre a ficha da B17 para lhe mudar o nome. Enquanto escreve, uma colega ativa a estação. O que acontece quando guarda a alteração? Assuma os dois papéis no mesmo terminal e tenha à mão a revisão inicial.
 
 ```mermaid
 sequenceDiagram

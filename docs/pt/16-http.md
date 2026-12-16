@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/16-http.md) · [English](../en/16-http.md) · [Deutsch](../de/16-http.md) · [Nederlands](../nl/16-http.md) · [Español](../es/16-http.md) · **Português**
 
-**A · 10 min** — Um coletor já dispõe de posições descodificadas. Envie uma ao IoARRData via APISIX. O teste grava uma posição fictícia no volume GPS local. Verifique antes as rotas como na primeira sessão.
+**A · 10 min** — O coletor já descodificou uma posição GPS. O que acontece se repetir o pedido HTTP depois de esgotado o tempo de espera? Verifique as rotas como na [primeira sessão](10-start.md) e envie uma posição fictícia através do APISIX. O teste guarda-a no volume GPS local.
 
 ## 1. Escolha o contrato
 

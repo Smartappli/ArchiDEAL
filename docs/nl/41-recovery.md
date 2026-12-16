@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · **Nederlands** · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
 
-RPO begrenst aanvaardbaar gegevensverlies. RTO bepaalt de beoogde hersteltijd. Gebruik UTC. Deze doelen gelden voor Kubernetes.
+Hoeveel minuten aan metingen mag u verliezen? Hoe lang kan het team wachten voordat het weer aan de slag kan? Het eerste antwoord bepaalt het aanvaardbare gegevensverlies (RPO), het tweede de beoogde hersteltijd (RTO). Noteer de tijden in UTC om uw test te vergelijken met de doelen voor Kubernetes.
 
 | Dienst | RPO | RTO | Bewijs |
 | --- | --- | --- | --- |

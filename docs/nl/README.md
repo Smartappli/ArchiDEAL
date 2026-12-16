@@ -10,15 +10,15 @@
 
 [Interactief lab](../index.html#nl/30-replay)
 
-IoARR koppelt MQTT-apparaten aan gegevensdiensten en een webinterface. In deze gids verstuurt een fictief meetstation een gps-positie en een temperatuur. Volg een meting van de sensor tot het uitlezen uit PostgreSQL.
+Om 9 uur stuurt station B17 een gps-positie en een temperatuur van 21,5 °C door. De verbinding valt weg en B17 stuurt de positie opnieuw. Hoeveel metingen vindt u straks in de databank, twee of drie? [Probeer het in uw browser](../index.html#nl/30-replay). Daarna kunt u op uw eigen computer volgen hoe de metingen via MQTT in PostgreSQL terechtkomen.
 
 [GitHub Actions](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain) · Kies voor offline lezen een geslaagde uitvoering, download `IoARR-handbook`, pak het ZIP-bestand uit en open `index.html`.
 
-## Aanbevolen leertrajecten
+## Waar wilt u beginnen?
 
-- **Eerste gebruik** · Lees het hoofdstuk over de architectuur, start de compacte omgeving en registreer een station. Reserveer extra tijd voor de eerste build.
-- **Integratie** · Publiceer beide metingen, controleer de herhaling en onderzoek contractfouten in IoARRIoT.
-- **Beheer** · Genereer lokaal Kubernetes-manifesten, wijs meldingen toe en voer de herstelworkshop uit. Alle oefeningen gebruiken fictieve gegevens.
+- **Kennismaken met IoARR.** [Volg een meting](01-architecture.md), [start de vier componenten](10-start.md) en [registreer een station](11-registry.md). Reken de eerste keer wat extra tijd om de images te bouwen.
+- **Gegevens controleren.** [Verstuur twee metingen](12-events.md), stuur er een opnieuw en [onderzoek waarom een camerabericht is geweigerd](21-streaming.md).
+- **Een incident oefenen.** [Bekijk de Kubernetes-resources lokaal](15-render.md), [neem de meldingen door](43-alerts.md) en [beslis wanneer schrijven weer mag](22-recovery.md). Alle oefeningen gebruiken fictieve gegevens.
 
 De taallinks bovenaan openen dezelfde les. Voer Bash-blokken uit in de hoofdmap van de repository, tenzij anders vermeld. Tijden zijn schattingen zonder downloads.
 
@@ -65,4 +65,4 @@ De taallinks bovenaan openen dezelfde les. Voer Bash-blokken uit in de hoofdmap 
 
 ## Technische bronnen
 
-[IoARRIoT](../../components/IoARRIoT/README.md) · [IoARRHost](../../components/IoARRHost/README.md) · [IoARRData](../../components/IoARRData/README.md) · [IoARRInterface](../../components/IoARRInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)
+[IoARRIoT](../../components/IoARRIoT/README.nl.md) · [IoARRHost](../../components/IoARRHost/README.nl.md) · [IoARRData](../../components/IoARRData/README.nl.md) · [IoARRInterface](../../components/IoARRInterface/README.nl.md) · [Kubernetes](../../deploy/kubernetes/README.md)

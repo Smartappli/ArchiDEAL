@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · **Français** · [English](../en/04-operations.md) · [Deutsch](../de/04-operations.md) · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · [Português](../pt/04-operations.md)
 
+La page s’affiche vite, mais B17 indique encore la température d’hier. Vérifiez d’abord quand la dernière mesure a été prise. Le tableau vous indique quelle équipe contacter pour localiser le retard.
+
 ## Objectifs sur 30 jours glissants
 
 | Indicateur | Cible | Responsable |

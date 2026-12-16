@@ -6,7 +6,7 @@
 
 [IoARR](../../README.fr.md) · [Manuel](https://smartappli.github.io/IoARR/fr/) · [TP interactifs](https://smartappli.github.io/IoARR/lab.html#fr/34-lag)
 
-IoARRIoT traite en temps réel la télémétrie, les positions GPS et les métadonnées des médias pour la recherche en élevage, l’agriculture de précision et l’IoT industriel. Du capteur au jeu de données validé, il gère les schémas, les flux, l’orchestration et les preuves de conformité.
+Une station envoie une température, une balise transmet sa position GPS et une caméra signale un nouvel enregistrement. IoARRIoT vérifie que chaque message respecte son schéma, puis traite le flux. Il planifie aussi les tâches et conserve les traces qui permettent de remonter d’un jeu de données à ses sources. Les exemples couvrent la recherche en élevage, l’agriculture de précision et l’IoT industriel.
 
 ## Pourquoi choisir IoARRIoT
 

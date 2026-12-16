@@ -4,7 +4,7 @@
 
 [Laboratoire interactif](../index.html#fr/30-replay)
 
-Un appareil retransmet après une perte de connexion. Une lettre désigne un événement complet. Les occurrences d’une lettre sont strictement identiques et deux lettres différentes ont des contenus distincts.
+B17 perd la connexion et renvoie certaines mesures. Chaque lettre représente un événement complet. Deux X contiennent exactement les mêmes données. Y et Z correspondent chacun à une autre mesure.
 
 ## 1. Expérience
 
@@ -24,13 +24,13 @@ flowchart LR
 | B | `X Y X` |
 | C | `Y X Y Z Y` |
 
-Ouvrez le TP 1 dans le laboratoire hors ligne. Prédisez chaque résultat avant de le vérifier et notez la règle utilisée.
+Sur chaque ligne, gardez la première occurrence de chaque lettre et barrez les suivantes.
 
 ## 2. Corrigé expliqué
 
 **A → 1 · B → 2 · C → 3**
 
-Dans B, trois livraisons transportent deux événements. La seconde occurrence de X ne crée aucune ligne. Dans C, Z ajoute une mesure malgré les répétitions de Y.
+Dans le cas A, X n’occupe qu’une ligne. Dans B, vous recevez X, puis Y, puis de nouveau X. Deux lignes suffisent. Dans C, les cinq messages contiennent trois mesures distinctes, Y, X et Z.
 
 ## 3. Pour aller plus loin
 

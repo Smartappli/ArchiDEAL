@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/22-recovery.md) · **English** · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
 
-**C · 60 min** — Tabletop exercise without cluster access. At 10:00 UTC the primary region becomes unavailable.
+**C · 60 min** — At 10:00 UTC the primary region goes offline. The team wants to resume writes. What would you need to see before giving the go-ahead? Work through the incident together on paper. You won’t need access to a cluster.
 
 ## Preparation · 10 min
 
@@ -16,7 +16,7 @@ Estimate potential loss per service. Sketch the write freeze, isolated restore a
 
 ## Peer review · 15 min
 
-The observer reports HTTP 200 from the UI. Hold recovery. Kafka trails by nine minutes against a five-minute limit. Seek a newer copy and quantify missing events.
+The observer can open the console again and reports HTTP 200. Would you resume writes? Keep them paused. The Kafka copy is nine minutes old, four beyond the agreed limit. Look for a newer copy and count the events still missing.
 
 ## Deliverable · 10 min
 

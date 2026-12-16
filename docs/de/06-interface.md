@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/06-interface.md) · [English](../en/06-interface.md) · **Deutsch** · [Nederlands](../nl/06-interface.md) · [Español](../es/06-interface.md) · [Português](../pt/06-interface.md)
 
-Öffnen Sie nach dem Start von A die Startseite und wählen Sie ein Modul in der Seitenleiste. Ändern Sie nur den Teil nach `#`, um direkt einen Bereich zu öffnen.
+Öffnen Sie in Umgebung A die Startseite und wählen Sie in der Seitenleiste ein Modul aus. Um dieselbe Ansicht mit jemandem zu teilen, lassen Sie die Adresse der Website stehen und ersetzen Sie den Teil nach `#` durch den gewünschten Pfad.
 
 | Lokale Adresse | Aufgabe |
 | --- | --- |

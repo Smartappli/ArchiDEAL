@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · **Nederlands** · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
 
-Begin met omgeving, dienst, UTC-tijd en eerste fout. Verwijder geheimen, cookies en persoonsgegevens uit gedeelde fragmenten.
+Kies één ontbrekende meting. Noteer de identificatiecode, de omgeving, de dienst en het tijdstip in UTC. Zoek de eerste fout in die periode. Verwijder geheimen, cookies en persoonsgegevens voordat u een deel van het logboek deelt.
 
 ```bash
 docker compose config --services

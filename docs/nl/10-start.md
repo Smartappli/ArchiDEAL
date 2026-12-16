@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/10-start.md) · [English](../en/10-start.md) · [Deutsch](../de/10-start.md) · **Nederlands** · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
 
-**A · 25 min** — Open de interface en toon aan dat een fictieve meting is opgeslagen. Werk in een privémap met een actieve Docker-engine.
+**A · 25 min** — Na deze oefening kunt u een meting terugvinden aan de hand van de identificatiecode. Start Docker en werk in een map waartoe alleen u toegang hebt. Reken de eerste keer wat extra tijd voor het downloaden van de images.
 
 ## 1. Controleer de hulpmiddelen
 

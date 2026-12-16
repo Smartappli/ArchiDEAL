@@ -4,7 +4,7 @@
 
 [Interactief lab](../index.html#nl/33-budget)
 
-APISIX streeft over 30 dagen naar 99,9% geslaagde meetellende verzoeken. Tel 2xx, 3xx en 5xx.
+U bekijkt het APISIX-verkeer van de afgelopen 30 dagen. Het doel is dat 99,9% van de meegetelde verzoeken slaagt. Het eerste getal omvat alle antwoorden met 2xx, 3xx en 5xx. Het tweede telt alleen de 5xx-fouten.
 
 ## 1. Proef
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `100000 / 73` |
 | C | `50000 / 54` |
 
-Open practicum 4 in het offline lab. Voorspel elk resultaat voor de controle en noteer de gebruikte regel.
+Bereken eerst hoeveel fouten zijn toegestaan en trek daar de waargenomen fouten van af.
 
 ## 2. Uitwerking
 
 **A → 6 · B → 27 · C → 0**
 
-Vermenigvuldig het totaal met 0,001 en trek de fouten af. In C is het budget van 50 met 4 overschreden.
+Per duizend verzoeken is één fout toegestaan. In A blijven er na 4 van de 10 fouten nog 6 over. In B zijn er 73 van de 100 gebruikt en blijven er 27 over. In C zijn er 54 fouten, 4 boven de grens van 50. De resterende marge is dus nul.
 
 ## 3. Verdieping
 

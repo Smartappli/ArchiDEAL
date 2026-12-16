@@ -4,7 +4,7 @@
 
 [Interaktives Labor](../index.html#de/31-revisions)
 
-Ein Bediener sendet einen gültigen, autorisierten PATCH. Jede Zeile steht für ein anderes Gerät.
+Sie haben drei Geräteeinträge bearbeitet. Sie dürfen alle drei ändern und jede PATCH-Anfrage ist gültig. Hat in der Zwischenzeit jemand eine Änderung gespeichert?
 
 ## 1. Versuch
 
@@ -23,13 +23,13 @@ flowchart TD
 | B | `2 / "1"` |
 | C | `2 / "3"` |
 
-Öffnen Sie Übung 2 im Offline-Labor. Sagen Sie jedes Ergebnis voraus und notieren Sie die verwendete Regel.
+Schauen Sie genau auf C. Darf der Server eine Revision akzeptieren, die es noch gar nicht gibt?
 
 ## 2. Musterlösung
 
 **A → 200 · B → 412 · C → 412**
 
-Nur A stimmt überein. B ist veraltet, C greift vor. Der Server verlangt Gleichheit und behält bei einem Konflikt die Daten bei.
+In A senden Sie 1 und der Eintrag hat noch die Revision 1. Der Server speichert die Änderung und antwortet mit 200. In B und C gilt Revision 2. Bei 1 und bei 3 antwortet der Server mit 412 und lässt den Eintrag unverändert.
 
 ## 3. Vertiefung
 

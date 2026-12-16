@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/04-operations.md) · **English** · [Deutsch](../de/04-operations.md) · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · [Português](../pt/04-operations.md)
 
+The page loads quickly, but B17 still shows yesterday’s temperature. Start by checking the age of the last reading. The table shows which team can help you trace the delay.
+
 ## Rolling 30-day objectives
 
 | Indicator | Target | Owner |

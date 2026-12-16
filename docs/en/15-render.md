@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/15-render.md) · **English** · [Deutsch](../de/15-render.md) · [Nederlands](../nl/15-render.md) · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
 
-**C · 20 min** — Install Python, PyYAML, Make and `kubectl`. Rendering uses placeholder domains and a sample release identity. Reserve `build/production-example` for this exercise because rendering rewrites the directory.
+**C · 20 min** — What would Kubernetes create if you deployed this example? You can inspect the complete resource list on your computer. The domains and release ID are examples.
+
+Install Python, PyYAML, Make and `kubectl`. Keep `build/production-example` for this exercise alone. The command replaces its contents.
 
 ## 1. Build the inventory
 

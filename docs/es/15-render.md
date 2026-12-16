@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/15-render.md) · [English](../en/15-render.md) · [Deutsch](../de/15-render.md) · [Nederlands](../nl/15-render.md) · **Español** · [Português](../pt/15-render.md)
 
-**C · 20 min** — Instala Python, PyYAML, Make y `kubectl`. El resultado usa dominios ficticios y una identidad de ejemplo. Reserva `build/production-example` para este ejercicio porque se vuelve a escribir su contenido.
+**C · 20 min** — ¿Qué recursos crearía Kubernetes si desplegaras este ejemplo? Puedes consultar la lista completa en tu equipo. Los dominios y el identificador de versión son ficticios.
+
+Instala Python, PyYAML, Make y `kubectl`. Reserva `build/production-example` para este ejercicio. El comando reemplaza el contenido de ese directorio.
 
 ## 1. Crea el inventario
 

@@ -4,7 +4,7 @@
 
 [![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](../compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](../compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](../deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](../components/IoARRIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](../components/IoARRIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](../LICENSE)
 
-**[IoARR · Documentation et travaux pratiques](https://smartappli.github.io/IoARR/)**
+**[IoARR · GitHub Pages](https://smartappli.github.io/IoARR/)**
 
 | Guide en ligne · Handbook | Laboratoire · Lab | Tutoriel · Tutorial | Atelier · Workshop | Markdown |
 | --- | --- | --- | --- | --- |
@@ -17,12 +17,12 @@
 
 ## Hors ligne · Offline · Sin conexión · Sem ligação
 
-- **FR** · Ouvrez `docs/index.html` dans le navigateur depuis une copie locale. Exportez votre carnet avant de recharger la page.
-- **EN** · Open `docs/index.html` in a browser from your local copy. Export the notebook before reloading.
-- **DE** · Öffnen Sie `docs/index.html` aus Ihrer lokalen Kopie im Browser. Exportieren Sie das Protokoll vor dem Neuladen.
-- **NL** · Open `docs/index.html` vanuit uw lokale kopie in de browser. Exporteer het verslag vóór het herladen.
-- **ES** · Abre `docs/index.html` en el navegador desde una copia local. Exporta el cuaderno antes de volver a cargar la página.
-- **PT** · Abra `docs/index.html` no navegador a partir da cópia local. Exporte o caderno antes de recarregar a página.
+- **FR** · Depuis votre copie du dépôt, [ouvrez le premier TP](index.html#fr/30-replay). Téléchargez votre carnet avant de fermer ou de recharger l’onglet.
+- **EN** · [Open the first lab](index.html#en/30-replay) from your local copy of the repository. Download your notebook before closing or reloading the tab.
+- **DE** · [Öffnen Sie die erste Übung](index.html#de/30-replay) in Ihrer lokalen Kopie des Repositorys. Laden Sie Ihr Arbeitsheft herunter, bevor Sie den Tab schließen oder neu laden.
+- **NL** · [Open het eerste practicum](index.html#nl/30-replay) in uw lokale kopie van de repository. Download uw werkboek voordat u het tabblad sluit of opnieuw laadt.
+- **ES** · [Abre la primera práctica](index.html#es/30-replay) desde tu copia local del repositorio. Descarga el cuaderno antes de cerrar o recargar la pestaña.
+- **PT** · [Abra o primeiro exercício](index.html#pt/30-replay) na sua cópia local do repositório. Descarregue o caderno antes de fechar ou recarregar o separador.
 
 ## Engineering references · English
 

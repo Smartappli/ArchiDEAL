@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/12-events.md) · [English](../en/12-events.md) · [Deutsch](../de/12-events.md) · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · **Português**
 
-**A · 20 min** — Inicie o ambiente compacto. Verifique o `.env` antes de o carregar. Use uma máquina privada de teste sem rastreio Bash `set -x`. O cliente MQTT local usa a palavra-passe de demonstração.
+**A · 20 min** — Envie uma posição GPS e uma temperatura. Volte a enviar a mesma posição e consulte as duas API para ver o que ficou guardado.
+
+Inicie o ambiente compacto num computador de testes privado. Verifique o ficheiro `.env` antes de o carregar. O cliente MQTT usa a palavra-passe de demonstração. Mantenha o rastreio do Bash (`set -x`) desativado.
 
 ## 1. Gere dois eventos distintos
 

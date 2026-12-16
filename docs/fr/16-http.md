@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/16-http.md) · [Deutsch](../de/16-http.md) · [Nederlands](../nl/16-http.md) · [Español](../es/16-http.md) · [Português](../pt/16-http.md)
 
-**A · 10 min** — Un collecteur possède déjà des positions décodées. Envoyez-en une à IoARRData via APISIX. Le test écrit une position fictive dans le volume GPS local. Vérifiez la disponibilité des routes avec la première visite avant de commencer.
+**A · 10 min** — Votre collecteur a déjà décodé une position GPS. Que se passe-t-il s’il renvoie la requête HTTP après un délai d’attente ? Vérifiez les routes comme lors de la [première séance](10-start.md), puis envoyez une position fictive via APISIX. Le test l’enregistre sur le volume GPS local.
 
 ## 1. Choisir le contrat
 

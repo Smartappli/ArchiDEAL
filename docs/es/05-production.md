@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · **Español** · [Português](../pt/05-production.md)
 
-**C** · Kubernetes está destinado a operadores de una sola organización. Requiere al menos tres zonas y servicios de datos externos de alta disponibilidad. Esta guía no certifica ningún entorno real.
+**C** · Revisas una versión para una sola organización. Comprueba que Kubernetes abarque al menos tres zonas y que los servicios de datos externos sigan disponibles si se produce un fallo. Al terminar, anota qué pruebas faltan. El despliegue en producción requiere una autorización aparte.
 
 ```mermaid
 flowchart LR

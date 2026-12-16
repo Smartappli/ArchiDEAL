@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/20-field.md) · [English](../en/20-field.md) · **Deutsch** · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
 
-**A · 60 Min.** — Ein Techniker installiert B17. Eine Analystin muss zwei Zustellungen einer Messung erkennen.
+**A · 60 Min.** — Sie haben B17 im Feld installiert. Nach einem Verbindungsabbruch sendet die Station ihre GPS-Position erneut. Zeigen Sie dem Forschungsteam, wie es vor der Auswertung prüfen kann, ob die Position doppelt gezählt wurde.
 
 ## Vorbereitung · 10 Min.
 
@@ -16,7 +16,7 @@ Legen Sie ein Testgerät an und simulieren Sie einen Konflikt. Senden Sie beide 
 
 ## Gegenseitige Prüfung · 15 Min.
 
-Tauschen Sie die Rollen. Wiederholen Sie GPS und vergleichen Sie MQTT- und Kafka-Topics, HTTP-Antworten und Zeilenzahlen. Warum reicht HTTP 200 auf der Startseite nicht aus?
+Tauschen Sie die Rollen. Schätzen Sie vor dem erneuten Senden der GPS-Position die Zahl der Zeilen. Vergleichen Sie die MQTT- und Kafka-Topics, die HTTP-Antworten und die Zeilenzahl. Die Startseite antwortet mit 200. Für welche Messung belegt das eine erfolgreiche Speicherung?
 
 ## Ergebnis · 10 Min.
 

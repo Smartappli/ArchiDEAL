@@ -4,7 +4,7 @@
 
 [Laboratório interativo](../index.html#pt/35-release)
 
-Há uma falha às 10:00 UTC. Em cada caso as últimas cópias verificadas do PostgreSQL, Kafka e etcd têm a mesma hora.
+O serviço fica indisponível às 10:00 UTC. Em cada caso, dispõe de três cópias de segurança verificadas, uma do PostgreSQL, outra do Kafka e outra do etcd. As três têm a hora indicada nessa linha.
 
 ## 1. Experiência
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `09:42` |
 | C | `08:59` |
 
-Abra o exercício 6 no laboratório offline. Preveja os resultados antes da verificação e anote a regra aplicada.
+Calcule a diferença em minutos uma vez por linha. Compare-a com o limite de cada serviço e conte quantos o cumprem.
 
 ## 2. Resolução explicada
 
 **A → 3 · B → 1 · C → 0**
 
-Os intervalos são 4, 18 e 61 minutos. Em B só o etcd cumpre o RPO. Em C comunique os três incumprimentos.
+Às 09:56 faltam 4 minutos para a falha e os três serviços cumprem o objetivo. Às 09:42 a diferença é de 18 minutos. Só o etcd cumpre o objetivo. Às 08:59 a diferença chega aos 61 minutos. Comunique o incumprimento dos três serviços.
 
 ## 3. Para aprofundar
 

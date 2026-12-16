@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/13-rustfs.md) · [English](../en/13-rustfs.md) · [Deutsch](../de/13-rustfs.md) · **Nederlands** · [Español](../es/13-rustfs.md) · [Português](../pt/13-rustfs.md)
 
-**B · 15 min** — Een verwerking vervangt een afgeleide afbeelding. Controleer of de vorige versie leesbaar blijft. Start de test vanuit de hoofdmap met Bash, OpenSSL en Docker. De test genereert sleutels en verwijdert de geïsoleerde volumes na afloop.
+**B · 15 min** — Een verwerkingstaak vervangt een afbeelding. Kunt u de vorige versie nog ophalen? Start de test vanuit de hoofdmap van de repository met Bash, OpenSSL en Docker. De test maakt eigen sleutels en volumes aan en verwijdert de testvolumes na afloop.
 
 ```bash
 cd components/IoARRIoT

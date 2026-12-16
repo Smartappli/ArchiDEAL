@@ -6,7 +6,7 @@
 
 [IoARR](../../README.md) · [Handbook](https://smartappli.github.io/IoARR/en/) · [Interactive labs](https://smartappli.github.io/IoARR/lab.html#en/34-lag)
 
-IoARRIoT processes live telemetry, GPS positions and media metadata for livestock research, precision agriculture and industrial IoT. It manages schemas, stream processing, orchestration and compliance records from the device to the curated dataset.
+A field station sends a temperature, a GPS tracker reports a position and a camera announces a new recording. IoARRIoT checks each message against its schema and processes the stream. It also schedules jobs and keeps the records you need to trace a dataset back to its sources. The examples cover livestock research, precision agriculture and industrial IoT.
 
 ## Why Teams Adopt IoARRIoT
 

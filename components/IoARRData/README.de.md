@@ -6,7 +6,7 @@
 
 [IoARR](../../README.de.md) · [Handbuch](https://smartappli.github.io/IoARR/de/) · [Interaktive Übungen](https://smartappli.github.io/IoARR/lab.html#de/30-replay)
 
-IoARRData umfasst drei unabhängig bereitstellbare Django-Dienste. Jede Schicht hat ihre eigene PostgreSQL-Datenbank in Docker.
+Wo suchen Sie nach einem fehlenden Messwert? Der Datentyp führt Sie zum passenden Dienst. IoARRData besteht aus drei unabhängigen Django-Diensten mit jeweils eigener PostgreSQL-Datenbank in Docker. Die Tabelle zeigt den lokalen Port für jeden Dienst.
 
 | Schicht | Lokaler Port | PostgreSQL | Daten |
 | --- | ---: | --- | --- |

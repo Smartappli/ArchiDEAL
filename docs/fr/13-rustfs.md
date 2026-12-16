@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/13-rustfs.md) · [Deutsch](../de/13-rustfs.md) · [Nederlands](../nl/13-rustfs.md) · [Español](../es/13-rustfs.md) · [Português](../pt/13-rustfs.md)
 
-**B · 15 min** — Un traitement remplace une image dérivée. Vérifiez que la version antérieure reste lisible. Depuis la racine, lancez le test autonome avec Bash, OpenSSL et Docker. Il génère ses clés, isole les volumes puis les supprime à la sortie.
+**B · 15 min** — Un traitement remplace une image. Pouvez-vous encore récupérer la version précédente ? Lancez le test depuis la racine du dépôt avec Bash, OpenSSL et Docker. Il crée ses propres clés et volumes, puis supprime les volumes de test à la fin.
 
 ```bash
 cd components/IoARRIoT

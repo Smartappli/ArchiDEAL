@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · **Español** · [Português](../pt/22-recovery.md)
 
-**C · 60 min** — Simulación sin acceso al clúster. A las 10:00 UTC falla la región principal.
+**C · 60 min** — A las 10:00 UTC falla la región principal. El equipo quiere reanudar las escrituras. ¿Qué pruebas necesitáis para dar el visto bueno? Reconstruid el incidente sobre el papel, sin acceder al clúster.
 
 ## Preparación · 10 min
 
@@ -16,7 +16,7 @@ Calculad la pérdida potencial por servicio. Dibujad la pausa de escrituras, la 
 
 ## Revisión entre pares · 15 min
 
-La interfaz devuelve HTTP 200. Aplazad la reanudación. Kafka lleva nueve minutos de retraso con un límite de cinco. Buscad una copia más reciente y cuantificad los eventos perdidos.
+La persona que observa el ejercicio vuelve a abrir la consola y comunica un HTTP 200. ¿Reanudaríais las escrituras? Esperad. La copia de Kafka tiene nueve minutos de antigüedad y supera el límite acordado en cuatro. Buscad una copia más reciente y contad los eventos que aún faltan.
 
 ## Entrega · 10 min
 

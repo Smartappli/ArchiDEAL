@@ -4,7 +4,7 @@
 
 [Interactief lab](../index.html#nl/34-lag)
 
-De klokken lopen synchroon op UTC. Alle metingen zijn van dezelfde dag.
+B17 mat om 10.00.50 uur de temperatuur. PostgreSQL sloeg de meting op om 10.02.05 uur. Hoeveel tijd zat daartussen? Alle tijdstippen vallen op dezelfde dag en de klokken zijn gesynchroniseerd op UTC.
 
 ## 1. Proef
 
@@ -26,13 +26,13 @@ sequenceDiagram
 | B | `10:00:50 / 10:02:05` |
 | C | `10:01:13 / 10:02:13` |
 
-Open practicum 5 in het offline lab. Voorspel elk resultaat voor de controle en noteer de gebruikte regel.
+Springt de secondenteller terug naar nul? Splits het interval dan op de minuutgrenzen en tel de seconden bij elkaar op.
 
 ## 2. Uitwerking
 
 **A → 15 · B → 75 · C → 60**
 
-B overschrijdt een minuutgrens. C duurt precies 60 seconden. Het p95-doel is minder dan 60 seconden. Drie metingen bewijzen geen resultaat over 30 dagen.
+In A duurt het 15 seconden. Tel in B eerst 10 seconden tot de volgende minuut, dan 60 en nog eens 5. Dat is samen 75 seconden. In C duurt het precies 60 seconden. Het 95e percentiel moet onder 60 seconden liggen. Om dat te beoordelen hebt u de gegevens van alle 30 dagen nodig.
 
 ## 3. Verdieping
 

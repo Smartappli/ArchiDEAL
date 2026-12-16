@@ -4,7 +4,7 @@
 
 [Interactief lab](../index.html#nl/35-release)
 
-Een storing begint om 10.00 UTC. In elk scenario hebben de laatste geverifieerde kopieën van PostgreSQL, Kafka en etcd dezelfde tijd.
+De locatie valt om 10.00 uur UTC uit. In elk geval hebt u drie gecontroleerde back-ups, één voor PostgreSQL, één voor Kafka en één voor etcd. Voor alle drie geldt het tijdstip in die rij.
 
 ## 1. Proef
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `09:42` |
 | C | `08:59` |
 
-Open practicum 6 in het offline lab. Voorspel elk resultaat voor de controle en noteer de gebruikte regel.
+Bereken per rij het tijdsverschil in minuten. Vergelijk het met de grens per dienst en tel hoeveel diensten hun doel halen.
 
 ## 2. Uitwerking
 
 **A → 3 · B → 1 · C → 0**
 
-De verschillen zijn 4, 18 en 61 minuten. In B haalt alleen etcd het RPO. Meld in C alle drie de overschrijdingen.
+Om 09.56 uur is het verschil 4 minuten en halen alle drie de diensten hun doel. Om 09.42 uur is het verschil 18 minuten. Alleen etcd blijft binnen de grens. Om 08.59 uur loopt het verschil op tot 61 minuten. Meld de overschrijding voor alle drie de diensten.
 
 ## 3. Verdieping
 

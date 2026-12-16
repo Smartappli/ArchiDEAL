@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/16-http.md) · [English](../en/16-http.md) · **Deutsch** · [Nederlands](../nl/16-http.md) · [Español](../es/16-http.md) · [Português](../pt/16-http.md)
 
-**A · 10 Min.** — Ein Erfassungssystem liefert bereits dekodierte Positionen. Senden Sie eine über APISIX an IoARRData. Der Test schreibt eine fiktive Position ins lokale GPS-Volume. Prüfen Sie vorher die Routen wie beim ersten Start.
+**A · 10 Min.** — Ihr Gerät hat eine GPS-Position bereits dekodiert. Was passiert, wenn es die HTTP-Anfrage nach einer Zeitüberschreitung wiederholt? Prüfen Sie die Routen wie in der [ersten Übung](10-start.md). Senden Sie dann eine fiktive Position über APISIX. Der Test speichert sie auf dem lokalen GPS-Volume.
 
 ## 1. Vertrag wählen
 

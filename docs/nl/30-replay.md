@@ -4,7 +4,7 @@
 
 [Interactief lab](../index.html#nl/30-replay)
 
-Een apparaat verzendt opnieuw na een onderbreking. Een letter staat voor een volledig bericht. Gelijke letters zijn identiek en verschillende hebben een andere inhoud.
+B17 verliest de verbinding en stuurt enkele metingen opnieuw. Elke letter staat voor één volledige gebeurtenis. Twee keer X betekent twee keer exact dezelfde gegevens. Y en Z zijn elk een andere meting.
 
 ## 1. Proef
 
@@ -24,13 +24,13 @@ flowchart LR
 | B | `X Y X` |
 | C | `Y X Y Z Y` |
 
-Open practicum 1 in het offline lab. Voorspel elk resultaat voor de controle en noteer de gebruikte regel.
+Streep in elke rij de herhalingen van een letter door.
 
 ## 2. Uitwerking
 
 **A → 1 · B → 2 · C → 3**
 
-In B leveren drie berichten twee gebeurtenissen. De tweede X voegt geen rij toe. In C voegt Z ondanks de herhalingen van Y een meting toe.
+In A wordt X één keer opgeslagen. In B ontvangt u X, Y en opnieuw X. Dat levert twee rijen op. De vijf berichten in C bevatten drie verschillende metingen, Y, X en Z.
 
 ## 3. Verdieping
 

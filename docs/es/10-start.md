@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/10-start.md) · [English](../en/10-start.md) · [Deutsch](../de/10-start.md) · [Nederlands](../nl/10-start.md) · **Español** · [Português](../pt/10-start.md)
 
-**A · 25 min** — Abre la interfaz y demuestra que se guarda una medición ficticia. Trabaja en un directorio privado con Docker en ejecución.
+**A · 25 min** — Al terminar, podrás localizar una medición por su identificador. Inicia Docker y trabaja en una carpeta privada. La primera vez, reserva algo más de tiempo para descargar las imágenes.
 
 ## 1. Comprueba las herramientas
 

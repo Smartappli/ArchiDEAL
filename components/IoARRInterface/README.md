@@ -6,7 +6,7 @@
 
 [IoARR](../../README.md) · [Handbook](https://smartappli.github.io/IoARR/en/) · [Interactive labs](https://smartappli.github.io/IoARR/lab.html#en/31-revisions)
 
-IoARRInterface brings the IoARR management APIs together in a single web console. Each module controls its own operations.
+Use IoARRInterface to look up a field station, check a deployment or find a dataset. The console sends each request to the module that owns the data. The list below shows which API handles each task.
 
 - [IoARRHost](../IoARRHost/README.md) — application catalog, immutable release metadata, asynchronous Kubernetes reconciliation, APISIX routes and health checks.
 - [IoARRIoT](../IoARRIoT/README.md) — devices, telemetry and edge operations.

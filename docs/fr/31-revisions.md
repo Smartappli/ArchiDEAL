@@ -4,7 +4,7 @@
 
 [Laboratoire interactif](../index.html#fr/31-revisions)
 
-Un opérateur envoie un PATCH valide et autorisé. Chaque ligne représente un appareil différent.
+Vous avez modifié trois fiches d’appareils. Vous avez les droits nécessaires et chaque requête PATCH est valide. Quelqu’un a-t-il enregistré une modification entre-temps ?
 
 ## 1. Expérience
 
@@ -23,13 +23,13 @@ flowchart TD
 | B | `2 / "1"` |
 | C | `2 / "3"` |
 
-Ouvrez le TP 2 dans le laboratoire hors ligne. Prédisez chaque résultat avant de le vérifier et notez la règle utilisée.
+Regardez surtout le cas C. Que risquerait le serveur en acceptant une révision qu’il n’a pas encore créée ?
 
 ## 2. Corrigé expliqué
 
 **A → 200 · B → 412 · C → 412**
 
-Seul le cas A correspond. B est périmé et C anticipe une révision inexistante. Le serveur compare l’égalité exacte et conserve les données en cas de conflit.
+Dans A, vous envoyez 1 et la fiche est encore à la révision 1. Le serveur enregistre la modification et répond 200. Dans B et C, la fiche est à la révision 2. Envoyer 1 ou 3 donne le même résultat, une réponse 412 et une fiche intacte.
 
 ## 3. Pour aller plus loin
 

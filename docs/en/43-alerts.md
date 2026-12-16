@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/43-alerts.md) · **English** · [Deutsch](../de/43-alerts.md) · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
 
-Each name below is the suffix of an `IoARR` rule in `deploy/kubernetes/base/observability.yaml`. Before intervention record the affected service group, alert start time, last healthy release and recent changes.
+Find your alert in the table by dropping the `IoARR` prefix from its name. You can check the full rule in `deploy/kubernetes/base/observability.yaml`. Before making changes, record which services are affected, when the alert began, the last working release and what has changed since.
 
 | Alert | First check |
 | --- | --- |
@@ -25,4 +25,4 @@ Close after a functional check and a return to normal indicators. Record duratio
 
 ---
 
-← [Troubleshoot by symptom](42-troubleshooting.md) · [IoARR](README.md) · [IoARR](README.md) →
+← [Troubleshoot by symptom](42-troubleshooting.md) · [IoARR](README.md) →

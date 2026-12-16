@@ -6,7 +6,7 @@
 
 [IoARR](../../README.es.md) · [Manual](https://smartappli.github.io/IoARR/es/) · [Prácticas interactivas](https://smartappli.github.io/IoARR/lab.html#es/30-replay)
 
-IoARRData agrupa tres servicios Django que se despliegan por separado. Cada capa tiene su propia base de datos PostgreSQL en Docker.
+¿Dónde buscarías una medición que falta? El tipo de dato te indica qué servicio consultar. IoARRData reúne tres servicios Django independientes, cada uno con su propia base de datos PostgreSQL en Docker. La tabla indica el puerto local de cada servicio.
 
 | Capa | Puerto local | PostgreSQL | Datos |
 | --- | ---: | --- | --- |

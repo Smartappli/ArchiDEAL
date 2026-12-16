@@ -4,7 +4,7 @@
 
 [Laboratório interativo](../index.html#pt/32-storage)
 
-Uma chave de `media-derived` recebeu objetos de 120, 84 e 96 bytes. Chamamos V1, V2 e V3 às versões.
+A sua equipa guardou três ficheiros com a mesma chave em `media-derived`. A V1 ocupa 120 bytes, a V2 ocupa 84 e a V3 ocupa 96. Uma colega precisa de recuperar o primeiro ficheiro.
 
 ## 1. Experiência
 
@@ -23,13 +23,13 @@ flowchart LR
 | B | `GET versionId=V1` |
 | C | `GET versionId=V2` |
 
-Abra o exercício 3 no laboratório offline. Preveja os resultados antes da verificação e anote a regra aplicada.
+Assinale o pedido que usaria para recuperar o original. A pessoa seguinte verá um ficheiro diferente?
 
 ## 2. Resolução explicada
 
 **A → 96 · B → 120 · C → 84**
 
-Sem identificador lê-se V3. V1 e V2 continuam acessíveis por identificador. Verifique também o hash.
+Um GET sem versão devolve o último ficheiro, a V3 com 96 bytes. Ao pedir a V1, recupera os 120 bytes originais. A V2 devolve 84 bytes. Verifique também o hash antes de entregar o ficheiro.
 
 ## 3. Para aprofundar
 

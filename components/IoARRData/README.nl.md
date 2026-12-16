@@ -6,7 +6,7 @@
 
 [IoARR](../../README.nl.md) · [Handleiding](https://smartappli.github.io/IoARR/nl/) · [Interactieve practica](https://smartappli.github.io/IoARR/lab.html#nl/30-replay)
 
-IoARRData bestaat uit drie afzonderlijk te implementeren Django-diensten. Elke laag gebruikt een eigen PostgreSQL-database in Docker.
+Waar zoekt u een ontbrekende meting? Het soort gegevens bepaalt welke dienst u moet raadplegen. IoARRData bestaat uit drie onafhankelijke Django-diensten, elk met een eigen PostgreSQL-databank in Docker. De tabel vermeldt per dienst de lokale poort.
 
 | Laag | Lokale poort | PostgreSQL | Gegevens |
 | --- | ---: | --- | --- |

@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/42-troubleshooting.md) · **English** · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
 
-Start with environment, service, UTC time and first error. Redact secrets, cookies and personal data from shared excerpts.
+Pick one reading that went missing. Write down its identifier, the environment, the service and the time in UTC. Find the first error in that time window. Remove secrets, cookies and personal data before sharing a log excerpt.
 
 ```bash
 docker compose config --services

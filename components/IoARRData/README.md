@@ -6,7 +6,7 @@
 
 [IoARR](../../README.md) · [Handbook](https://smartappli.github.io/IoARR/en/) · [Interactive labs](https://smartappli.github.io/IoARR/lab.html#en/30-replay)
 
-IoARRData runs three independent Django services. Each layer has its own PostgreSQL database in Docker.
+Where should you look for a missing reading? Start with the type of data. IoARRData runs three independent Django services, each with its own PostgreSQL database in Docker. The table gives you the local port for each one.
 
 | Layer | Local port | PostgreSQL | Data |
 | --- | ---: | --- | --- |

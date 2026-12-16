@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · **Français** · [English](../en/21-streaming.md) · [Deutsch](../de/21-streaming.md) · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
 
-**B · 60 min** — Les capteurs répondent, mais une caméra ne produit aucune vidéo exploitable. Distinguez l’erreur de contrat d’une indisponibilité du stockage.
+**B · 60 min** — Les températures de B17 continuent d’arriver, mais la dernière vidéo manque. Un collègue soupçonne RustFS. Le message de la caméra permet-il de savoir si l’enregistrement a atteint le stockage ?
 
 ## Préparation · 10 min
 
@@ -16,7 +16,7 @@ Lancez le test Flink. Relevez les champs absents dans `dlq.events`, le `source_e
 
 ## Revue croisée · 15 min
 
-Le rejet signale notamment `bucket`, `format` et `object_key` manquants. Demandez à l’équipe stockage quelle preuve confirme l’écriture réelle. Une lecture S3 et le checkpoint complété sont deux indices distincts.
+Le rejet indique que les champs `bucket`, `format` et `object_key` manquent. Demandez à l’équipe qui envoie le message de les fournir, puis à l’équipe stockage de relire l’objet correspondant. Que prouve cette lecture qu’un point de contrôle Flink terminé ne garantit pas ?
 
 ## Livrable · 10 min
 

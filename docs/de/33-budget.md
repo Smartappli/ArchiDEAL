@@ -4,7 +4,7 @@
 
 [Interaktives Labor](../index.html#de/33-budget)
 
-Für 30 Tage gilt ein Ziel von 99,9 % fehlerfreien Anfragen. Zählen Sie 2xx, 3xx und 5xx.
+Sie werten 30 Tage APISIX-Verkehr aus. Das Ziel sind 99,9 % erfolgreiche Anfragen. Die erste Zahl umfasst alle Antworten der Klassen 2xx, 3xx und 5xx. Die zweite zählt nur die 5xx-Fehler.
 
 ## 1. Versuch
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `100000 / 73` |
 | C | `50000 / 54` |
 
-Öffnen Sie Übung 4 im Offline-Labor. Sagen Sie jedes Ergebnis voraus und notieren Sie die verwendete Regel.
+Berechnen Sie zuerst die zulässige Fehlerzahl und ziehen Sie dann die beobachteten Fehler ab.
 
 ## 2. Musterlösung
 
 **A → 6 · B → 27 · C → 0**
 
-Multiplizieren Sie die Gesamtzahl mit 0,001 und ziehen Sie Fehler ab. In C liegt die Fehlerzahl um vier über dem Budget von 50.
+Pro tausend Anfragen ist ein Fehler zulässig. In A bleiben nach 4 von 10 Fehlern noch 6 übrig. In B sind es nach 73 von 100 noch 27. In C liegen 54 Fehler vor. Damit ist das Limit von 50 um 4 überschritten und es bleibt kein Spielraum.
 
 ## 3. Vertiefung
 

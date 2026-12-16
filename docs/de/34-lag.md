@@ -4,7 +4,7 @@
 
 [Interaktives Labor](../index.html#de/34-lag)
 
-Die Uhren sind auf UTC synchronisiert. Die Messungen stammen vom selben Tag.
+B17 misst um 10:00:50 Uhr die Temperatur. PostgreSQL speichert sie um 10:02:05 Uhr. Wie viel Zeit ist vergangen? Alle Zeitangaben beziehen sich auf denselben Tag und die Uhren sind auf UTC abgestimmt.
 
 ## 1. Versuch
 
@@ -26,13 +26,13 @@ sequenceDiagram
 | B | `10:00:50 / 10:02:05` |
 | C | `10:01:13 / 10:02:13` |
 
-Öffnen Sie Übung 5 im Offline-Labor. Sagen Sie jedes Ergebnis voraus und notieren Sie die verwendete Regel.
+Springt die Sekundenanzeige auf null, teilen Sie das Intervall an den Minutengrenzen und addieren Sie die Sekunden.
 
 ## 2. Musterlösung
 
 **A → 15 · B → 75 · C → 60**
 
-B überschreitet eine Minutengrenze. C dauert genau 60 Sekunden. Das p95-Ziel liegt unter 60 Sekunden. Drei Werte belegen kein 30-Tage-Ergebnis.
+In A vergehen 15 Sekunden. In B zählen Sie 10 Sekunden bis zur nächsten vollen Minute, dann 60 und noch 5. Das ergibt 75 Sekunden. In C sind es genau 60. Das 95. Perzentil soll unter 60 Sekunden liegen. Um das zu prüfen, brauchen Sie die Daten aller 30 Tage.
 
 ## 3. Vertiefung
 

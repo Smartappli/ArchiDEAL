@@ -2,6 +2,8 @@
 
 [IoARR](README.md) · [Français](../fr/02-contracts.md) · [English](../en/02-contracts.md) · **Deutsch** · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
 
+B17 meldet zweimal 21,5 °C. Hat der Sensor zweimal gemessen oder ist dieselbe Nachricht zweimal angekommen? Vergleichen Sie die Kennungen in der Tabelle, bevor Sie die Zeilen zählen.
+
 ## Kennungen und Zuordnung
 
 | Feld | Beispiel oder Topic | Zweck |

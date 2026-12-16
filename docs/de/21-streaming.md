@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/21-streaming.md) · [English](../en/21-streaming.md) · **Deutsch** · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
 
-**B · 60 Min.** — Sensoren funktionieren, doch eine Kamera liefert kein nutzbares Video. Unterscheiden Sie Vertragsfehler von Speicherausfällen.
+**B · 60 Min.** — Die Temperaturwerte von B17 treffen weiter ein, doch das letzte Video fehlt. Ein Kollege vermutet ein Problem mit RustFS. Lässt sich anhand der Kameranachricht feststellen, ob die Aufnahme den Speicher erreicht hat?
 
 ## Vorbereitung · 10 Min.
 
@@ -16,7 +16,7 @@ Starten Sie den Flink-Test. Erfassen Sie fehlende Felder in `dlq.events`, die `s
 
 ## Gegenseitige Prüfung · 15 Min.
 
-Es fehlen unter anderem `bucket`, `format` und `object_key`. Fragen Sie das Speicherteam nach Schreibnachweisen. S3-Abruf und abgeschlossener Checkpoint sind getrennte Signale.
+In der abgewiesenen Nachricht fehlen `bucket`, `format` und `object_key`. Bitten Sie das sendende Team, diese Felder zu ergänzen. Lassen Sie dann das Speicherteam genau dieses Objekt lesen. Was belegt dieser Lesezugriff, das ein abgeschlossener Flink-Checkpoint offenlässt?
 
 ## Ergebnis · 10 Min.
 

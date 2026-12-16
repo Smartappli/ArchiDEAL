@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/06-interface.md) · **English** · [Deutsch](../de/06-interface.md) · [Nederlands](../nl/06-interface.md) · [Español](../es/06-interface.md) · [Português](../pt/06-interface.md)
 
-After starting A, open the home page and select a module in the sidebar. Keep the page origin and replace only the part after `#` to open a workspace directly.
+Open the home page in environment A and choose a module in the sidebar. To share the exact screen with a colleague, keep the same site address and replace the part after `#` with the route you need.
 
 | Local address | Try this |
 | --- | --- |

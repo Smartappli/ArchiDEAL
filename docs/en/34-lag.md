@@ -4,7 +4,7 @@
 
 [Interactive lab](../index.html#en/34-lag)
 
-Clocks are synchronised to UTC. The three readings belong to one day.
+B17 recorded a temperature at 10:00:50. PostgreSQL stored it at 10:02:05. How long did it take? In all three cases the clocks use UTC and the two times fall on the same day.
 
 ## 1. Experiment
 
@@ -26,13 +26,13 @@ sequenceDiagram
 | B | `10:00:50 / 10:02:05` |
 | C | `10:01:13 / 10:02:13` |
 
-Open lab 5 in the offline lab. Predict each result before checking it and note the rule you used.
+If the seconds go back to zero, split the interval at the minute mark and add the parts.
 
 ## 2. Worked solution
 
 **A → 15 · B → 75 · C → 60**
 
-B crosses a minute boundary. C takes exactly 60 seconds. The p95 target is strictly below 60 seconds. Three readings cannot establish a 30-day result.
+A takes 15 seconds. In B, count 10 seconds to the next minute, then 60, then 5. That gives 75 seconds. C takes exactly 60. The target for the 95th percentile is under 60 seconds. You need the full 30 days of data to assess it.
 
 ## 3. Further practice
 

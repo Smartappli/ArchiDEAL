@@ -6,7 +6,7 @@
 
 [IoARR](../../README.md) · [Handbook](https://smartappli.github.io/IoARR/en/) · [Interactive labs](https://smartappli.github.io/IoARR/lab.html#en/35-release)
 
-IoARRHost manages the application catalog, immutable release metadata, health probes and Apache APISIX routes for [Smartappli/IoARR](../../README.md). Granian serves the Django 6 ASGI application.
+Which version did you publish, and which one is running? IoARRHost keeps the application catalog and immutable release records for [Smartappli/IoARR](../../README.md). It checks service health and manages Apache APISIX routes. Granian serves the Django 6 application over ASGI.
 
 Publishing a release freezes image digests and verified runtime profiles. Deploying a reviewed version to Kubernetes requires an explicit runtime API request. A worker and an isolated controller reconcile the operation asynchronously. Image builds, custom domains and tenant quotas are outside this service.
 

@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/01-architecture.md) · [English](../en/01-architecture.md) · **Deutsch** · [Nederlands](../nl/01-architecture.md) · [Español](../es/01-architecture.md) · [Português](../pt/01-architecture.md)
 
-Um 09:00 Uhr misst Station B17 21,5 °C. Beim Abruf treffen zwei Wege aufeinander. Verfolgen Sie zuerst die Nachricht und dann die Browseranfrage.
+Neben B17 steht auf dem Bildschirm 21,5 °C. Woher kommt dieser Wert? Folgen Sie im Diagramm der Messung, die der Sensor um 9 Uhr gesendet hat. Beginnen Sie dann beim Browser. Beide Wege führen zur selben Datenbank.
 
 ```mermaid
 flowchart LR
@@ -38,4 +38,4 @@ flowchart LR
 
 ---
 
-← [IoARR](README.md) · [IoARR](README.md) · [Identität, Prüfung und Speicherung](02-contracts.md) →
+← [IoARR](README.md) · [Identität, Prüfung und Speicherung](02-contracts.md) →

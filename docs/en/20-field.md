@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/20-field.md) · **English** · [Deutsch](../de/20-field.md) · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
 
-**A · 60 min** — A technician installs B17. An analyst must tell two deliveries of one measurement apart.
+**A · 60 min** — You’ve just installed B17 in the field. The connection drops and the station sends its GPS position again. Before the research team uses the data, show them how you know whether the position was counted twice.
 
 ## Preparation · 10 min
 
@@ -16,7 +16,7 @@ Create a practice device and simulate an edit conflict. Publish both readings wi
 
 ## Peer review · 15 min
 
-Swap roles. Replay GPS and compare MQTT topics, Kafka topics, HTTP responses and row counts. Explain why HTTP 200 on the home page is insufficient.
+Swap roles. Before replaying the GPS event, predict how many rows you’ll see. Compare MQTT and Kafka topics, HTTP responses and row counts. If a colleague shows you a 200 response from the home page, which measurement can they prove was saved?
 
 ## Deliverable · 10 min
 

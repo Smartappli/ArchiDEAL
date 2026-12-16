@@ -2,7 +2,9 @@
 
 [IoARR](README.md) · [Français](../fr/14-stream.md) · [English](../en/14-stream.md) · **Deutsch** · [Nederlands](../nl/14-stream.md) · [Español](../es/14-stream.md) · [Português](../pt/14-stream.md)
 
-**B · 35 Min.** — Nutzen Sie zwei Terminals, aktuelles Docker Compose, Python und GNU `timeout`. Stoppen Sie die kompakte Umgebung. Verwenden Sie die Entwicklungsports nur auf einem vertrauenswürdigen Rechner.
+**B · 35 Min.** — Verfolgen Sie, wie Flink während der Verarbeitung einen Checkpoint in RustFS speichert. Starten Sie den Test in einem Terminal und prüfen Sie den Job in einem zweiten, bevor der Test ihn beendet.
+
+Stoppen Sie zuerst die kompakte Umgebung. Verwenden Sie einen vertrauenswürdigen Rechner mit einer aktuellen Version von Docker Compose, Python und GNU `timeout`. Halten Sie die Entwicklungsports privat.
 
 ## 1. Lokale Werte vorbereiten
 

@@ -2,7 +2,7 @@
 
 [IoARR](README.md) · [Français](../fr/20-field.md) · [English](../en/20-field.md) · [Deutsch](../de/20-field.md) · [Nederlands](../nl/20-field.md) · **Español** · [Português](../pt/20-field.md)
 
-**A · 60 min** — Una técnica instala B17. Un analista debe distinguir dos entregas de una misma medición.
+**A · 60 min** — Acabáis de instalar B17 en el campo. Tras un corte de conexión, la estación vuelve a enviar su posición GPS. Antes de que el equipo de investigación use los datos, mostradle cómo comprobar si la posición se ha contado dos veces.
 
 ## Preparación · 10 min
 
@@ -16,7 +16,7 @@ Cread un dispositivo y simulad un conflicto. Publicad las dos mediciones con el 
 
 ## Revisión entre pares · 15 min
 
-Intercambiad papeles. Repetid el GPS y comparad temas MQTT y Kafka, respuestas HTTP y filas. Explicad por qué un HTTP 200 en la portada es insuficiente.
+Intercambiad los papeles. Antes de reenviar la posición, calculad cuántas filas esperáis ver. Comparad los temas de MQTT y Kafka, las respuestas HTTP y el número de filas. Si la página de inicio devuelve un 200, ¿qué medición podéis asegurar que se ha guardado?
 
 ## Entrega · 10 min
 

@@ -4,7 +4,7 @@
 
 [Laboratório interativo](../index.html#pt/33-budget)
 
-A meta para 30 dias é 99,9 % dos pedidos elegíveis sem erros. Conte as respostas 2xx, 3xx e 5xx.
+Está a analisar 30 dias de tráfego do APISIX. O objetivo é que 99,9 % dos pedidos considerados tenham êxito. O primeiro número inclui as respostas 2xx, 3xx e 5xx. O segundo conta apenas os erros 5xx.
 
 ## 1. Experiência
 
@@ -22,13 +22,13 @@ flowchart LR
 | B | `100000 / 73` |
 | C | `50000 / 54` |
 
-Abra o exercício 4 no laboratório offline. Preveja os resultados antes da verificação e anote a regra aplicada.
+Calcule primeiro quantos erros são admissíveis e subtraia os que já observou.
 
 ## 2. Resolução explicada
 
 **A → 6 · B → 27 · C → 0**
 
-Multiplique o total por 0,001 e subtraia os erros. Em C o orçamento de 50 foi excedido em 4.
+Admite-se um erro por cada mil pedidos. Em A, depois de 4 erros, restam 6 dos 10 permitidos. Em B, após 73 erros, restam 27 de 100. Em C, os 54 erros excedem em 4 o limite de 50. A margem restante é zero.
 
 ## 3. Para aprofundar
 

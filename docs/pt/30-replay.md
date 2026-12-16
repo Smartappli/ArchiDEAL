@@ -4,7 +4,7 @@
 
 [Laboratório interativo](../index.html#pt/30-replay)
 
-Um dispositivo reenvia após uma falha de ligação. Cada letra representa um evento. Letras iguais são idênticas e letras diferentes têm conteúdos distintos.
+A B17 perde a ligação e volta a enviar algumas medições. Cada letra representa um evento completo. Dois X contêm exatamente os mesmos dados. Y e Z correspondem a outras duas medições.
 
 ## 1. Experiência
 
@@ -24,13 +24,13 @@ flowchart LR
 | B | `X Y X` |
 | C | `Y X Y Z Y` |
 
-Abra o exercício 1 no laboratório offline. Preveja os resultados antes da verificação e anote a regra aplicada.
+Em cada linha, risque as repetições de cada letra.
 
 ## 2. Resolução explicada
 
 **A → 1 · B → 2 · C → 3**
 
-Em B três entregas transportam dois eventos. O segundo X não cria uma linha. Em C, Z acrescenta uma medição apesar das repetições de Y.
+No caso A, X fica guardado uma só vez. Em B, recebe X, depois Y e de novo X. Ficam duas linhas. As cinco mensagens de C contêm três medições distintas, Y, X e Z.
 
 ## 3. Para aprofundar
 

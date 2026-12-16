@@ -4,7 +4,7 @@
 
 [Laboratoire interactif](../index.html#fr/34-lag)
 
-Les horloges sont synchronisées en UTC. Les trois mesures appartiennent au même jour.
+B17 a mesuré la température à 10 h 00 min 50 s. PostgreSQL l’a enregistrée à 10 h 02 min 05 s. Combien de temps s’est écoulé ? Les trois cas se déroulent le même jour, avec des horloges synchronisées en UTC.
 
 ## 1. Expérience
 
@@ -26,13 +26,13 @@ sequenceDiagram
 | B | `10:00:50 / 10:02:05` |
 | C | `10:01:13 / 10:02:13` |
 
-Ouvrez le TP 5 dans le laboratoire hors ligne. Prédisez chaque résultat avant de le vérifier et notez la règle utilisée.
+Quand le compteur des secondes repasse à zéro, découpez le délai en minutes et secondes, puis faites la somme en secondes.
 
 ## 2. Corrigé expliqué
 
 **A → 15 · B → 75 · C → 60**
 
-B traverse un changement de minute. C atteint exactement 60 secondes. L’objectif p95 est strictement inférieur à 60 secondes. Trois points isolés ne suffisent pas à évaluer 30 jours.
+Dans A, le délai est de 15 secondes. Dans B, comptez 10 secondes jusqu’à la minute suivante, puis 60, puis 5. Vous obtenez 75 secondes. Dans C, le délai est de 60 secondes exactement. L’objectif fixe le 95ᵉ percentile sous 60 secondes. Pour l’évaluer, il faut les données des 30 jours.
 
 ## 3. Pour aller plus loin
 
