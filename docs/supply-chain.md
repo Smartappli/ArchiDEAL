@@ -30,11 +30,12 @@ required checks.
 
 ### APISIX gateway
 
-ArchiDEAL builds `ghcr.io/smartappli/archideal-apisix` from the official Apache
-`apache/apisix:3.21.0-ubuntu` image. The Dockerfile pins the registry digest and upgrades the
-installed packages from signed Ubuntu repositories. The build requires `libc6` and
-`libc-bin` at or above `2.39-0ubuntu8.13` and `tar` at or above `1.35+dfsg-3ubuntu0.5`,
-then returns to UID/GID `636:636`.
+ArchiDEAL builds `ghcr.io/smartappli/archideal-apisix` in two stages. The official
+`apache/apisix:3.21.0-ubuntu` image supplies APISIX, OpenResty, Brotli and the launcher.
+The runtime uses `cgr.dev/chainguard/wolfi-base` with its own signed system packages,
+including libraries for YAML, TLS and XML. The build recompiles the API7 SAML module
+from its checksum-pinned 0.2.7 archive for Wolfi XMLSec and verifies that LuaJIT can
+load it. The gateway runs under UID/GID `636:636`.
 
 The final filesystem omits Apache's example TLS key and certificate and the OpenResty
 documentation containing a sample private key. At startup the gateway creates a fallback
@@ -46,8 +47,8 @@ then starts the official entrypoint.
 Compose builds the same Dockerfile for the end-to-end gateway tests. The release workflow checks
 the official tag against the base digest recorded in `deploy/kubernetes/supply-chain-policy.yaml`.
 It runs `apisix version` as UID/GID `636:636` on the **built image**, scans that digest and signs it
-along with its SBOM and provenance. The provenance identifies the Apache base and the ArchiDEAL
-commit. When updating APISIX, review the Apache release, update the Dockerfile and policy together,
+along with its SBOM and provenance. The provenance records both image digests, the SAML
+archive checksum and the ArchiDEAL commit. When updating APISIX, review the Apache release, update the Dockerfile and policy together,
 and confirm that the rendered Kubernetes values use the signed **ArchiDEAL** digest.
 
 ### OAuth2 Proxy

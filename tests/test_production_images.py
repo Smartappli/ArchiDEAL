@@ -40,6 +40,8 @@ class ProductionImageContracts(unittest.TestCase):
             digest = image["upstreamBase"]["reference"].split("@")[1]
             for case, recipe in (
                 ("different digest", source.replace(digest, f"sha256:{'a' * 64}")),
+                ("runtime digest", source.replace(image["runtimeBase"], "cgr.dev/chainguard/wolfi-base@sha256:" + "a" * 64)),
+                ("SAML archive", source.replace(image["samlSource"]["sha256"], "b" * 64)),
                 ("extra stage", source + "\nFROM busybox:latest\n"),
             ):
                 with self.subTest(case=case):

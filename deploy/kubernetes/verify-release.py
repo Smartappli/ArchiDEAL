@@ -190,7 +190,7 @@ def load_policy(path: Path) -> dict[str, Any]:
         else:
             fail(f"policy.images.{values_key}.kind is invalid.")
         if values_key == "IMAGE_APISIX":
-            required.add("upstreamBase")
+            required.update({"upstreamBase", "runtimeBase", "samlSource"})
         image = require_keys(image, required, f"policy.images.{values_key}")
         if values_key == "IMAGE_APISIX":
             apisix_base.validate_base(image, path.parents[2])
@@ -633,10 +633,7 @@ def validate_manifest(
                 base = image_policy["upstreamBase"]
                 version = base["sourceRelease"].removeprefix(apisix_base.VERSION_PREFIX)
                 tag = version + "-ubuntu"
-                dependencies.append({
-                    "uri": f"pkg:docker/apache/apisix@{tag}",
-                    "digest": {"sha256": base["reference"].split("@sha256:")[1]},
-                })
+                dependencies.extend(apisix_base.dependencies(image_policy))
                 proof = resolve_evidence(
                     evidence_dir, evidence["registryTagProof"], "APISIX base tag proof", used_evidence
                 )

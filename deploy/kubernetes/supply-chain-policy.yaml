@@ -14,6 +14,10 @@ images:
     repository: ghcr.io/smartappli/archideal-apisix
     context: ./deploy/apisix-runtime
     dockerfile: ./deploy/apisix-runtime/Dockerfile
+    samlSource:
+      url: https://codeload.github.com/api7/lua-resty-saml/tar.gz/refs/tags/v0.2.7
+      sha256: cee5cf492c3656c4f648076c62419e873b7c416ce2c1d51b3eda7226571fcff4
+    runtimeBase: cgr.dev/chainguard/wolfi-base@sha256:cfff18f50a493b2187d38f35387a4ba2c906ecbc9fc80c3434fdb526837ed063
     upstreamBase:
       reference: apache/apisix@sha256:398ded33cde36b60ca7f5dd58e8d8132b41afffaf7ac4bb72db8491fc316fe55
       sourceRelease: https://github.com/apache/apisix/releases/tag/3.21.0

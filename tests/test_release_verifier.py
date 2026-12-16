@@ -305,6 +305,16 @@ class ReleaseVerifierTests(unittest.TestCase):
                         "uri": f"pkg:docker/{repository}@{tag}",
                         "digest": {"sha256": digest},
                     })
+                    runtime, runtime_digest = image_policy["runtimeBase"].split("@sha256:")
+                    dependencies.append({
+                        "uri": f"pkg:docker/{runtime}",
+                        "digest": {"sha256": runtime_digest},
+                    })
+                    module = image_policy["samlSource"]
+                    dependencies.append({
+                        "uri": module["url"],
+                        "digest": {"sha256": module["sha256"]},
+                    })
                     base_evidence["registryTagProof"] = registry_proof(
                         component, base["reference"], base["sourceRelease"], tag,
                     )
@@ -747,6 +757,22 @@ class ReleaseVerifierTests(unittest.TestCase):
             )
             self.assertNotEqual(base["digest"]["sha256"], final_digest)
             base["digest"]["sha256"] = final_digest
+            self.replace_signed_evidence(
+                fixture, values_key="IMAGE_APISIX", evidence_key="provenance",
+                content=json.dumps(provenance),
+            )
+            result = self.verify(fixture)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("provenance", result.stderr)
+
+    def test_rejects_apisix_provenance_without_wolfi(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = self.build_release(Path(directory))
+            provenance = json.loads(
+                (fixture["evidence"] / "provenance-apisix.json").read_text(encoding="utf-8")
+            )
+            deps = provenance["buildDefinition"]["resolvedDependencies"]
+            deps.remove(next(item for item in deps if "wolfi-base" in item["uri"]))
             self.replace_signed_evidence(
                 fixture, values_key="IMAGE_APISIX", evidence_key="provenance",
                 content=json.dumps(provenance),
