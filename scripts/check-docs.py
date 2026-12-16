@@ -55,6 +55,44 @@ def signature(path, source):
     return result
 
 
+def check_readmes(labs):
+    readmes = {
+        lang: ROOT / ("README.md" if lang == "en" else f"README.{lang}.md")
+        for lang in LANGUAGES
+    }
+    english = read(readmes["en"])
+    blocks = signature(readmes["en"], english)
+    badges = re.findall(r"^\[!\[.*$", english, re.MULTILINE)
+    for lang, path in readmes.items():
+        text = read(path)
+        check_links(path, text, labs)
+        check(signature(path, text) == blocks, f"{path}: different commands or diagram")
+        check(
+            re.findall(r"^\[!\[.*$", text, re.MULTILINE) == badges,
+            f"{path}: different badges",
+        )
+        links = set(LINK.findall(text))
+        for other, target in readmes.items():
+            if other != lang:
+                check(target.name in links, f"{path}: missing {other} README switch")
+        for item in ("12-events", "13-rustfs", "14-stream", "15-render", "41-recovery"):
+            check(f"docs/{lang}/{item}.md" in links, f"{path}: wrong {item} language")
+        check(
+            f"docs/index.html#{lang}/30-replay" in links,
+            f"{path}: wrong offline lab language",
+        )
+
+    for path in (*readmes.values(), DOCS / "README.md"):
+        links = set(LINK.findall(read(path)))
+        check(SITE in links, f"{path}: missing GitHub Pages link")
+        for lang in LANGUAGES:
+            check(f"{SITE}{lang}/" in links, f"{path}: missing {lang} handbook link")
+            check(
+                f"{SITE}lab.html#{lang}/30-replay" in links,
+                f"{path}: missing {lang} lab link",
+            )
+
+
 def main():
     data = (
         read(DOCS / "lab-data.js")
@@ -66,15 +104,7 @@ def main():
     labs = content["labs"]
     check(len(labs) == 6, "Expected six interactive exercises")
     check("30-replay" in labs, "Missing first exercise")
-    for path in (ROOT / "README.md", DOCS / "README.md"):
-        links = set(LINK.findall(read(path)))
-        check(SITE in links, f"{path}: missing GitHub Pages link")
-        for lang in LANGUAGES:
-            check(f"{SITE}{lang}/" in links, f"{path}: missing {lang} handbook link")
-            check(
-                f"{SITE}lab.html#{lang}/30-replay" in links,
-                f"{path}: missing {lang} lab link",
-            )
+    check_readmes(labs)
     for key, texts in content["labels"].items():
         check(
             len(texts) == len(LANGUAGES) and all(texts),
@@ -85,7 +115,7 @@ def main():
             f'value="{lang}"' in read(DOCS / "index.html"),
             f"Missing selector for {lang}",
         )
-    for path in [ROOT / "README.md", *DOCS.glob("*.md"), *DOCS.glob("runbooks/*.md")]:
+    for path in [*DOCS.glob("*.md"), *DOCS.glob("runbooks/*.md")]:
         check_links(path, read(path), labs)
 
     names = {path.name for path in (DOCS / "fr").glob("*.md")}
@@ -147,7 +177,8 @@ def main():
                 )
 
     print(
-        f"Checked {len(names) * len(LANGUAGES)} pages, {diagrams} diagrams and {len(labs)} labs."
+        f"Checked {len(LANGUAGES)} project READMEs and {len(names) * len(LANGUAGES)} "
+        f"handbook pages with {diagrams} diagrams and {len(labs)} labs."
     )
 
 

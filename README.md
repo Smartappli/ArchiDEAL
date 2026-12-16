@@ -1,56 +1,56 @@
 # IoARR · Internet of Animal Raising Research
 
+**English** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Nederlands](README.nl.md) · [Español](README.es.md) · [Português](README.pt.md)
+
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-IoARR-006451)](https://smartappli.github.io/IoARR/) [![Component CI](https://github.com/Smartappli/IoARR/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/components.yml) [![Architecture Smoke](https://github.com/Smartappli/IoARR/actions/workflows/architecture-smoke.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/architecture-smoke.yml) [![Security](https://github.com/Smartappli/IoARR/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/security.yml) [![Production manifests](https://github.com/Smartappli/IoARR/actions/workflows/production-manifests.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/production-manifests.yml) [![Release images](https://github.com/Smartappli/IoARR/actions/workflows/release-images.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/release-images.yml)
 
 [![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](components/IoARRIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](components/IoARRIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](LICENSE)
 
-Une station de suivi d’un troupeau transmet sa position GPS et une température de **21,5 °C**. Sa connexion coupe et elle renvoie la position. **Combien de mesures doit-on retrouver dans PostgreSQL ?** [Essayez le premier TP](https://smartappli.github.io/IoARR/lab.html#fr/30-replay) ou [publiez les deux messages sur une pile locale](docs/fr/12-events.md).
+IoARR helps livestock researchers collect GPS positions and sensor readings. IoARRIoT receives MQTT messages, IoARRData stores the measurements, IoARRHost catalogs the modules and IoARRInterface gives operators a web console.
 
-IoARR réunit dans une même plateforme de recherche en élevage l’acquisition MQTT, le stockage des mesures, le catalogue des modules et l’interface des opérateurs. Les guides proposent sept tutoriels, trois ateliers d’une heure et six travaux pratiques corrigés dans chaque langue.
+A tracking station sends its position and a temperature of **21.5 °C**. After reconnecting, it sends the same position again. **How many readings should PostgreSQL store?** [Try the first lab](https://smartappli.github.io/IoARR/lab.html#en/30-replay) or [publish the messages locally](docs/en/12-events.md).
 
-**[IoARR · Documentation et travaux pratiques](https://smartappli.github.io/IoARR/)**
+## Start in your browser
 
-| Guide en ligne · Handbook | Laboratoire · Lab | Tutoriel · Tutorial | Atelier · Workshop | Markdown |
+The [online handbook](https://smartappli.github.io/IoARR/en/) includes seven tutorials, three one-hour workshops and six [interactive labs](https://smartappli.github.io/IoARR/lab.html#en/30-replay). Work through 18 cases with immediate feedback. You can switch languages without losing your answers. Download your Markdown notebook before reloading or closing the tab.
+
+| Online handbook | Interactive labs | Tutorial | Workshop | Markdown |
 | --- | --- | --- | --- | --- |
-| [Français](https://smartappli.github.io/IoARR/fr/) | [TP interactifs](https://smartappli.github.io/IoARR/lab.html#fr/30-replay) | [Première visite](docs/fr/10-start.md) | [Atelier terrain](docs/fr/20-field.md) | [FR](docs/fr/README.md) |
 | [English](https://smartappli.github.io/IoARR/en/) | [Interactive labs](https://smartappli.github.io/IoARR/lab.html#en/30-replay) | [First visit](docs/en/10-start.md) | [Field workshop](docs/en/20-field.md) | [EN](docs/en/README.md) |
+| [Français](https://smartappli.github.io/IoARR/fr/) | [TP interactifs](https://smartappli.github.io/IoARR/lab.html#fr/30-replay) | [Première visite](docs/fr/10-start.md) | [Atelier terrain](docs/fr/20-field.md) | [FR](docs/fr/README.md) |
 | [Deutsch](https://smartappli.github.io/IoARR/de/) | [Interaktive Übungen](https://smartappli.github.io/IoARR/lab.html#de/30-replay) | [Einstieg](docs/de/10-start.md) | [Feldworkshop](docs/de/20-field.md) | [DE](docs/de/README.md) |
 | [Nederlands](https://smartappli.github.io/IoARR/nl/) | [Interactieve practica](https://smartappli.github.io/IoARR/lab.html#nl/30-replay) | [Eerste bezoek](docs/nl/10-start.md) | [Veldworkshop](docs/nl/20-field.md) | [NL](docs/nl/README.md) |
 | [Español](https://smartappli.github.io/IoARR/es/) | [Prácticas interactivas](https://smartappli.github.io/IoARR/lab.html#es/30-replay) | [Primera visita](docs/es/10-start.md) | [Taller de campo](docs/es/20-field.md) | [ES](docs/es/README.md) |
 | [Português](https://smartappli.github.io/IoARR/pt/) | [Exercícios interativos](https://smartappli.github.io/IoARR/lab.html#pt/30-replay) | [Primeira visita](docs/pt/10-start.md) | [Workshop de campo](docs/pt/20-field.md) | [PT](docs/pt/README.md) |
 
-## Commencer sans installation
+### Work offline
 
-Ouvrez le [manuel en ligne](https://smartappli.github.io/IoARR/fr/) ou le [laboratoire interactif](https://smartappli.github.io/IoARR/lab.html#fr/30-replay). Les six TP comprennent 18 cas avec correction immédiate. Vous pouvez changer de langue en cours de route. Téléchargez votre carnet Markdown avant de recharger la page ou de fermer l’onglet.
+Open the latest successful [Component CI run](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain) and download the `IoARR-handbook` artifact. Extract the entire archive and open `index.html`. It includes all six languages, the diagrams and the labs. GitHub may ask you to sign in to download the archive.
 
-### Utilisation hors ligne
+If you already have a local copy of the repository, open [`docs/index.html`](docs/index.html#en/30-replay) in a browser. The [written exercises](docs/en/README.md) also work without JavaScript.
 
-**[Télécharger le manuel HTML dans GitHub Actions](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain)** · Ouvrez la dernière exécution réussie de « Component CI », puis téléchargez l’archive `IoARR-handbook` dans les artefacts. Décompressez-la et ouvrez `index.html`. Le manuel contient les six langues, les schémas et le laboratoire. GitHub peut demander une connexion pour le téléchargement.
-
-Dans une copie locale du dépôt, ouvrez [`docs/index.html`](docs/index.html) dans un navigateur pour accéder directement au laboratoire. Sur GitHub, les [fiches des exercices](docs/README.md) restent lisibles sans JavaScript.
-
-## Choisir son environnement
+## Choose an environment
 
 ```mermaid
 flowchart LR
   D["Station B17"] --> M[VerneMQ] --> B[IoARRIoT]
   B --> K[Kafka] --> C[IoARRData] --> P[(PostgreSQL 19)]
-  O["Opérateur"] --> G[APISIX]
+  O["Operator"] --> G[APISIX]
   G --> U[IoARRInterface]
   G --> H[IoARRHost]
-  G --> R["Registre IoARRIoT"]
+  G --> R["IoARRIoT registry"]
   G --> C
 ```
 
-| Besoin | Environnement et résultat |
+| Goal | Environment and expected result |
 | --- | --- |
-| [Suivre une mesure](docs/fr/10-start.md) | **A · Pile compacte** dans [compose.yaml](compose.yaml). Accéder aux quatre composants via APISIX et vérifier la persistance GPS et Sensor. |
-| [Traiter un flux](docs/fr/14-stream.md) | **B · IoARRIoT** dans [components/IoARRIoT](components/IoARRIoT/README.md). Suivre les événements Kafka, lire les rejets et vérifier les points de contrôle de Flink dans [RustFS](docs/fr/13-rustfs.md). |
-| [Étudier la cible de production](docs/fr/15-render.md) | **C · Kubernetes** dans [deploy/kubernetes](deploy/kubernetes/README.md). Générer les manifestes, inspecter les frontières réseau et préparer les preuves de reprise. |
+| [Follow one reading](docs/en/10-start.md) | **A · Compact stack** in [compose.yaml](compose.yaml). Access all four components through APISIX and verify that the GPS and Sensor services store the readings. |
+| [Process a stream](docs/en/14-stream.md) | **B · IoARRIoT** in [components/IoARRIoT](components/IoARRIoT/README.md). Trace Kafka events, inspect rejected messages and check Flink checkpoints in [RustFS](docs/en/13-rustfs.md). |
+| [Review the production setup](docs/en/15-render.md) | **C · Kubernetes** in [deploy/kubernetes](deploy/kubernetes/README.md). Render the manifests, inspect network boundaries and collect evidence from recovery tests. |
 
-## Première exécution locale
+## Run the compact stack locally
 
-Depuis la racine du dépôt, avec Bash, Docker Compose v2 ou ultérieur, Python 3.12 ou ultérieur, PyYAML, Make et OpenSSL. Consultez le [pas à pas](docs/fr/10-start.md) pour préparer l’environnement Python. Le script de démarrage conserve tout fichier `.env` existant.
+Run these commands from the repository root with Bash, Docker Compose v2 or later, Python 3.12 or later, PyYAML, Make and OpenSSL. Follow the [setup guide](docs/en/10-start.md) to prepare Python. The bootstrap script preserves any existing `.env` file.
 
 ```bash
 test -f .env || make bootstrap
@@ -61,7 +61,7 @@ make ps
 make smoke
 ```
 
-Ouvrez [l’interface locale](http://127.0.0.1:8080/). Le port est défini par `IOARR_HTTP_PORT` dans `.env`. Le test vérifie les révisions d’un appareil, le rejet des écritures périmées, la lecture autorisée des mesures et le rejeu GPS. La dernière ligne doit contenir `IoARR end-to-end smoke test passed`.
+Open the [local console](http://127.0.0.1:8080/). The `IOARR_HTTP_PORT` setting in `.env` controls the port. The smoke test checks device revisions, rejection of stale writes, authorized reads and replay of a GPS event. Look for `IoARR end-to-end smoke test passed` on the last line.
 
 ```bash
 make logs
@@ -69,13 +69,13 @@ make logs
 make down
 ```
 
-Les volumes persistent après l’arrêt. La pile compacte est destinée au développement. La cible Kubernetes est privée, réservée aux opérateurs d’une organisation et conditionnée aux [critères de mise en service](docs/production-readiness.md). L’image TimescaleDB de la pile B utilise un instantané de développement pour PostgreSQL 19.
+Stopping the stack preserves the volumes. Use the compact stack for development. The private Kubernetes environment is intended for operators in a single organization and is subject to the [production readiness criteria](docs/production-readiness.md). The TimescaleDB image in environment B uses a development snapshot for PostgreSQL 19.
 
-## Aller plus loin
+## Further reading
 
-- [Manuel, tutoriels, ateliers et procédures techniques](docs/README.md)
-- [Contrats et responsabilités](docs/architecture.md) · [Origine des composants](sources.lock.json) · [Validation des versions](docs/supply-chain.md)
-- [Supervision](docs/fr/04-operations.md) · [Reprise](docs/fr/41-recovery.md) · [Dépannage](docs/fr/42-troubleshooting.md)
-- [Mise à jour d’un VPS de développement](deploy/vps/README.md)
+- [Handbook, tutorials, workshops and runbooks](docs/README.md)
+- [Contracts and responsibilities](docs/architecture.md) · [Component sources](sources.lock.json) · [Release verification](docs/supply-chain.md)
+- [Monitoring](docs/en/04-operations.md) · [Recovery](docs/en/41-recovery.md) · [Troubleshooting](docs/en/42-troubleshooting.md)
+- [Updating a development VPS](deploy/vps/README.md)
 
-Le dépôt et les quatre composants sont sous [AGPL-3.0](LICENSE). Les dépendances tierces conservent leurs licences respectives.
+The repository and its four components are licensed under [AGPL-3.0](LICENSE). Third-party dependencies retain their own licenses.
