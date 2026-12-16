@@ -21,10 +21,12 @@ class ProductionRollbackTests(unittest.TestCase):
         self.assertIn("local original_status=$?", script)
         self.assertIn('exit "$original_status"', script)
         first_mutation = script.index('mutation_started="true"')
-        namespace_apply = script.index('apply_cluster_file "$rendered/base/namespace.yaml"')
+        namespace_apply = script.index(
+            'apply_cluster_file "$rendered/base/namespace.yaml"'
+        )
         self.assertLess(first_mutation, namespace_apply)
-        self.assertIn('delete ingress/ioarr', script)
-        self.assertIn('--for=delete ingress/ioarr', script)
+        self.assertIn("delete ingress/ioarr", script)
+        self.assertIn("--for=delete ingress/ioarr", script)
         self.assertIn("annotate_promotion_state failed", script)
         self.assertIn("production-rollback", script)
         self.assertIn('"$rollback_root/source"', script)
@@ -47,7 +49,9 @@ class ProductionRollbackTests(unittest.TestCase):
         self.assertIn('"ioarr.io/promotion-state=succeeded"', script)
         self.assertIn('"ioarr.io/previous-release=$previous_release"', script)
 
-    def test_rollback_wrapper_reuses_full_signed_deployer_without_schema_reverse(self) -> None:
+    def test_rollback_wrapper_reuses_full_signed_deployer_without_schema_reverse(
+        self,
+    ) -> None:
         assert_bash_script(self, ROLLBACK)
         script = ROLLBACK.read_text(encoding="utf-8")
         for argument in (

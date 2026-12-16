@@ -46,10 +46,10 @@ After building, start the preview server on port `4173`.
 npm run preview -- --host 127.0.0.1
 ```
 
-Run Selenium in a second terminal. GitHub Actions also checks types, tests and builds on pull requests and pushes to `main`.
+In a second terminal, activate your Python virtual environment and run Selenium. GitHub Actions also checks types, tests and builds on pull requests and pushes to `main`.
 
 ```bash
-python3 -m pip install -r requirements-e2e.txt
+python -m pip install -r requirements-e2e.txt
 npm run test:selenium
 ```
 

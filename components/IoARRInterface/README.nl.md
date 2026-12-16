@@ -46,10 +46,10 @@ Start na de build de voorbeeldserver op poort `4173`.
 npm run preview -- --host 127.0.0.1
 ```
 
-Voer Selenium uit in een tweede terminal. GitHub Actions controleert ook types, tests en builds bij pull requests en pushes naar `main`.
+Activeer in een tweede terminal de virtuele Python-omgeving en voer Selenium uit. GitHub Actions controleert ook types, tests en builds bij pull requests en pushes naar `main`.
 
 ```bash
-python3 -m pip install -r requirements-e2e.txt
+python -m pip install -r requirements-e2e.txt
 npm run test:selenium
 ```
 

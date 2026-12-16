@@ -920,8 +920,7 @@ class ManagementConsoleAppUnitTests(unittest.TestCase):
         }
         wrong_issuer = app.SimpleHttpResponse(
             HTTPStatus.OK,
-            b'{"active":true,"iss":"https://evil.test","aud":"ioarr",'
-            b'"groups":["ioarr-operators"]}',
+            b'{"active":true,"iss":"https://evil.test","aud":"ioarr","groups":["ioarr-operators"]}',
         )
         wrong_audience = app.SimpleHttpResponse(
             HTTPStatus.OK,

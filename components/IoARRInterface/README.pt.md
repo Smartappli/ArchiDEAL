@@ -46,10 +46,10 @@ Após a compilação, inicie o servidor de pré-visualização na porta `4173`.
 npm run preview -- --host 127.0.0.1
 ```
 
-Execute o Selenium noutro terminal. O GitHub Actions também verifica os tipos, os testes e a compilação nos pedidos de integração e nos envios para `main`.
+Noutro terminal, ative o ambiente virtual de Python e execute o Selenium. O GitHub Actions também verifica os tipos, os testes e a compilação nos pedidos de integração e nos envios para `main`.
 
 ```bash
-python3 -m pip install -r requirements-e2e.txt
+python -m pip install -r requirements-e2e.txt
 npm run test:selenium
 ```
 

@@ -162,7 +162,9 @@ class DeviceRegistryApiUnitTests(unittest.TestCase):
             ) as retire_device,
             running_console_server() as base_url,
         ):
-            with json_request(f"{base_url}/ioarriot/api/devices?status=active&limit=10") as response:
+            with json_request(
+                f"{base_url}/ioarriot/api/devices?status=active&limit=10"
+            ) as response:
                 listed = json.loads(response.read())
             self.assertEqual(listed["devices"][0]["device_id"], "field-01")
             list_devices.assert_called_once_with(

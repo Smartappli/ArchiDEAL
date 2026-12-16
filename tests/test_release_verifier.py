@@ -4,15 +4,14 @@ import hashlib
 import json
 import os
 import runpy
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 import yaml
-
 
 ROOT = Path(__file__).resolve().parents[1]
 VERIFY = ROOT / "deploy/kubernetes/verify-release.py"
@@ -21,15 +20,47 @@ EXAMPLE_VALUES = ROOT / "deploy/kubernetes/values.example.yaml"
 RELEASE_WORKFLOW = ROOT / ".github/workflows/release-images.yml"
 UPSTREAM_CONFIG = ROOT / "deploy/kubernetes/upstream-images.json"
 UPSTREAM_CONFIG_VALIDATOR = ROOT / "scripts/release-upstream-config.py"
-PROXY_HELP = "".join(f"      --{flag} value\n" for flag in (
-    "provider oidc-issuer-url oidc-groups-claim oidc-extra-audience allowed-group scope "
-    "code-challenge-method email-domain reverse-proxy upstream http-address metrics-address "
-    "redirect-url proxy-prefix skip-provider-button silence-ping-logging trusted-proxy-ip "
-    "skip-auth-route bearer-token-login-fallback extra-jwt-issuers session-store-type "
-    "skip-jwt-bearer-tokens pass-authorization-header set-authorization-header pass-access-token "
-    "set-xauthrequest pass-user-headers cookie-name cookie-path cookie-secure cookie-httponly "
-    "cookie-samesite cookie-refresh cookie-expire cookie-csrf-per-request cookie-csrf-expire"
-).split())
+PROXY_HELP = "".join(
+    f"      --{flag} value\n"
+    for flag in [
+        "provider",
+        "oidc-issuer-url",
+        "oidc-groups-claim",
+        "oidc-extra-audience",
+        "allowed-group",
+        "scope",
+        "code-challenge-method",
+        "email-domain",
+        "reverse-proxy",
+        "upstream",
+        "http-address",
+        "metrics-address",
+        "redirect-url",
+        "proxy-prefix",
+        "skip-provider-button",
+        "silence-ping-logging",
+        "trusted-proxy-ip",
+        "skip-auth-route",
+        "bearer-token-login-fallback",
+        "extra-jwt-issuers",
+        "session-store-type",
+        "skip-jwt-bearer-tokens",
+        "pass-authorization-header",
+        "set-authorization-header",
+        "pass-access-token",
+        "set-xauthrequest",
+        "pass-user-headers",
+        "cookie-name",
+        "cookie-path",
+        "cookie-secure",
+        "cookie-httponly",
+        "cookie-samesite",
+        "cookie-refresh",
+        "cookie-expire",
+        "cookie-csrf-per-request",
+        "cookie-csrf-expire",
+    ]
+)
 
 
 class ReleaseVerifierTests(unittest.TestCase):
@@ -516,7 +547,7 @@ class ReleaseVerifierTests(unittest.TestCase):
             fake_cosign = root / "cosign"
             fake_cosign.write_text(
                 "#!/bin/sh\n"
-                "printf '%s\\n' \"$*\" >> \"$COSIGN_LOG\"\n"
+                'printf \'%s\\n\' "$*" >> "$COSIGN_LOG"\n'
                 'exit "$COSIGN_EXIT"\n',
                 encoding="utf-8",
             )
@@ -586,7 +617,7 @@ class ReleaseVerifierTests(unittest.TestCase):
         )
 
     def test_verifies_all_evidence_and_first_party_attestations(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary_directory:
+        with tempfile.TemporaryDirectory(prefix="release with spaces ") as temporary_directory:
             fixture = self.build_release(Path(temporary_directory))
             result = self.verify(fixture)
             self.assertEqual(result.returncode, 0, result.stderr)
