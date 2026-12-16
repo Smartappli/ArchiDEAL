@@ -1,5 +1,7 @@
 # Backup and restore runbook
 
+[ArchiDEAL](../README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
+
 This runbook covers the Kubernetes production architecture in `deploy/kubernetes`. The
 application workloads are stateless; Kafka, MQTT, PostgreSQL, Valkey and etcd are external HA
 services owned by the platform team. Provider-specific commands must be kept in the restricted

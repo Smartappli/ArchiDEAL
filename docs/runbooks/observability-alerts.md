@@ -1,5 +1,7 @@
 # Observability alert runbook
 
+[ArchiDEAL](../README.md) · [Français](../fr/43-alerts.md) · [English](../en/43-alerts.md) · [Deutsch](../de/43-alerts.md) · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
+
 This runbook covers alerts shipped in `deploy/kubernetes/base/observability.yaml`. It does not
 cover provider-specific Kafka, PostgreSQL, certificate, backup or restore alerts; those remain in
 the restricted platform runbooks and are mandatory before production GO.

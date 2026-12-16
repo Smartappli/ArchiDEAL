@@ -1,5 +1,7 @@
 # Disaster recovery runbook
 
+[ArchiDEAL](../README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
+
 This runbook assumes the production topology defined in `deploy/kubernetes`: Kubernetes spans at
 least three zones, while PostgreSQL, Kafka, MQTT, Valkey and APISIX etcd are external HA services.
 The secondary region must be provisioned and tested before an incident; a Git repository is not a

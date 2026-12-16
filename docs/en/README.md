@@ -1,0 +1,66 @@
+# ArchiDEAL · User and training guide
+
+[![Component CI](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml) [![Architecture Smoke](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml) [![Security](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml) [![Production manifests](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml) [![Release images](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml)
+
+[![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](../../compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](../../compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](../../deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](../../components/DEALIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](../../components/DEALIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](../../LICENSE)
+
+[Français](../fr/README.md) · **English** · [Deutsch](../de/README.md) · [Nederlands](../nl/README.md) · [Español](../es/README.md) · [Português](../pt/README.md)
+
+[Interactive lab](../index.html#en/30-replay)
+
+ArchiDEAL connects MQTT devices to data services and a web interface. This guide follows a fictional station that sends a GPS position and a temperature. Trace a reading from the sensor to its retrieval from PostgreSQL.
+
+[GitHub Actions](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml?query=branch%3Amain) · For offline reading, select a successful run, download `ArchiDEAL-handbook`, extract the ZIP and open `index.html`.
+
+## Suggested paths
+
+- **First use** · Read the architecture chapter, start the compact stack and register a station. Allow extra time for the first image build.
+- **Integration** · Publish both readings, verify replay and investigate contract errors in DEALIoT.
+- **Operations** · Render Kubernetes resources locally, assign alerts and run the recovery workshop. All exercises use synthetic data.
+
+The language links at the top of each page open the same lesson. Run Bash blocks from the repository root unless told otherwise. Durations are estimates and exclude downloads.
+
+## Handbook
+
+- [Where does a temperature reading go?](01-architecture.md)
+- [Identity, validation and storage](02-contracts.md)
+- [Access, routes and isolation](03-access.md)
+- [Monitor from browser to PostgreSQL](04-operations.md)
+- [Prepare a release decision](05-production.md)
+- [Use the operator console](06-interface.md)
+
+## Guided tutorials
+
+- [First local session](10-start.md)
+- [Register a device without losing an edit](11-registry.md)
+- [Publish a location and a temperature](12-events.md)
+- [Retrieve an earlier object version](13-rustfs.md)
+- [Trace a Flink job to storage](14-stream.md)
+- [Inspect Kubernetes without deploying](15-render.md)
+- [Integrate a GPS source over HTTP](16-http.md)
+
+## Team workshops
+
+- [Workshop · Accept a field station](20-field.md)
+- [Workshop · Investigate a silent camera](21-streaming.md)
+- [Workshop · Decide when to resume service](22-recovery.md)
+
+## Lab exercises with solutions
+
+- [Lab 1 · How many readings?](30-replay.md)
+- [Lab 2 · Diagnose an edit conflict](31-revisions.md)
+- [Lab 3 · Restore a version](32-storage.md)
+- [Lab 4 · Calculate an error budget](33-budget.md)
+- [Lab 5 · Measure freshness](34-lag.md)
+- [Lab 6 · Select a recovery point](35-release.md)
+
+## Reference
+
+- [Settings, versions and commands](40-config.md)
+- [Backup and recovery](41-recovery.md)
+- [Troubleshoot by symptom](42-troubleshooting.md)
+- [Respond to the 25 Kubernetes alerts](43-alerts.md)
+
+## Technical sources
+
+[DEALIoT](../../components/DEALIoT/README.md) · [DEALHost](../../components/DEALHost/README.md) · [DEALData](../../components/DEALData/README.md) · [DEALInterface](../../components/DEALInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)

@@ -1,0 +1,66 @@
+# ArchiDEAL · Gebruikers- en opleidingsgids
+
+[![Component CI](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml) [![Architecture Smoke](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml) [![Security](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml) [![Production manifests](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml) [![Release images](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml)
+
+[![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](../../compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](../../compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](../../deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](../../components/DEALIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](../../components/DEALIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](../../LICENSE)
+
+[Français](../fr/README.md) · [English](../en/README.md) · [Deutsch](../de/README.md) · **Nederlands** · [Español](../es/README.md) · [Português](../pt/README.md)
+
+[Interactief lab](../index.html#nl/30-replay)
+
+ArchiDEAL koppelt MQTT-apparaten aan gegevensdiensten en een webinterface. In deze gids verstuurt een fictief meetstation een gps-positie en een temperatuur. Volg een meting van de sensor tot het uitlezen uit PostgreSQL.
+
+[GitHub Actions](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml?query=branch%3Amain) · Kies voor offline lezen een geslaagde uitvoering, download `ArchiDEAL-handbook`, pak het ZIP-bestand uit en open `index.html`.
+
+## Aanbevolen leertrajecten
+
+- **Eerste gebruik** · Lees het hoofdstuk over de architectuur, start de compacte omgeving en registreer een station. Reserveer extra tijd voor de eerste build.
+- **Integratie** · Publiceer beide metingen, controleer de herhaling en onderzoek contractfouten in DEALIoT.
+- **Beheer** · Genereer lokaal Kubernetes-manifesten, wijs meldingen toe en voer de herstelworkshop uit. Alle oefeningen gebruiken fictieve gegevens.
+
+De taallinks bovenaan openen dezelfde les. Voer Bash-blokken uit in de hoofdmap van de repository, tenzij anders vermeld. Tijden zijn schattingen zonder downloads.
+
+## Handboek
+
+- [Welke weg legt een temperatuurmeting af?](01-architecture.md)
+- [Identiteit, validatie en opslag](02-contracts.md)
+- [Toegang, routes en isolatie](03-access.md)
+- [Bewaking van browser tot PostgreSQL](04-operations.md)
+- [Een productiebesluit voorbereiden](05-production.md)
+- [De beheerconsole gebruiken](06-interface.md)
+
+## Stapsgewijze handleidingen
+
+- [Eerste lokale sessie](10-start.md)
+- [Een apparaat registreren zonder wijzigingen te verliezen](11-registry.md)
+- [Een positie en een temperatuur publiceren](12-events.md)
+- [Een eerdere objectversie terughalen](13-rustfs.md)
+- [Volg een Flink-taak tot de opslag](14-stream.md)
+- [Kubernetes onderzoeken zonder uitrol](15-render.md)
+- [Een gps-bron koppelen via HTTP](16-http.md)
+
+## Groepsworkshops
+
+- [Workshop · Een veldstation opleveren](20-field.md)
+- [Workshop · Onderzoek een stille camera](21-streaming.md)
+- [Workshop · Beslissen over dienstherstel](22-recovery.md)
+
+## Practica met oplossingen
+
+- [Practicum 1 · Hoeveel metingen?](30-replay.md)
+- [Practicum 2 · Een conflict herkennen](31-revisions.md)
+- [Practicum 3 · Een versie herstellen](32-storage.md)
+- [Practicum 4 · Een foutbudget berekenen](33-budget.md)
+- [Practicum 5 · Actualiteit meten](34-lag.md)
+- [Practicum 6 · Een herstelpunt kiezen](35-release.md)
+
+## Naslagwerk
+
+- [Instellingen, versies en opdrachten](40-config.md)
+- [Back-up en herstel](41-recovery.md)
+- [Problemen per symptoom oplossen](42-troubleshooting.md)
+- [Reageren op de 25 Kubernetes-meldingen](43-alerts.md)
+
+## Technische bronnen
+
+[DEALIoT](../../components/DEALIoT/README.md) · [DEALHost](../../components/DEALHost/README.md) · [DEALData](../../components/DEALData/README.md) · [DEALInterface](../../components/DEALInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)

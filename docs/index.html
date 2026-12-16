@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ArchiDEAL · Laboratoire</title>
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="lab-data.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <a id="skip" href="#exercise">Aller au contenu</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" id="home" href="fr/README.md"><span class="mark" aria-hidden="true">⌁</span> ArchiDEAL</a>
+      <label><span id="languageLabel">Langue</span>
+        <select id="lang">
+          <option value="fr">Français</option><option value="en">English</option>
+          <option value="de">Deutsch</option><option value="nl">Nederlands</option>
+          <option value="es">Español</option><option value="pt">Português</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <p id="kicker" class="eyebrow"></p>
+        <h1 id="title"></h1>
+        <p id="intro"></p>
+      </div>
+      <div class="score">
+        <b id="score" aria-live="polite"></b>
+        <progress id="progress" max="18" value="0"></progress>
+        <button id="save" type="button"></button>
+      </div>
+    </div>
+    <noscript>JavaScript · <a href="README.md">FR / EN / DE / NL / ES / PT</a></noscript>
+    <div class="layout">
+      <nav id="menu"></nav>
+      <article id="exercise" tabindex="-1">
+        <p id="position" class="eyebrow"></p>
+        <h2 id="heading"></h2>
+        <p id="scenario"></p>
+        <p id="goal"></p>
+        <form id="form">
+          <fieldset id="cases"></fieldset>
+          <button type="submit" class="primary" id="check"></button>
+        </form>
+        <div id="feedback" role="status"></div>
+        <div id="solution" hidden>
+          <h3 id="solutionTitle"></h3>
+          <p id="why"></p><p id="extra"></p>
+        </div>
+        <footer>
+          <a id="guide" href="fr/README.md"></a>
+          <button type="button" id="next"></button>
+        </footer>
+      </article>
+    </div>
+    <p id="privacy"></p>
+  </main>
+</body>
+</html>

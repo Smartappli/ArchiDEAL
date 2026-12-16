@@ -1,129 +1,75 @@
-# ArchiDEAL
+# ArchiDEAL · Du capteur à la donnée
 
-ArchiDEAL is the operational monorepo for the DEAL suite. It contains coordinated snapshots of
-DEALIoT, DEALHost, DEALData, and DEALInterface, a compact development stack, and a hardened
-Kubernetes production reference that keeps their communication contracts in one release boundary.
+[![Component CI](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml) [![Architecture Smoke](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml) [![Security](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml) [![Production manifests](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml) [![Release images](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml)
 
-> **Status:** `compose.yaml` remains development-only. The supported production target is the
-> operator-only, single-tenant Kubernetes baseline under `deploy/kubernetes`, with external HA
-> data services, TLS, OIDC, external secrets and digest-pinned images. A concrete environment is
-> not a GO until every gate in [docs/production-readiness.md](docs/production-readiness.md) has
-> recorded evidence.
+[![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](components/DEALIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](components/DEALIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](LICENSE)
 
-## Where to start
+Une station transmet sa position GPS et une température de **21,5 °C**. Sa connexion coupe et elle renvoie la position. **Combien de mesures doit-on retrouver dans PostgreSQL ?** [Essayez le premier TP](docs/fr/30-replay.md) ou [publiez les deux messages sur une pile locale](docs/fr/12-events.md).
 
-| What you want to do | Guide |
-| --- | --- |
-| Follow a sensor reading from ingestion to storage | [Architecture and component boundaries](docs/architecture.md) |
-| Run the integrated services on a development machine | [Local quick start](#quick-start) |
-| Assess a Kubernetes deployment | [Deployment guide](docs/deployment.md) and [production readiness criteria](docs/production-readiness.md) |
+ArchiDEAL réunit l’acquisition MQTT, le stockage des mesures, le catalogue des modules et l’interface des opérateurs. Les guides proposent sept tutoriels, trois ateliers d’une heure et six travaux pratiques corrigés dans chaque langue.
 
-## Repository layout
+| Guide · Handbook | 01 | 02 | 03 |
+| --- | --- | --- | --- |
+| [Français](docs/fr/README.md) | [Première visite](docs/fr/10-start.md) | [Atelier terrain](docs/fr/20-field.md) | [TP avec corrigé](docs/fr/30-replay.md) |
+| [English](docs/en/README.md) | [First visit](docs/en/10-start.md) | [Field workshop](docs/en/20-field.md) | [Worked lab](docs/en/30-replay.md) |
+| [Deutsch](docs/de/README.md) | [Einstieg](docs/de/10-start.md) | [Feldworkshop](docs/de/20-field.md) | [Übung mit Lösung](docs/de/30-replay.md) |
+| [Nederlands](docs/nl/README.md) | [Eerste bezoek](docs/nl/10-start.md) | [Veldworkshop](docs/nl/20-field.md) | [Uitgewerkt practicum](docs/nl/30-replay.md) |
+| [Español](docs/es/README.md) | [Primera visita](docs/es/10-start.md) | [Taller de campo](docs/es/20-field.md) | [Práctica resuelta](docs/es/30-replay.md) |
+| [Português](docs/pt/README.md) | [Primeira visita](docs/pt/10-start.md) | [Workshop de campo](docs/pt/20-field.md) | [Exercício resolvido](docs/pt/30-replay.md) |
 
-```text
-components/
-  DEALIoT/        MQTT ingestion, Kafka contracts, management console and full IoT platform
-  DEALHost/       module registry, discovery and APISIX route publication
-  DEALData/       Core, GPS and Sensor persistence services and Kafka consumers
-  DEALInterface/  same-origin React control plane
-deploy/apisix/    traditional APISIX configuration and idempotent route bootstrap
-deploy/kubernetes production renderer, base and multi-AZ production overlay
-docs/             architecture, deployment and migration decisions
-scripts/          environment bootstrap, validation and end-to-end smoke test
-compose.yaml      compact integration stack
-sources.lock.json imported source revisions
-```
+## Commencer sans installation
 
-The source repositories remain the historical provenance for commits made before this migration.
-The exact imported revisions are recorded in `sources.lock.json`; new coordinated work should be
-made in ArchiDEAL after the migration pull request is accepted.
+**[Télécharger le manuel HTML dans GitHub Actions](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml?query=branch%3Amain)** · Ouvrez la dernière exécution réussie de « Component CI », puis téléchargez l’archive `ArchiDEAL-handbook` dans les artefacts. Décompressez-la et ouvrez `index.html`. Le manuel contient les six langues, les schémas et le laboratoire. GitHub peut demander une connexion pour le téléchargement.
 
-## Communication path
+Ouvrez [`docs/index.html`](docs/index.html) dans un navigateur depuis une copie locale du dépôt. Le laboratoire fonctionne hors ligne. Résolvez les 18 cas, changez de langue sans perdre vos réponses et téléchargez votre carnet Markdown avant de fermer l’onglet. Sur GitHub, les [fiches des exercices](docs/README.md) restent lisibles sans JavaScript.
+
+## Choisir son environnement
 
 ```mermaid
 flowchart LR
-  MQTT["MQTT test event"] --> Bridge["DEALIoT bridge"]
-  Bridge -->|raw.gps / raw.sensor| Kafka["Kafka"]
-  Kafka --> Consumers["DEALData consumers"]
-  Consumers --> Data["DEALData APIs"]
-  UI["DEALInterface"] --> Gateway["APISIX"]
-  Gateway --> Host["DEALHost"]
-  Gateway --> IoT["DEALIoT console"]
-  Gateway --> Data
+  D["Station B17"] --> M[VerneMQ] --> B[DEALIoT]
+  B --> K[Kafka] --> C[DEALData] --> P[(PostgreSQL 19)]
+  O["Opérateur"] --> G[APISIX]
+  G --> U[DEALInterface]
+  G --> H[DEALHost]
+  G --> R["Registre DEALIoT"]
+  G --> C
 ```
 
-Only APISIX is published to the host. Prefixes are removed before forwarding, so the browser uses a
-single origin while each backend receives its native path. DEALHost and the bootstrap job both use
-the APISIX Admin API in traditional/etcd mode.
+| Besoin | Environnement et résultat |
+| --- | --- |
+| [Suivre une mesure](docs/fr/10-start.md) | **A · Pile compacte** dans [compose.yaml](compose.yaml). Accéder aux quatre composants via APISIX et vérifier la persistance GPS et Sensor. |
+| [Traiter un flux](docs/fr/14-stream.md) | **B · DEALIoT** dans [components/DEALIoT](components/DEALIoT/README.md). Suivre les événements Kafka, lire les rejets et vérifier les points de contrôle de Flink dans [RustFS](docs/fr/13-rustfs.md). |
+| [Étudier la cible de production](docs/fr/15-render.md) | **C · Kubernetes** dans [deploy/kubernetes](deploy/kubernetes/README.md). Générer les manifestes, inspecter les frontières réseau et préparer les preuves de reprise. |
 
-## Quick start
+## Première exécution locale
 
-Prerequisites: Docker Engine with Compose v2, Python 3.12 or newer, OpenSSL, and enough resources to
-build the Rust and Python images.
+Depuis la racine du dépôt, avec Bash, Docker Compose v2 ou ultérieur, Python 3.12 ou ultérieur, PyYAML, Make et OpenSSL. Consultez le [pas à pas](docs/fr/10-start.md) pour préparer l’environnement Python. Le script de démarrage conserve tout fichier `.env` existant.
 
 ```bash
-make bootstrap
+test -f .env || make bootstrap
+make config
 make validate
 make up
+make ps
 make smoke
 ```
 
-Open `http://127.0.0.1:8080`. Change `ARCHIDEAL_HTTP_PORT` in `.env` if necessary.
-
-The compact stack stores DEALIoT device configuration in its dedicated
-`dealiot-registry-db` volume and applies schema migrations before starting the console. Existing
-installations whose `.env` predates the registry must add a new random credential before running
-Compose again:
+Ouvrez [l’interface locale](http://127.0.0.1:8080/). Le port est défini par `ARCHIDEAL_HTTP_PORT` dans `.env`. Le test vérifie les révisions d’un appareil, le rejet des écritures périmées, la lecture autorisée des mesures et le rejeu GPS. La dernière ligne doit contenir `ArchiDEAL end-to-end smoke test passed`.
 
 ```bash
-printf '\nDEALIOT_REGISTRY_DATABASE_PASSWORD=%s\n' "$(openssl rand -hex 32)" >>.env
-chmod 600 .env
-```
-
-Do not rerun `make bootstrap` over an existing `.env`; the bootstrap script intentionally refuses
-to overwrite existing credentials.
-
-The smoke test first registers, updates and retires a device through APISIX, including a stale-ETag
-write that must return `412`, to validate the DEALIoT PostgreSQL migration, persistence and
-concurrency contract. It then publishes GPS and sensor messages over MQTT, waits for the DEALIoT
-bridge to place them on Kafka, verifies DEALData persistence through APISIX, and replays one message
-to confirm idempotency. Each local DEALData service verifies that the gateway rejects anonymous
-reads, then reads its own event list through APISIX using a three-minute Django session for a
-temporary staff account with an unusable password. The check removes the session and account
-after each read. Production checks use the operator's OIDC bearer.
-
-```bash
-make ps
 make logs
+# Ctrl+C
 make down
 ```
 
-`make down` preserves volumes. Remove volumes manually only when their data is no longer needed.
+Les volumes persistent après l’arrêt. La pile compacte est destinée au développement. La cible Kubernetes est privée, réservée aux opérateurs d’une organisation et conditionnée aux [critères de mise en service](docs/production-readiness.md). L’image TimescaleDB de la pile B utilise un instantané de développement pour PostgreSQL 19.
 
-## What the monorepo fixes
+## Aller plus loin
 
-- one compatibility change can update producer, consumer, route and UI contracts atomically;
-- the integration stack has no host-port collision and publishes only APISIX;
-- service DNS and networks are explicit;
-- APISIX uses one coherent traditional/etcd mode with path-prefix rewriting;
-- DEALInterface is built and served as a production-style static container behind the same origin;
-- DEALData consumers can be configured for Kafka PLAINTEXT, SSL, SASL_PLAINTEXT or SASL_SSL;
-- PostgreSQL 19.0 backs the registry, DEALData services and local DEALIoT cluster.
-  DEALIoT builds a development snapshot of TimescaleDB for PostgreSQL 19.
-- DEALIoT uses Flink and PyFlink 2.2.2 with Kafka connector 5.1.0-2.2;
-- root CI replaces the inactive nested repository workflows for coordinated changes.
+- [Manuel, tutoriels, ateliers et procédures techniques](docs/README.md)
+- [Contrats et responsabilités](docs/architecture.md) · [Origine des composants](sources.lock.json) · [Validation des versions](docs/supply-chain.md)
+- [Supervision](docs/fr/04-operations.md) · [Reprise](docs/fr/41-recovery.md) · [Dépannage](docs/fr/42-troubleshooting.md)
+- [Mise à jour d’un VPS de développement](deploy/vps/README.md)
 
-See [docs/architecture.md](docs/architecture.md), [docs/deployment.md](docs/deployment.md),
-[docs/supply-chain.md](docs/supply-chain.md), and
-[docs/production-readiness.md](docs/production-readiness.md) before changing ownership or release
-processes. The production overlay includes Prometheus Operator discovery and alert rules; its
-measured indicators and deliberate coverage gaps are tracked in [docs/slo.md](docs/slo.md), with
-actions in [the observability runbook](docs/runbooks/observability-alerts.md).
-
-A guarded [cron update wrapper](deploy/vps/README.md) is available for the development/integration
-Compose stack on a single-node VPS. It does not replace the signed Kubernetes production flow.
-
-## Licensing
-
-The root repository and all four imported components are licensed under AGPL-3.0. Component license
-files are retained for traceability. Third-party dependencies retain their respective licenses. [Root license](LICENSE)
+Le dépôt et les quatre composants sont sous [AGPL-3.0](LICENSE). Les dépendances tierces conservent leurs licences respectives.

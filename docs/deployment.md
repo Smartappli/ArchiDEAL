@@ -1,5 +1,7 @@
 # Deployment guide
 
+[ArchiDEAL](README.md) · [Français](fr/10-start.md) · [English](en/10-start.md) · [Deutsch](de/10-start.md) · [Nederlands](nl/10-start.md) · [Español](es/10-start.md) · [Português](pt/10-start.md)
+
 ## Development and integration
 
 Requirements:

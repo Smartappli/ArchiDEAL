@@ -1,5 +1,7 @@
 # Production supply-chain contract
 
+[ArchiDEAL](README.md) · [Français](fr/05-production.md) · [English](en/05-production.md) · [Deutsch](de/05-production.md) · [Nederlands](nl/05-production.md) · [Español](es/05-production.md) · [Português](pt/05-production.md)
+
 ArchiDEAL builds and signs all ten images in the Kubernetes values file, including the APISIX
 gateway and OAuth2 Proxy. Production promotion verifies their immutable digests against one signed release.
 

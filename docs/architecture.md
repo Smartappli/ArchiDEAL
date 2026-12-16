@@ -1,5 +1,7 @@
 # ArchiDEAL architecture
 
+[ArchiDEAL](README.md) · [Français](fr/01-architecture.md) · [English](en/01-architecture.md) · [Deutsch](de/01-architecture.md) · [Nederlands](nl/01-architecture.md) · [Español](es/01-architecture.md) · [Português](pt/01-architecture.md)
+
 ## Scope
 
 ArchiDEAL brings the four operational DEAL repositories into one change boundary. The component

@@ -1,5 +1,7 @@
 # Production readiness contract
 
+[ArchiDEAL](README.md) · [Français](fr/05-production.md) · [English](en/05-production.md) · [Deutsch](de/05-production.md) · [Nederlands](nl/05-production.md) · [Español](es/05-production.md) · [Português](pt/05-production.md)
+
 ## Supported profile
 
 ArchiDEAL supports one production reference: Kubernetes across at least three failure zones, for a

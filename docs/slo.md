@@ -1,5 +1,7 @@
 # ArchiDEAL service-level objectives
 
+[ArchiDEAL](README.md) · [Français](fr/04-operations.md) · [English](en/04-operations.md) · [Deutsch](de/04-operations.md) · [Nederlands](nl/04-operations.md) · [Español](es/04-operations.md) · [Português](pt/04-operations.md)
+
 This document is the production reliability contract for the unified ArchiDEAL request and event
 paths. It defines targets and the telemetry required to prove them; it does not claim that a target
 is currently met. A production rollout remains blocked while an indicator has no queryable metric,

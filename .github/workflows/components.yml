@@ -55,7 +55,28 @@ jobs:
       - run: python -m pip install --upgrade PyYAML
       - run: python -m unittest discover -s tests -p "test_*.py" -v
       - run: python scripts/validate-monorepo.py
+      - name: Check handbook translations, links and practice results
+        run: python scripts/check-docs.py
       - run: cp .env.example .env && docker compose --env-file .env config --quiet
+
+  documentation:
+    name: Offline handbook
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.x
+      - run: npm ci --prefix scripts/docs-tools --ignore-scripts
+      - name: Render translated pages and Mermaid diagrams
+        run: |
+          export BROWSER_PATH="$(command -v google-chrome)"
+          node scripts/build-handbook.cjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ArchiDEAL-handbook
+          path: build/ArchiDEAL/
+          if-no-files-found: error
 
   dealiot:
     name: DEALIoT contracts and deployment tests
