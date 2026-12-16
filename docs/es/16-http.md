@@ -1,17 +1,17 @@
 # Integrar una fuente GPS por HTTP
 
-[ArchiDEAL](README.md) · [Français](../fr/16-http.md) · [English](../en/16-http.md) · [Deutsch](../de/16-http.md) · [Nederlands](../nl/16-http.md) · **Español** · [Português](../pt/16-http.md)
+[IoARR](README.md) · [Français](../fr/16-http.md) · [English](../en/16-http.md) · [Deutsch](../de/16-http.md) · [Nederlands](../nl/16-http.md) · **Español** · [Português](../pt/16-http.md)
 
-**A · 10 min** — Un colector dispone de posiciones decodificadas. Envía una a DEALData mediante APISIX. La prueba guarda una posición ficticia en el volumen GPS local. Comprueba antes las rutas según la primera sesión.
+**A · 10 min** — Un colector dispone de posiciones decodificadas. Envía una a IoARRData mediante APISIX. La prueba guarda una posición ficticia en el volumen GPS local. Comprueba antes las rutas según la primera sesión.
 
 ## 1. Elige el contrato
 
 | POST | Campos específicos |
 | --- | --- |
-| `/dealdata/gps/api/ingest/wildfi/gps/` | `latitude`, `longitude` |
-| `/dealdata/sensor/api/ingest/wildfi/sensor/` | `payload` (JSON) |
+| `/ioarrdata/gps/api/ingest/wildfi/gps/` | `latitude`, `longitude` |
+| `/ioarrdata/sensor/api/ingest/wildfi/sensor/` | `payload` (JSON) |
 
-Ambas rutas requieren `device_id` y `timestamp` ISO 8601. Usa la cabecera `X-DEALDATA-INGEST-TOKEN` para la ingesta. El token no autoriza listar eventos ni administrar metadatos.
+Ambas rutas requieren `device_id` y `timestamp` ISO 8601. Usa la cabecera `X-IOARRDATA-INGEST-TOKEN` para la ingesta. El token no autoriza listar eventos ni administrar metadatos.
 
 ## 2. Simula un reintento
 
@@ -24,18 +24,18 @@ from datetime import datetime, timezone
 import json, os, uuid
 from urllib.request import Request, urlopen
 
-url = ("http://127.0.0.1:" + os.environ["ARCHIDEAL_HTTP_PORT"]
-       + "/dealdata/gps/api/ingest/wildfi/gps/")
+url = ("http://127.0.0.1:" + os.environ["IOARR_HTTP_PORT"]
+       + "/ioarrdata/gps/api/ingest/wildfi/gps/")
 uid = uuid.uuid4().hex
 device = "lab-" + uid
 payload = {
-    "device_id": device, "source": "archideal-lab", "event_id": "gps-" + uid,
+    "device_id": device, "source": "ioarr-lab", "event_id": "gps-" + uid,
     "timestamp": datetime.now(timezone.utc).isoformat(),
     "mqtt_topic": f"wildfi/{device}/gps",
     "latitude": 50.6333, "longitude": 5.5667, "payload": {"fix": 3},
 }
 headers = {"Content-Type": "application/json",
-           "X-DEALDATA-INGEST-TOKEN": os.environ["DEALDATA_INGEST_TOKEN"]}
+           "X-IOARRDATA-INGEST-TOKEN": os.environ["IOARRDATA_INGEST_TOKEN"]}
 body = json.dumps(payload).encode()
 for expected in [(201, False), (200, True)]:
     with urlopen(Request(url, data=body, headers=headers), timeout=15) as result:
@@ -53,7 +53,7 @@ PY
 sequenceDiagram
     participant P as Colector
     participant A as APISIX
-    participant D as DEALData
+    participant D as IoARRData
     P->>A: POST gps
     A->>D: event_id
     D-->>P: 201 duplicate=false
@@ -68,4 +68,4 @@ Ambos identificadores deben coincidir. Ejecutar el bloque completo crea otro ide
 
 ---
 
-← [Inspeccionar Kubernetes sin desplegar](15-render.md) · [ArchiDEAL](README.md) · [Taller · Validar una estación de campo](20-field.md) →
+← [Inspeccionar Kubernetes sin desplegar](15-render.md) · [IoARR](README.md) · [Taller · Validar una estación de campo](20-field.md) →

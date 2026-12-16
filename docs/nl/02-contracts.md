@@ -1,6 +1,6 @@
 # Identiteit, validatie en opslag
 
-[ArchiDEAL](README.md) · [Français](../fr/02-contracts.md) · [English](../en/02-contracts.md) · [Deutsch](../de/02-contracts.md) · **Nederlands** · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
+[IoARR](README.md) · [Français](../fr/02-contracts.md) · [English](../en/02-contracts.md) · [Deutsch](../de/02-contracts.md) · **Nederlands** · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
 
 ## Identificatie en koppeling
 
@@ -16,9 +16,9 @@
 ```mermaid
 sequenceDiagram
     participant M as MQTT
-    participant B as DEALIoT
+    participant B as IoARRIoT
     participant K as Kafka
-    participant C as DEALData
+    participant C as IoARRData
     M->>B: PUBLISH QoS 1
     B->>K: raw.gps / raw.sensor
     K-->>B: Kafka-bevestiging
@@ -28,12 +28,12 @@ sequenceDiagram
     C-->>K: Offset vastleggen
 ```
 
-De brug koppelt `message_id` aan een apparaat en topic. Uitval na de Kafka-bevestiging kan herlevering veroorzaken. DEALData controleert eerst `source + event_id` en daarna de hash van de genormaliseerde inhoud. HTTP en Kafka delen de schrijflogica.
+De brug koppelt `message_id` aan een apparaat en topic. Uitval na de Kafka-bevestiging kan herlevering veroorzaken. IoARRData controleert eerst `source + event_id` en daarna de hash van de genormaliseerde inhoud. HTTP en Kafka delen de schrijflogica.
 
 ## Diagnose per laag
 
-- `raw.gps` → `/dealdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
-- `raw.sensor` → `/dealdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
+- `raw.gps` → `/ioarrdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
+- `raw.sensor` → `/ioarrdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
 - `dlq.events` → `errors`, `mqtt_topic`, `device_id`
 
 Noteer bij afgewezen berichten de ontbrekende velden en schemaversie. Reproduceer de fout met testgegevens. Geef een nieuwe meting een nieuwe bron-ID. Hergebruik het oorspronkelijke bericht bij herhaling.
@@ -42,4 +42,4 @@ Noteer bij afgewezen berichten de ontbrekende velden en schemaversie. Reproducee
 
 ---
 
-← [Welke weg legt een temperatuurmeting af?](01-architecture.md) · [ArchiDEAL](README.md) · [Toegang, routes en isolatie](03-access.md) →
+← [Welke weg legt een temperatuurmeting af?](01-architecture.md) · [IoARR](README.md) · [Toegang, routes en isolatie](03-access.md) →

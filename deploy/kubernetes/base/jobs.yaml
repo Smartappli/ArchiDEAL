@@ -1,12 +1,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: dealhost-migrate-${RELEASE_ID}
+  name: ioarrhost-migrate-${RELEASE_ID}
   labels:
-    app.kubernetes.io/name: dealhost-migrate
+    app.kubernetes.io/name: ioarrhost-migrate
     app.kubernetes.io/component: migration
-    app.kubernetes.io/part-of: archideal
-    archideal.io/release: "${RELEASE_ID}"
+    app.kubernetes.io/part-of: ioarr
+    ioarr.io/release: "${RELEASE_ID}"
 spec:
   backoffLimit: 1
   activeDeadlineSeconds: 900
@@ -14,15 +14,15 @@ spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealhost-migrate
+        app.kubernetes.io/name: ioarrhost-migrate
         app.kubernetes.io/component: migration
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
       restartPolicy: Never
-      serviceAccountName: archideal-migrations
+      serviceAccountName: ioarr-migrations
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          image: "${IMAGE_DEALHOST}"
+          image: "${IMAGE_IOARRHOST}"
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-ec"]
           args:
@@ -40,15 +40,15 @@ spec:
               python manage.py provision_runtime_environment
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: DJANGO_SETTINGS_MODULE
-              value: dealhost.settings.migration
-            - name: DEALHOST_DATABASE_PASSWORD
+              value: ioarrhost.settings.migration
+            - name: IOARRHOST_DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-database-password
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-database-password
           resources:
             requests:
               cpu: 100m
@@ -64,14 +64,14 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
@@ -81,12 +81,12 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: dealiot-registry-mig-${RELEASE_ID}
+  name: ioarriot-registry-mig-${RELEASE_ID}
   labels:
-    app.kubernetes.io/name: dealiot-registry-migrate
+    app.kubernetes.io/name: ioarriot-registry-migrate
     app.kubernetes.io/component: migration
-    app.kubernetes.io/part-of: archideal
-    archideal.io/release: "${RELEASE_ID}"
+    app.kubernetes.io/part-of: ioarr
+    ioarr.io/release: "${RELEASE_ID}"
 spec:
   backoffLimit: 1
   activeDeadlineSeconds: 900
@@ -94,16 +94,16 @@ spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealiot-registry-migrate
+        app.kubernetes.io/name: ioarriot-registry-migrate
         app.kubernetes.io/component: migration
-        app.kubernetes.io/part-of: archideal
-        archideal.io/release: "${RELEASE_ID}"
+        app.kubernetes.io/part-of: ioarr
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
       restartPolicy: Never
-      serviceAccountName: archideal-migrations
+      serviceAccountName: ioarr-migrations
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -113,22 +113,22 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          image: "${IMAGE_DEALIOT_CONSOLE}"
+          image: "${IMAGE_IOARRIOT_CONSOLE}"
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "management_console.migrate"]
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
-            - name: DEALIOT_REGISTRY_DATABASE_USER
-              value: dealiot_registry_migrator
-            - name: DEALIOT_REGISTRY_RUNTIME_DATABASE_USER
-              value: dealiot_registry_app
-            - name: DEALIOT_REGISTRY_DATABASE_PASSWORD
+            - name: IOARRIOT_REGISTRY_DATABASE_USER
+              value: ioarriot_registry_migrator
+            - name: IOARRIOT_REGISTRY_RUNTIME_DATABASE_USER
+              value: ioarriot_registry_app
+            - name: IOARRIOT_REGISTRY_DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealiot-registry-migration-database-password
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarriot-registry-migration-database-password
           resources:
             requests:
               cpu: 50m
@@ -146,14 +146,14 @@ spec:
             runAsGroup: 10001
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
@@ -163,12 +163,12 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: dealdata-core-migrate-${RELEASE_ID}
+  name: ioarrdata-core-migrate-${RELEASE_ID}
   labels:
-    app.kubernetes.io/name: dealdata-core-migrate
+    app.kubernetes.io/name: ioarrdata-core-migrate
     app.kubernetes.io/component: migration
-    app.kubernetes.io/part-of: archideal
-    archideal.io/release: "${RELEASE_ID}"
+    app.kubernetes.io/part-of: ioarr
+    ioarr.io/release: "${RELEASE_ID}"
 spec:
   backoffLimit: 1
   activeDeadlineSeconds: 900
@@ -176,15 +176,15 @@ spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealdata-core-migrate
+        app.kubernetes.io/name: ioarrdata-core-migrate
         app.kubernetes.io/component: migration
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
       restartPolicy: Never
-      serviceAccountName: archideal-migrations
+      serviceAccountName: ioarr-migrations
       automountServiceAccountToken: false
       securityContext: &job-pod-security
         runAsNonRoot: true
@@ -194,40 +194,40 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          image: "${IMAGE_DEALDATA_CORE}"
+          image: "${IMAGE_IOARRDATA_CORE}"
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-ec"]
           args:
             - python manage.py check --deploy && python manage.py migrate --noinput
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-core-django-secret-key
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-core-django-secret-key
             - name: DATABASE_HOST
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_CORE_DATABASE_HOST
+                  name: ioarr-runtime
+                  key: IOARRDATA_CORE_DATABASE_HOST
             - name: DATABASE_NAME
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_CORE_DATABASE_NAME
+                  name: ioarr-runtime
+                  key: IOARRDATA_CORE_DATABASE_NAME
             - name: DATABASE_USER
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_CORE_DATABASE_USER
+                  name: ioarr-runtime
+                  key: IOARRDATA_CORE_DATABASE_USER
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-core-database-password
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-core-database-password
           resources: &migration-resources
             requests:
               cpu: 100m
@@ -245,14 +245,14 @@ spec:
             runAsGroup: 10001
           volumeMounts: &migration-mounts
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes: &migration-volumes
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
@@ -262,12 +262,12 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: dealdata-gps-migrate-${RELEASE_ID}
+  name: ioarrdata-gps-migrate-${RELEASE_ID}
   labels:
-    app.kubernetes.io/name: dealdata-gps-migrate
+    app.kubernetes.io/name: ioarrdata-gps-migrate
     app.kubernetes.io/component: migration
-    app.kubernetes.io/part-of: archideal
-    archideal.io/release: "${RELEASE_ID}"
+    app.kubernetes.io/part-of: ioarr
+    ioarr.io/release: "${RELEASE_ID}"
 spec:
   backoffLimit: 1
   activeDeadlineSeconds: 900
@@ -275,15 +275,15 @@ spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealdata-gps-migrate
+        app.kubernetes.io/name: ioarrdata-gps-migrate
         app.kubernetes.io/component: migration
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
       restartPolicy: Never
-      serviceAccountName: archideal-migrations
+      serviceAccountName: ioarr-migrations
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -293,45 +293,45 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          image: "${IMAGE_DEALDATA_GPS}"
+          image: "${IMAGE_IOARRDATA_GPS}"
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-ec"]
           args:
             - python manage.py check --deploy && python manage.py migrate --noinput
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-gps-django-secret-key
-            - name: DEALDATA_INGEST_TOKEN
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-gps-django-secret-key
+            - name: IOARRDATA_INGEST_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-ingest-token
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-ingest-token
             - name: DATABASE_HOST
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_GPS_DATABASE_HOST
+                  name: ioarr-runtime
+                  key: IOARRDATA_GPS_DATABASE_HOST
             - name: DATABASE_NAME
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_GPS_DATABASE_NAME
+                  name: ioarr-runtime
+                  key: IOARRDATA_GPS_DATABASE_NAME
             - name: DATABASE_USER
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_GPS_DATABASE_USER
+                  name: ioarr-runtime
+                  key: IOARRDATA_GPS_DATABASE_USER
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-gps-database-password
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-gps-database-password
           resources:
             requests:
               cpu: 100m
@@ -349,14 +349,14 @@ spec:
             runAsGroup: 10001
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
@@ -366,12 +366,12 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: dealdata-sensor-migrate-${RELEASE_ID}
+  name: ioarrdata-sensor-migrate-${RELEASE_ID}
   labels:
-    app.kubernetes.io/name: dealdata-sensor-migrate
+    app.kubernetes.io/name: ioarrdata-sensor-migrate
     app.kubernetes.io/component: migration
-    app.kubernetes.io/part-of: archideal
-    archideal.io/release: "${RELEASE_ID}"
+    app.kubernetes.io/part-of: ioarr
+    ioarr.io/release: "${RELEASE_ID}"
 spec:
   backoffLimit: 1
   activeDeadlineSeconds: 900
@@ -379,15 +379,15 @@ spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealdata-sensor-migrate
+        app.kubernetes.io/name: ioarrdata-sensor-migrate
         app.kubernetes.io/component: migration
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
       restartPolicy: Never
-      serviceAccountName: archideal-migrations
+      serviceAccountName: ioarr-migrations
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -397,45 +397,45 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          image: "${IMAGE_DEALDATA_SENSOR}"
+          image: "${IMAGE_IOARRDATA_SENSOR}"
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-ec"]
           args:
             - python manage.py check --deploy && python manage.py migrate --noinput
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-sensor-django-secret-key
-            - name: DEALDATA_INGEST_TOKEN
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-sensor-django-secret-key
+            - name: IOARRDATA_INGEST_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-ingest-token
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-ingest-token
             - name: DATABASE_HOST
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_SENSOR_DATABASE_HOST
+                  name: ioarr-runtime
+                  key: IOARRDATA_SENSOR_DATABASE_HOST
             - name: DATABASE_NAME
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_SENSOR_DATABASE_NAME
+                  name: ioarr-runtime
+                  key: IOARRDATA_SENSOR_DATABASE_NAME
             - name: DATABASE_USER
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_SENSOR_DATABASE_USER
+                  name: ioarr-runtime
+                  key: IOARRDATA_SENSOR_DATABASE_USER
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-sensor-database-password
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-sensor-database-password
           resources:
             requests:
               cpu: 100m
@@ -453,14 +453,14 @@ spec:
             runAsGroup: 10001
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt

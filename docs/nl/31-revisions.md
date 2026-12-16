@@ -1,6 +1,6 @@
 # Practicum 2 · Een conflict herkennen
 
-[ArchiDEAL](README.md) · [Français](../fr/31-revisions.md) · [English](../en/31-revisions.md) · [Deutsch](../de/31-revisions.md) · **Nederlands** · [Español](../es/31-revisions.md) · [Português](../pt/31-revisions.md)
+[IoARR](README.md) · [Français](../fr/31-revisions.md) · [English](../en/31-revisions.md) · [Deutsch](../de/31-revisions.md) · **Nederlands** · [Español](../es/31-revisions.md) · [Português](../pt/31-revisions.md)
 
 [Interactief lab](../index.html#nl/31-revisions)
 
@@ -39,4 +39,4 @@ Schrijf een melding. Stel voor het record opnieuw te laden vóór het samenvoege
 
 ---
 
-← [Practicum 1 · Hoeveel metingen?](30-replay.md) · [ArchiDEAL](README.md) · [Practicum 3 · Een versie herstellen](32-storage.md) →
+← [Practicum 1 · Hoeveel metingen?](30-replay.md) · [IoARR](README.md) · [Practicum 3 · Een versie herstellen](32-storage.md) →

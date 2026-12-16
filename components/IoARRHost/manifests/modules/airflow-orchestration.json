@@ -1,0 +1,16 @@
+{
+  "name": "IoARRIoT Airflow Orchestration",
+  "slug": "airflow-orchestration",
+  "image": "ghcr.io/smartappli/ioarriot-orchestration:local-placeholder",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": "components/IoARRIoT/airflow",
+  "deployment_target": "kubernetes",
+  "public_path": "/ioarriot/airflow",
+  "upstream_host": "airflow-apiserver",
+  "upstream_port": 8080,
+  "healthcheck_path": "/api/v2/monitor/health",
+  "production_ready": false,
+  "enabled": true
+}

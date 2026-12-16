@@ -1,6 +1,6 @@
 # Publish a location and a temperature
 
-[ArchiDEAL](README.md) · [Français](../fr/12-events.md) · **English** · [Deutsch](../de/12-events.md) · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
+[IoARR](README.md) · [Français](../fr/12-events.md) · **English** · [Deutsch](../de/12-events.md) · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
 
 **A · 20 min** — Start the compact stack. Review `.env` before loading it. Work on a private test machine with Bash tracing `set -x` disabled. The local MQTT client uses the demo password.
 
@@ -39,7 +39,7 @@ flowchart TD
 
 ```bash
 check_lab() {
-  docker compose exec -T "dealdata-$1" python - \
+  docker compose exec -T "ioarrdata-$1" python - \
     --compose-event-layer "$1" --device-id "$id" < scripts/check-architecture.py
 }
 check_lab gps
@@ -61,4 +61,4 @@ Keep `id`, `stamp` and `gps` intact. The check should find one position. Repeati
 
 ---
 
-← [Register a device without losing an edit](11-registry.md) · [ArchiDEAL](README.md) · [Retrieve an earlier object version](13-rustfs.md) →
+← [Register a device without losing an edit](11-registry.md) · [IoARR](README.md) · [Retrieve an earlier object version](13-rustfs.md) →

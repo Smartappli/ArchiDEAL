@@ -1,21 +1,21 @@
 # Parámetros, versiones y comandos
 
-[ArchiDEAL](README.md) · [Français](../fr/40-config.md) · [English](../en/40-config.md) · [Deutsch](../de/40-config.md) · [Nederlands](../nl/40-config.md) · **Español** · [Português](../pt/40-config.md)
+[IoARR](README.md) · [Français](../fr/40-config.md) · [English](../en/40-config.md) · [Deutsch](../de/40-config.md) · [Nederlands](../nl/40-config.md) · **Español** · [Português](../pt/40-config.md)
 
 ## A · `.env`
 
 | Variable | Uso |
 | --- | --- |
-| `ARCHIDEAL_HTTP_PORT` | Puerto local APISIX, por defecto 8080 |
-| `ARCHIDEAL_IMAGE_TAG` | Etiqueta de compilación local |
+| `IOARR_HTTP_PORT` | Puerto local APISIX, por defecto 8080 |
+| `IOARR_IMAGE_TAG` | Etiqueta de compilación local |
 | `APISIX_ADMIN_KEY` | Inicio y publicación de rutas |
 | `VERNEMQ_DISTRIBUTED_COOKIE`, `VERNEMQ_ADMIN_PASSWORD` | Identidad interna y cliente MQTT de prueba |
-| `DEALIOT_REGISTRY_DATABASE_PASSWORD` | Base de datos del registro |
+| `IOARRIOT_REGISTRY_DATABASE_PASSWORD` | Base de datos del registro |
 | `CORE_`, `GPS_`, `SENSOR_` | Cada servicio tiene sus propios `DATABASE_PASSWORD` y `DJANGO_SECRET_KEY` |
-| `DEALDATA_INGEST_TOKEN` | Ingesta HTTP automática |
-| `DEALHOST_API_TOKENS`, `DEALHOST_ADMIN_API_TOKENS` | Separar servicio y administración |
+| `IOARRDATA_INGEST_TOKEN` | Ingesta HTTP automática |
+| `IOARRHOST_API_TOKENS`, `IOARRHOST_ADMIN_API_TOKENS` | Separar servicio y administración |
 
-## B · `components/DEALIoT/.env`
+## B · `components/IoARRIoT/.env`
 
 | Variable | Función |
 | --- | --- |
@@ -31,8 +31,8 @@
 | --- | --- | --- |
 | A | Kafka 4.4.0 · VerneMQ 2.2.1 · PostgreSQL 19.0 · Valkey 9.2.2 · NATS 2.15.3 | `compose.yaml` |
 | A / C | APISIX 3.21.0 · Wolfi · SAML 0.2.7 | `deploy/apisix-runtime/Dockerfile` |
-| B | RustFS 1.0.7 · HAProxy 3.4.9 · Flink 2.2.2 | `components/DEALIoT/docker-compose.yml` |
-| B | PostgreSQL 19.0 · PostGIS 3.7 · TimescaleDB 2.33.0-dev | `components/DEALIoT/README.md` |
+| B | RustFS 1.0.7 · HAProxy 3.4.9 · Flink 2.2.2 | `components/IoARRIoT/docker-compose.yml` |
+| B | PostgreSQL 19.0 · PostGIS 3.7 · TimescaleDB 2.33.0-dev | `components/IoARRIoT/README.md` |
 
 TimescaleDB es una versión de desarrollo fijada por commit y suma de verificación. Los tres nodos Patroni comparten imagen. Comprueba las extensiones con datos de prueba antes de decidir su uso.
 
@@ -48,4 +48,4 @@ make test-interface
 
 ---
 
-← [Práctica 6 · Elegir un punto de recuperación](35-release.md) · [ArchiDEAL](README.md) · [Copia y recuperación](41-recovery.md) →
+← [Práctica 6 · Elegir un punto de recuperación](35-release.md) · [IoARR](README.md) · [Copia y recuperación](41-recovery.md) →

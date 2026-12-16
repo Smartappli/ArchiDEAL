@@ -1,6 +1,6 @@
 # Back-up en herstel
 
-[ArchiDEAL](README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · **Nederlands** · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
+[IoARR](README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · **Nederlands** · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
 
 RPO begrenst aanvaardbaar gegevensverlies. RTO bepaalt de beoogde hersteltijd. Gebruik UTC. Deze doelen gelden voor Kubernetes.
 
@@ -25,7 +25,7 @@ flowchart TD
 
 1. Isoleer de oorspronkelijke schrijver om twee actieve locaties te vermijden. Bewaar kopieën, offsets, inventarissen en logs vóór wijzigingen.
 
-2. Herstel geïsoleerd. Vergelijk opgeslagen ID’s met herhaalde gebeurtenissen. Controleer dynamische DEALHost-routes, sessies en beheerdersrechten afzonderlijk.
+2. Herstel geïsoleerd. Vergelijk opgeslagen ID’s met herhaalde gebeurtenissen. Controleer dynamische IoARRHost-routes, sessies en beheerdersrechten afzonderlijk.
 
 3. Test vóór heropening een leesactie en een gecontroleerde schrijfactie. Noteer verlies en duur. Oefen herstel maandelijks en regionaal herstel elk kwartaal.
 
@@ -35,4 +35,4 @@ flowchart TD
 
 ---
 
-← [Instellingen, versies en opdrachten](40-config.md) · [ArchiDEAL](README.md) · [Problemen per symptoom oplossen](42-troubleshooting.md) →
+← [Instellingen, versies en opdrachten](40-config.md) · [IoARR](README.md) · [Problemen per symptoom oplossen](42-troubleshooting.md) →

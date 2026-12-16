@@ -1,6 +1,6 @@
 # Übung 5 · Aktualität messen
 
-[ArchiDEAL](README.md) · [Français](../fr/34-lag.md) · [English](../en/34-lag.md) · **Deutsch** · [Nederlands](../nl/34-lag.md) · [Español](../es/34-lag.md) · [Português](../pt/34-lag.md)
+[IoARR](README.md) · [Français](../fr/34-lag.md) · [English](../en/34-lag.md) · **Deutsch** · [Nederlands](../nl/34-lag.md) · [Español](../es/34-lag.md) · [Português](../pt/34-lag.md)
 
 [Interaktives Labor](../index.html#de/34-lag)
 
@@ -14,7 +14,7 @@ Berechnen Sie das Alter in Sekunden beim ersten Einfügen.
 sequenceDiagram
     participant S as Station
     participant K as Kafka
-    participant D as DEALData
+    participant D as IoARRData
     S->>K: Messzeit
     K->>D: raw.sensor
     D->>D: Erste Speicherung
@@ -42,4 +42,4 @@ Prüfen Sie bei negativen Werten zuerst Zeitstempel und Uhrabweichung.
 
 ---
 
-← [Übung 4 · Fehlerbudget berechnen](33-budget.md) · [ArchiDEAL](README.md) · [Übung 6 · Wiederherstellungspunkt wählen](35-release.md) →
+← [Übung 4 · Fehlerbudget berechnen](33-budget.md) · [IoARR](README.md) · [Übung 6 · Wiederherstellungspunkt wählen](35-release.md) →

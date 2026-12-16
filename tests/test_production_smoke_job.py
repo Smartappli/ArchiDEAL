@@ -39,16 +39,16 @@ class ProductionSmokeJobTests(unittest.TestCase):
                 "creationTimestamp": "2026-07-18T04:30:01Z",
                 "labels": {
                     "app.kubernetes.io/name": "production-smoke",
-                    "archideal.io/release": self.release,
-                    "archideal.io/invocation": self.invocation,
+                    "ioarr.io/release": self.release,
+                    "ioarr.io/invocation": self.invocation,
                 },
             },
             "spec": {
                 "template": {
                     "metadata": {
                         "labels": {
-                            "archideal.io/release": self.release,
-                            "archideal.io/invocation": self.invocation,
+                            "ioarr.io/release": self.release,
+                            "ioarr.io/invocation": self.invocation,
                         }
                     },
                     "spec": {
@@ -76,7 +76,7 @@ class ProductionSmokeJobTests(unittest.TestCase):
     def test_stale_identity_wrong_image_or_failed_job_is_rejected(self) -> None:
         mutations = []
         stale = copy.deepcopy(self.job())
-        stale["metadata"]["labels"]["archideal.io/invocation"] = "old-invocation"
+        stale["metadata"]["labels"]["ioarr.io/invocation"] = "old-invocation"
         mutations.append(stale)
         wrong_image = copy.deepcopy(self.job())
         wrong_image["spec"]["template"]["spec"]["containers"][0]["image"] = (

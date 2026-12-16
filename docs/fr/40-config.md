@@ -1,21 +1,21 @@
 # Paramètres, versions et commandes
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/40-config.md) · [Deutsch](../de/40-config.md) · [Nederlands](../nl/40-config.md) · [Español](../es/40-config.md) · [Português](../pt/40-config.md)
+[IoARR](README.md) · **Français** · [English](../en/40-config.md) · [Deutsch](../de/40-config.md) · [Nederlands](../nl/40-config.md) · [Español](../es/40-config.md) · [Português](../pt/40-config.md)
 
 ## A · `.env`
 
 | Variable | Utilisation |
 | --- | --- |
-| `ARCHIDEAL_HTTP_PORT` | Port local d’APISIX, 8080 par défaut |
-| `ARCHIDEAL_IMAGE_TAG` | Étiquette de compilation locale |
+| `IOARR_HTTP_PORT` | Port local d’APISIX, 8080 par défaut |
+| `IOARR_IMAGE_TAG` | Étiquette de compilation locale |
 | `APISIX_ADMIN_KEY` | Initialisation et publication des routes |
 | `VERNEMQ_DISTRIBUTED_COOKIE`, `VERNEMQ_ADMIN_PASSWORD` | Identité interne et client MQTT de test |
-| `DEALIOT_REGISTRY_DATABASE_PASSWORD` | Base dédiée au registre |
+| `IOARRIOT_REGISTRY_DATABASE_PASSWORD` | Base dédiée au registre |
 | `CORE_`, `GPS_`, `SENSOR_` | Chaque service possède ses propres `DATABASE_PASSWORD` et `DJANGO_SECRET_KEY` |
-| `DEALDATA_INGEST_TOKEN` | Écriture HTTP automatisée |
-| `DEALHOST_API_TOKENS`, `DEALHOST_ADMIN_API_TOKENS` | Séparer les droits de service et d’administration |
+| `IOARRDATA_INGEST_TOKEN` | Écriture HTTP automatisée |
+| `IOARRHOST_API_TOKENS`, `IOARRHOST_ADMIN_API_TOKENS` | Séparer les droits de service et d’administration |
 
-## B · `components/DEALIoT/.env`
+## B · `components/IoARRIoT/.env`
 
 | Variable | Rôle |
 | --- | --- |
@@ -31,8 +31,8 @@
 | --- | --- | --- |
 | A | Kafka 4.4.0 · VerneMQ 2.2.1 · PostgreSQL 19.0 · Valkey 9.2.2 · NATS 2.15.3 | `compose.yaml` |
 | A / C | APISIX 3.21.0 · Wolfi · SAML 0.2.7 | `deploy/apisix-runtime/Dockerfile` |
-| B | RustFS 1.0.7 · HAProxy 3.4.9 · Flink 2.2.2 | `components/DEALIoT/docker-compose.yml` |
-| B | PostgreSQL 19.0 · PostGIS 3.7 · TimescaleDB 2.33.0-dev | `components/DEALIoT/README.md` |
+| B | RustFS 1.0.7 · HAProxy 3.4.9 · Flink 2.2.2 | `components/IoARRIoT/docker-compose.yml` |
+| B | PostgreSQL 19.0 · PostGIS 3.7 · TimescaleDB 2.33.0-dev | `components/IoARRIoT/README.md` |
 
 La version TimescaleDB est un instantané de développement épinglé par commit et empreinte. Les trois nœuds Patroni utilisent la même image. Vérifiez la compatibilité des extensions sur les données de test avant toute décision d’exploitation.
 
@@ -48,4 +48,4 @@ make test-interface
 
 ---
 
-← [TP 6 · Choisir un point de reprise](35-release.md) · [ArchiDEAL](README.md) · [Sauvegarde et reprise](41-recovery.md) →
+← [TP 6 · Choisir un point de reprise](35-release.md) · [IoARR](README.md) · [Sauvegarde et reprise](41-recovery.md) →

@@ -1,6 +1,6 @@
 # Practicum 6 · Een herstelpunt kiezen
 
-[ArchiDEAL](README.md) · [Français](../fr/35-release.md) · [English](../en/35-release.md) · [Deutsch](../de/35-release.md) · **Nederlands** · [Español](../es/35-release.md) · [Português](../pt/35-release.md)
+[IoARR](README.md) · [Français](../fr/35-release.md) · [English](../en/35-release.md) · [Deutsch](../de/35-release.md) · **Nederlands** · [Español](../es/35-release.md) · [Português](../pt/35-release.md)
 
 [Interactief lab](../index.html#nl/35-release)
 
@@ -38,4 +38,4 @@ Leg uit waarom een recente kopie nog moet worden hersteld en gecontroleerd vóó
 
 ---
 
-← [Practicum 5 · Actualiteit meten](34-lag.md) · [ArchiDEAL](README.md) · [Instellingen, versies en opdrachten](40-config.md) →
+← [Practicum 5 · Actualiteit meten](34-lag.md) · [IoARR](README.md) · [Instellingen, versies en opdrachten](40-config.md) →

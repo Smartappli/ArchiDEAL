@@ -1,4 +1,4 @@
-"""Validate the public routes and DEALData persistence contracts."""
+"""Validate the public routes and IoARRData persistence contracts."""
 
 from __future__ import annotations
 
@@ -58,23 +58,23 @@ def _token_headers(
 def request_headers() -> dict[str, str]:
     """Load an optional short-lived bearer token without exposing it in argv."""
     return _token_headers(
-        "ARCHIDEAL_BEARER_TOKEN_FILE",
+        "IOARR_BEARER_TOKEN_FILE",
         "Authorization",
         "Bearer ",
     )
 
 
 def ingest_headers() -> dict[str, str]:
-    """Load the DEALData write token independently from the edge credential."""
+    """Load the IoARRData write token independently from the edge credential."""
     return _token_headers(
-        "ARCHIDEAL_INGEST_TOKEN_FILE",
-        "X-DEALDATA-INGEST-TOKEN",
+        "IOARR_INGEST_TOKEN_FILE",
+        "X-IOARRDATA-INGEST-TOKEN",
     )
 
 
 def tls_context() -> ssl.SSLContext:
     """Use system trust or the explicitly supplied production CA bundle."""
-    ca_file = os.environ.get("ARCHIDEAL_CA_FILE", "").strip() or None
+    ca_file = os.environ.get("IOARR_CA_FILE", "").strip() or None
     return ssl.create_default_context(cafile=ca_file)
 
 
@@ -177,28 +177,28 @@ def wait_for(
 
 def health_checks(base_url: str) -> None:
     endpoints = {
-        "DEALInterface": (
+        "IoARRInterface": (
             "/",
             lambda payload: isinstance(payload, str) and 'id="root"' in payload,
         ),
-        "DEALHost": (
-            "/dealhost/api/gateway/health/ready/",
+        "IoARRHost": (
+            "/ioarrhost/api/gateway/health/ready/",
             lambda payload: service_is_ready(payload, "gateway"),
         ),
-        "DEALIoT liveness": (
-            "/dealiot/healthz",
+        "IoARRIoT liveness": (
+            "/ioarriot/healthz",
             lambda payload: isinstance(payload, dict) and payload.get("status") == "ok",
         ),
-        "DEALData Core": (
-            "/dealdata/core/health/ready/",
+        "IoARRData Core": (
+            "/ioarrdata/core/health/ready/",
             lambda payload: service_is_ready(payload, "core", require_database=True),
         ),
-        "DEALData GPS": (
-            "/dealdata/gps/health/ready/",
+        "IoARRData GPS": (
+            "/ioarrdata/gps/health/ready/",
             lambda payload: service_is_ready(payload, "gps", require_database=True),
         ),
-        "DEALData Sensor": (
-            "/dealdata/sensor/health/ready/",
+        "IoARRData Sensor": (
+            "/ioarrdata/sensor/health/ready/",
             lambda payload: service_is_ready(payload, "sensor", require_database=True),
         ),
     }
@@ -206,9 +206,9 @@ def health_checks(base_url: str) -> None:
         wait_for(f"{base_url}{path}", predicate, label)
 
     health = wait_for(
-        f"{base_url}/dealiot/api/health",
+        f"{base_url}/ioarriot/api/health",
         lambda payload: isinstance(payload, dict),
-        "DEALIoT component health",
+        "IoARRIoT component health",
     )
     checks = {
         item.get("id"): item
@@ -219,8 +219,8 @@ def health_checks(base_url: str) -> None:
     for dependency, label in dependencies.items():
         check = checks.get(dependency)
         if not check or check.get("status") != "healthy":
-            raise RuntimeError(f"DEALIoT cannot reach {label}: {check}")
-        print(f"ok: DEALIoT reaches {label}")
+            raise RuntimeError(f"IoARRIoT cannot reach {label}: {check}")
+        print(f"ok: IoARRIoT reaches {label}")
 
 
 def service_is_ready(
@@ -239,7 +239,7 @@ def service_is_ready(
 
 def event_count(base_url: str, layer: str, device_id: str) -> int:
     query = urlencode({"device_id": device_id, "limit": 100})
-    payload = get(f"{base_url}/dealdata/{layer}/api/wildfi/{layer}/?{query}")
+    payload = get(f"{base_url}/ioarrdata/{layer}/api/wildfi/{layer}/?{query}")
     if not isinstance(payload, dict):
         raise RuntimeError(f"unexpected {layer} response")
     return int(payload.get("count", 0))
@@ -249,7 +249,7 @@ def wait_for_events(base_url: str, device_id: str) -> None:
     for layer in ("gps", "sensor"):
         query = urlencode({"device_id": device_id})
         wait_for(
-            f"{base_url}/dealdata/{layer}/api/wildfi/{layer}/?{query}",
+            f"{base_url}/ioarrdata/{layer}/api/wildfi/{layer}/?{query}",
             lambda payload: isinstance(payload, dict) and payload.get("count") == 1,
             f"one persisted {layer} event for {device_id}",
         )
@@ -269,7 +269,7 @@ def check_compose_event(layer: str, device_id: str) -> None:
         raise RuntimeError("The Compose event check requires the local layer's debug settings")
 
     query = urlencode({"device_id": device_id, "limit": 1})
-    url = f"http://apisix:9080/dealdata/{layer}/api/wildfi/{layer}/?{query}"
+    url = f"http://apisix:9080/ioarrdata/{layer}/api/wildfi/{layer}/?{query}"
     # Match the Host sent to the loopback-only Compose gateway.
     headers = {"Host": "localhost"}
     anonymous = http_request(url, headers=headers, follow_redirects=False)
@@ -301,7 +301,7 @@ def check_compose_event(layer: str, device_id: str) -> None:
 
 def production_auth_checks(base_url: str) -> None:
     """Prove protected business access and the only anonymous edge exception."""
-    repositories_url = f"{base_url}/dealhost/api/gateway/github/repositories/"
+    repositories_url = f"{base_url}/ioarrhost/api/gateway/github/repositories/"
     authenticated = http_request(
         repositories_url,
         headers=request_headers(),
@@ -314,9 +314,9 @@ def production_auth_checks(base_url: str) -> None:
         or not isinstance(authenticated.payload.get("repositories"), list)
     ):
         raise RuntimeError(
-            "authenticated DEALHost business route did not return repositories"
+            "authenticated IoARRHost business route did not return repositories"
         )
-    print("ok: OIDC bearer reaches the DEALHost business API")
+    print("ok: OIDC bearer reaches the IoARRHost business API")
 
     anonymous = http_request(
         repositories_url,
@@ -325,11 +325,11 @@ def production_auth_checks(base_url: str) -> None:
     )
     if anonymous.status not in {302, 401, 403}:
         raise RuntimeError(
-            "anonymous DEALHost business request was not rejected at the edge"
+            "anonymous IoARRHost business request was not rejected at the edge"
         )
-    print("ok: anonymous DEALHost business request is rejected without redirect follow")
+    print("ok: anonymous IoARRHost business request is rejected without redirect follow")
 
-    webhook_url = f"{base_url}/dealhost/api/gateway/github/webhook/"
+    webhook_url = f"{base_url}/ioarrhost/api/gateway/github/webhook/"
     unsigned = http_request(
         webhook_url,
         method="POST",
@@ -339,9 +339,9 @@ def production_auth_checks(base_url: str) -> None:
     )
     if unsigned.status != 401:
         raise RuntimeError(
-            "unsigned anonymous webhook did not reach DEALHost HMAC validation"
+            "unsigned anonymous webhook did not reach IoARRHost HMAC validation"
         )
-    print("ok: unsigned anonymous webhook is rejected by DEALHost")
+    print("ok: unsigned anonymous webhook is rejected by IoARRHost")
 
 
 def _ingest_payloads(device_id: str, run_id: str) -> dict[str, dict[str, Any]]:
@@ -349,12 +349,12 @@ def _ingest_payloads(device_id: str, run_id: str) -> dict[str, dict[str, Any]]:
     common = {
         "device_id": device_id,
         "timestamp": timestamp,
-        "source": "archideal-production-smoke",
+        "source": "ioarr-production-smoke",
     }
     return {
         "gps": {
             **common,
-            "event_id": f"archideal-smoke-gps-{run_id}",
+            "event_id": f"ioarr-smoke-gps-{run_id}",
             "mqtt_topic": f"wildfi/{device_id}/gps",
             "latitude": 50.6333,
             "longitude": 5.5667,
@@ -365,7 +365,7 @@ def _ingest_payloads(device_id: str, run_id: str) -> dict[str, dict[str, Any]]:
         },
         "sensor": {
             **common,
-            "event_id": f"archideal-smoke-sensor-{run_id}",
+            "event_id": f"ioarr-smoke-sensor-{run_id}",
             "mqtt_topic": f"wildfi/{device_id}/sensor",
             "payload": {
                 "sensor_type": "temperature",
@@ -379,12 +379,12 @@ def _ingest_payloads(device_id: str, run_id: str) -> dict[str, dict[str, Any]]:
 def exercise_api_ingest(base_url: str) -> None:
     """Create, replay and query unique GPS and sensor events through the edge."""
     run_id = uuid.uuid4().hex
-    device_id = f"archideal-smoke-{run_id}"
+    device_id = f"ioarr-smoke-{run_id}"
     payloads = _ingest_payloads(device_id, run_id)
     headers = {**request_headers(), **ingest_headers()}
 
     for layer, payload in payloads.items():
-        url = f"{base_url}/dealdata/{layer}/api/ingest/wildfi/{layer}/"
+        url = f"{base_url}/ioarrdata/{layer}/api/ingest/wildfi/{layer}/"
         created = http_request(
             url,
             method="POST",
@@ -450,23 +450,23 @@ def main() -> None:
         check_compose_event(args.compose_event_layer, args.device_id)
         return
 
-    port = os.environ.get("ARCHIDEAL_HTTP_PORT", "8080")
+    port = os.environ.get("IOARR_HTTP_PORT", "8080")
     base_url = os.environ.get(
-        "ARCHIDEAL_BASE_URL",
+        "IOARR_BASE_URL",
         f"http://127.0.0.1:{port}",
     ).rstrip("/")
     if args.production:
         if not base_url.startswith("https://"):
-            parser.error("--production requires an https:// ARCHIDEAL_BASE_URL")
-        if not os.environ.get("ARCHIDEAL_BEARER_TOKEN_FILE", "").strip():
-            parser.error("--production requires ARCHIDEAL_BEARER_TOKEN_FILE")
+            parser.error("--production requires an https:// IOARR_BASE_URL")
+        if not os.environ.get("IOARR_BEARER_TOKEN_FILE", "").strip():
+            parser.error("--production requires IOARR_BEARER_TOKEN_FILE")
     if args.health_only and args.exercise_api_ingest:
         parser.error("--health-only cannot be combined with --exercise-api-ingest")
     if args.exercise_api_ingest and not os.environ.get(
-        "ARCHIDEAL_INGEST_TOKEN_FILE", ""
+        "IOARR_INGEST_TOKEN_FILE", ""
     ).strip():
         parser.error(
-            "--exercise-api-ingest requires ARCHIDEAL_INGEST_TOKEN_FILE"
+            "--exercise-api-ingest requires IOARR_INGEST_TOKEN_FILE"
         )
 
     health_checks(base_url)

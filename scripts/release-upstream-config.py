@@ -11,7 +11,7 @@ import sys
 from urllib.parse import urlsplit
 
 
-SCHEMA_VERSION = "archideal.upstream-pins/v1"
+SCHEMA_VERSION = "ioarr.upstream-pins/v1"
 EXPECTED_VALUES_KEYS = {"IMAGE_OAUTH2_PROXY"}
 ENTRY_FIELDS = {
     "name",

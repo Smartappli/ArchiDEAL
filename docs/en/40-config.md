@@ -1,21 +1,21 @@
 # Settings, versions and commands
 
-[ArchiDEAL](README.md) · [Français](../fr/40-config.md) · **English** · [Deutsch](../de/40-config.md) · [Nederlands](../nl/40-config.md) · [Español](../es/40-config.md) · [Português](../pt/40-config.md)
+[IoARR](README.md) · [Français](../fr/40-config.md) · **English** · [Deutsch](../de/40-config.md) · [Nederlands](../nl/40-config.md) · [Español](../es/40-config.md) · [Português](../pt/40-config.md)
 
 ## A · `.env`
 
 | Variable | Use |
 | --- | --- |
-| `ARCHIDEAL_HTTP_PORT` | Local APISIX port, default 8080 |
-| `ARCHIDEAL_IMAGE_TAG` | Local build tag |
+| `IOARR_HTTP_PORT` | Local APISIX port, default 8080 |
+| `IOARR_IMAGE_TAG` | Local build tag |
 | `APISIX_ADMIN_KEY` | Bootstrap and route publication |
 | `VERNEMQ_DISTRIBUTED_COOKIE`, `VERNEMQ_ADMIN_PASSWORD` | Internal identity and test MQTT client |
-| `DEALIOT_REGISTRY_DATABASE_PASSWORD` | Dedicated registry database |
+| `IOARRIOT_REGISTRY_DATABASE_PASSWORD` | Dedicated registry database |
 | `CORE_`, `GPS_`, `SENSOR_` | Each service owns its `DATABASE_PASSWORD` and `DJANGO_SECRET_KEY` |
-| `DEALDATA_INGEST_TOKEN` | Automated HTTP ingestion |
-| `DEALHOST_API_TOKENS`, `DEALHOST_ADMIN_API_TOKENS` | Separate service and administration access |
+| `IOARRDATA_INGEST_TOKEN` | Automated HTTP ingestion |
+| `IOARRHOST_API_TOKENS`, `IOARRHOST_ADMIN_API_TOKENS` | Separate service and administration access |
 
-## B · `components/DEALIoT/.env`
+## B · `components/IoARRIoT/.env`
 
 | Variable | Role |
 | --- | --- |
@@ -31,8 +31,8 @@
 | --- | --- | --- |
 | A | Kafka 4.4.0 · VerneMQ 2.2.1 · PostgreSQL 19.0 · Valkey 9.2.2 · NATS 2.15.3 | `compose.yaml` |
 | A / C | APISIX 3.21.0 · Wolfi · SAML 0.2.7 | `deploy/apisix-runtime/Dockerfile` |
-| B | RustFS 1.0.7 · HAProxy 3.4.9 · Flink 2.2.2 | `components/DEALIoT/docker-compose.yml` |
-| B | PostgreSQL 19.0 · PostGIS 3.7 · TimescaleDB 2.33.0-dev | `components/DEALIoT/README.md` |
+| B | RustFS 1.0.7 · HAProxy 3.4.9 · Flink 2.2.2 | `components/IoARRIoT/docker-compose.yml` |
+| B | PostgreSQL 19.0 · PostGIS 3.7 · TimescaleDB 2.33.0-dev | `components/IoARRIoT/README.md` |
 
 TimescaleDB is a development snapshot pinned by commit and checksum. The three Patroni nodes share the image. Test extension compatibility with sample data before making operational decisions.
 
@@ -48,4 +48,4 @@ make test-interface
 
 ---
 
-← [Lab 6 · Select a recovery point](35-release.md) · [ArchiDEAL](README.md) · [Backup and recovery](41-recovery.md) →
+← [Lab 6 · Select a recovery point](35-release.md) · [IoARR](README.md) · [Backup and recovery](41-recovery.md) →

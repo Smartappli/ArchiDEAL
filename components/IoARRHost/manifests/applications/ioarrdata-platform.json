@@ -1,0 +1,14 @@
+{
+  "name": "IoARRData",
+  "slug": "ioarrdata",
+  "description": "Plateforme de donnees Smartappli composee des couches core, GPS et sensor.",
+  "module_slugs": [
+    "ioarrdata-platform",
+    "ioarrdata-core-layer",
+    "ioarrdata-gps-layer",
+    "ioarrdata-sensor-layer"
+  ],
+  "version": "0.1.0",
+  "version_notes": "IoARR monorepo hosting integration contract for IoARRData",
+  "enabled": true
+}

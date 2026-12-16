@@ -1,6 +1,6 @@
 # Produktionsfreigabe vorbereiten
 
-[ArchiDEAL](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · **Deutsch** · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
+[IoARR](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · **Deutsch** · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
 
 **C** · Kubernetes ist für das Betriebsteam einer Organisation vorgesehen. Mindestens drei Zonen und hochverfügbare externe Datendienste sind erforderlich. Dieses Handbuch erteilt keine Produktionsfreigabe.
 
@@ -43,4 +43,4 @@ Bei fehlenden Nachweisen, ungeklärter Messverantwortung, nicht genehmigter Lief
 
 ---
 
-← [Überwachung vom Browser bis PostgreSQL](04-operations.md) · [ArchiDEAL](README.md) · [Bedienkonsole verwenden](06-interface.md) →
+← [Überwachung vom Browser bis PostgreSQL](04-operations.md) · [IoARR](README.md) · [Bedienkonsole verwenden](06-interface.md) →

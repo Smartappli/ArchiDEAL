@@ -15,7 +15,7 @@ usage() {
   cat <<'EOF'
 Usage: update-vps.sh --config PATH [--dry-run]
 
-Safely fast-forwards an ArchiDEAL checkout and updates its Docker Compose
+Safely fast-forwards an IoARR checkout and updates its Docker Compose
 stack. The configuration file must be owned by the invoking user and must not
 be readable or writable by group or other users.
 
@@ -82,113 +82,113 @@ secure_file "$config_file" 'The update configuration' || exit "$EXIT_USAGE"
 # shellcheck disable=SC1090
 source "$config_file"
 
-: "${ARCHIDEAL_REPO_DIR:=}"
-: "${ARCHIDEAL_REMOTE:=origin}"
-: "${ARCHIDEAL_BRANCH:=main}"
-: "${ARCHIDEAL_ENV_FILE:=}"
-: "${ARCHIDEAL_COMPOSE_PROJECT:=archideal}"
-: "${ARCHIDEAL_HEALTH_URL:=http://127.0.0.1:8080}"
-: "${ARCHIDEAL_HEALTH_TIMEOUT:=5m}"
-: "${ARCHIDEAL_BUILD_PULL:=0}"
-: "${ARCHIDEAL_FORCE_REDEPLOY:=0}"
-: "${ARCHIDEAL_PYTHON:=python3}"
-: "${ARCHIDEAL_LOG_FILE:=}"
-: "${ARCHIDEAL_LOCK_FILE:=}"
-: "${ARCHIDEAL_UPDATE_PATH:=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin}"
+: "${IOARR_REPO_DIR:=}"
+: "${IOARR_REMOTE:=origin}"
+: "${IOARR_BRANCH:=main}"
+: "${IOARR_ENV_FILE:=}"
+: "${IOARR_COMPOSE_PROJECT:=ioarr}"
+: "${IOARR_HEALTH_URL:=http://127.0.0.1:8080}"
+: "${IOARR_HEALTH_TIMEOUT:=5m}"
+: "${IOARR_BUILD_PULL:=0}"
+: "${IOARR_FORCE_REDEPLOY:=0}"
+: "${IOARR_PYTHON:=python3}"
+: "${IOARR_LOG_FILE:=}"
+: "${IOARR_LOCK_FILE:=}"
+: "${IOARR_UPDATE_PATH:=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin}"
 
-PATH="$ARCHIDEAL_UPDATE_PATH"
+PATH="$IOARR_UPDATE_PATH"
 export PATH
 umask 077
 
-if [[ -z "$ARCHIDEAL_REPO_DIR" || ! -d "$ARCHIDEAL_REPO_DIR/.git" ]]; then
-  printf '%s\n' 'ARCHIDEAL_REPO_DIR must reference an ArchiDEAL Git checkout.' >&2
+if [[ -z "$IOARR_REPO_DIR" || ! -d "$IOARR_REPO_DIR/.git" ]]; then
+  printf '%s\n' 'IOARR_REPO_DIR must reference an IoARR Git checkout.' >&2
   exit "$EXIT_USAGE"
 fi
 
-repo_dir="$(cd -- "$ARCHIDEAL_REPO_DIR" && pwd -P)"
-if [[ -z "$ARCHIDEAL_ENV_FILE" ]]; then
-  ARCHIDEAL_ENV_FILE="$repo_dir/.env"
-elif [[ "$ARCHIDEAL_ENV_FILE" != /* ]]; then
-  ARCHIDEAL_ENV_FILE="$repo_dir/$ARCHIDEAL_ENV_FILE"
+repo_dir="$(cd -- "$IOARR_REPO_DIR" && pwd -P)"
+if [[ -z "$IOARR_ENV_FILE" ]]; then
+  IOARR_ENV_FILE="$repo_dir/.env"
+elif [[ "$IOARR_ENV_FILE" != /* ]]; then
+  IOARR_ENV_FILE="$repo_dir/$IOARR_ENV_FILE"
 fi
-if [[ -z "$ARCHIDEAL_LOG_FILE" ]]; then
-  ARCHIDEAL_LOG_FILE="$repo_dir/.git/archideal-vps-update.log"
-elif [[ "$ARCHIDEAL_LOG_FILE" != /* ]]; then
-  ARCHIDEAL_LOG_FILE="$repo_dir/$ARCHIDEAL_LOG_FILE"
+if [[ -z "$IOARR_LOG_FILE" ]]; then
+  IOARR_LOG_FILE="$repo_dir/.git/ioarr-vps-update.log"
+elif [[ "$IOARR_LOG_FILE" != /* ]]; then
+  IOARR_LOG_FILE="$repo_dir/$IOARR_LOG_FILE"
 fi
-if [[ -z "$ARCHIDEAL_LOCK_FILE" ]]; then
-  ARCHIDEAL_LOCK_FILE="$repo_dir/.git/archideal-vps-update.lock"
-elif [[ "$ARCHIDEAL_LOCK_FILE" != /* ]]; then
-  ARCHIDEAL_LOCK_FILE="$repo_dir/$ARCHIDEAL_LOCK_FILE"
+if [[ -z "$IOARR_LOCK_FILE" ]]; then
+  IOARR_LOCK_FILE="$repo_dir/.git/ioarr-vps-update.lock"
+elif [[ "$IOARR_LOCK_FILE" != /* ]]; then
+  IOARR_LOCK_FILE="$repo_dir/$IOARR_LOCK_FILE"
 fi
 
-mkdir -p -- "$(dirname -- "$ARCHIDEAL_LOG_FILE")" \
-  "$(dirname -- "$ARCHIDEAL_LOCK_FILE")"
-touch -- "$ARCHIDEAL_LOG_FILE"
-chmod 600 -- "$ARCHIDEAL_LOG_FILE"
-exec > >(tee -a "$ARCHIDEAL_LOG_FILE") 2>&1
+mkdir -p -- "$(dirname -- "$IOARR_LOG_FILE")" \
+  "$(dirname -- "$IOARR_LOCK_FILE")"
+touch -- "$IOARR_LOG_FILE"
+chmod 600 -- "$IOARR_LOG_FILE"
+exec > >(tee -a "$IOARR_LOG_FILE") 2>&1
 
 log() {
   printf '%s [%s] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$1" "$2"
 }
 
-for executable in git docker flock timeout stat id tee "$ARCHIDEAL_PYTHON"; do
+for executable in git docker flock timeout stat id tee "$IOARR_PYTHON"; do
   if ! command -v "$executable" >/dev/null 2>&1; then
     log ERROR "Missing required executable: $executable"
     exit "$EXIT_USAGE"
   fi
 done
 
-exec 9>"$ARCHIDEAL_LOCK_FILE"
+exec 9>"$IOARR_LOCK_FILE"
 if ! flock -n 9; then
   log INFO 'Another VPS update is already running; nothing was changed.'
   exit "$EXIT_LOCKED"
 fi
 
-if [[ ! "$ARCHIDEAL_REMOTE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
-  log ERROR 'ARCHIDEAL_REMOTE is invalid.'
+if [[ ! "$IOARR_REMOTE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+  log ERROR 'IOARR_REMOTE is invalid.'
   exit "$EXIT_USAGE"
 fi
-if ! git check-ref-format --branch "$ARCHIDEAL_BRANCH" >/dev/null 2>&1; then
-  log ERROR 'ARCHIDEAL_BRANCH is invalid.'
+if ! git check-ref-format --branch "$IOARR_BRANCH" >/dev/null 2>&1; then
+  log ERROR 'IOARR_BRANCH is invalid.'
   exit "$EXIT_USAGE"
 fi
-if [[ ! "$ARCHIDEAL_COMPOSE_PROJECT" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
-  log ERROR 'ARCHIDEAL_COMPOSE_PROJECT is invalid.'
+if [[ ! "$IOARR_COMPOSE_PROJECT" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
+  log ERROR 'IOARR_COMPOSE_PROJECT is invalid.'
   exit "$EXIT_USAGE"
 fi
-if [[ ! "$ARCHIDEAL_HEALTH_TIMEOUT" =~ ^[1-9][0-9]*(s|m|h)$ ]]; then
-  log ERROR 'ARCHIDEAL_HEALTH_TIMEOUT must be a positive duration such as 5m.'
+if [[ ! "$IOARR_HEALTH_TIMEOUT" =~ ^[1-9][0-9]*(s|m|h)$ ]]; then
+  log ERROR 'IOARR_HEALTH_TIMEOUT must be a positive duration such as 5m.'
   exit "$EXIT_USAGE"
 fi
-if [[ "$ARCHIDEAL_BUILD_PULL" != "0" && "$ARCHIDEAL_BUILD_PULL" != "1" ]]; then
-  log ERROR 'ARCHIDEAL_BUILD_PULL must be 0 or 1.'
+if [[ "$IOARR_BUILD_PULL" != "0" && "$IOARR_BUILD_PULL" != "1" ]]; then
+  log ERROR 'IOARR_BUILD_PULL must be 0 or 1.'
   exit "$EXIT_USAGE"
 fi
-if [[ "$ARCHIDEAL_FORCE_REDEPLOY" != "0" && "$ARCHIDEAL_FORCE_REDEPLOY" != "1" ]]; then
-  log ERROR 'ARCHIDEAL_FORCE_REDEPLOY must be 0 or 1.'
+if [[ "$IOARR_FORCE_REDEPLOY" != "0" && "$IOARR_FORCE_REDEPLOY" != "1" ]]; then
+  log ERROR 'IOARR_FORCE_REDEPLOY must be 0 or 1.'
   exit "$EXIT_USAGE"
 fi
-if [[ ! "$ARCHIDEAL_HEALTH_URL" =~ ^https?://[^/@[:space:]]+(:[0-9]+)?(/[^[:space:]]*)?$ || \
-      "$ARCHIDEAL_HEALTH_URL" == *"?"* || "$ARCHIDEAL_HEALTH_URL" == *"#"* ]]; then
-  log ERROR 'ARCHIDEAL_HEALTH_URL must be an HTTP(S) URL without credentials.'
+if [[ ! "$IOARR_HEALTH_URL" =~ ^https?://[^/@[:space:]]+(:[0-9]+)?(/[^[:space:]]*)?$ || \
+      "$IOARR_HEALTH_URL" == *"?"* || "$IOARR_HEALTH_URL" == *"#"* ]]; then
+  log ERROR 'IOARR_HEALTH_URL must be an HTTP(S) URL without credentials.'
   exit "$EXIT_USAGE"
 fi
-if [[ ! -s "$ARCHIDEAL_ENV_FILE" ]]; then
-  log ERROR 'ARCHIDEAL_ENV_FILE must reference a non-empty Compose environment file.'
+if [[ ! -s "$IOARR_ENV_FILE" ]]; then
+  log ERROR 'IOARR_ENV_FILE must reference a non-empty Compose environment file.'
   exit "$EXIT_USAGE"
 fi
-secure_file "$ARCHIDEAL_ENV_FILE" 'The Compose environment file' || \
+secure_file "$IOARR_ENV_FILE" 'The Compose environment file' || \
   exit "$EXIT_USAGE"
 
 cd -- "$repo_dir"
 if [[ "$(git rev-parse --show-toplevel 2>/dev/null)" != "$repo_dir" ]]; then
-  log ERROR 'ARCHIDEAL_REPO_DIR must be the top level of its Git checkout.'
+  log ERROR 'IOARR_REPO_DIR must be the top level of its Git checkout.'
   exit "$EXIT_UNSAFE_REPOSITORY"
 fi
 if [[ ! -f compose.yaml || ! -f scripts/validate-monorepo.py || \
       ! -f scripts/check-architecture.py ]]; then
-  log ERROR 'The checkout does not contain the expected ArchiDEAL deployment files.'
+  log ERROR 'The checkout does not contain the expected IoARR deployment files.'
   exit "$EXIT_UNSAFE_REPOSITORY"
 fi
 if [[ -n "$(git status --porcelain=v1 --untracked-files=all)" ]]; then
@@ -199,34 +199,34 @@ if ! docker compose version >/dev/null 2>&1; then
   log ERROR 'Docker Compose v2 is required.'
   exit "$EXIT_USAGE"
 fi
-if ! git remote get-url "$ARCHIDEAL_REMOTE" >/dev/null 2>&1; then
+if ! git remote get-url "$IOARR_REMOTE" >/dev/null 2>&1; then
   log ERROR 'The configured Git remote does not exist.'
   exit "$EXIT_USAGE"
 fi
 
 compose=(
   docker compose
-  --project-name "$ARCHIDEAL_COMPOSE_PROJECT"
+  --project-name "$IOARR_COMPOSE_PROJECT"
   --project-directory "$repo_dir"
-  --env-file "$ARCHIDEAL_ENV_FILE"
+  --env-file "$IOARR_ENV_FILE"
   --file "$repo_dir/compose.yaml"
 )
 
 validate_checkout() {
-  "$ARCHIDEAL_PYTHON" "$repo_dir/scripts/validate-monorepo.py"
+  "$IOARR_PYTHON" "$repo_dir/scripts/validate-monorepo.py"
   "${compose[@]}" config --quiet
 }
 
 health_check() {
-  timeout --foreground "$ARCHIDEAL_HEALTH_TIMEOUT" \
-    env ARCHIDEAL_BASE_URL="$ARCHIDEAL_HEALTH_URL" \
-    "$ARCHIDEAL_PYTHON" "$repo_dir/scripts/check-architecture.py" --health-only
+  timeout --foreground "$IOARR_HEALTH_TIMEOUT" \
+    env IOARR_BASE_URL="$IOARR_HEALTH_URL" \
+    "$IOARR_PYTHON" "$repo_dir/scripts/check-architecture.py" --health-only
 }
 
-log INFO "Checking $ARCHIDEAL_REMOTE/$ARCHIDEAL_BRANCH."
+log INFO "Checking $IOARR_REMOTE/$IOARR_BRANCH."
 if [[ "$dry_run" == "true" ]]; then
   remote_line="$(
-    git ls-remote --exit-code --heads "$ARCHIDEAL_REMOTE" "$ARCHIDEAL_BRANCH"
+    git ls-remote --exit-code --heads "$IOARR_REMOTE" "$IOARR_BRANCH"
   )" || {
     log ERROR 'The configured remote branch could not be resolved.'
     exit "$EXIT_UNSAFE_REPOSITORY"
@@ -245,12 +245,12 @@ fi
 
 log INFO 'Fetching the configured branch without force-updating any local ref.'
 current_branch="$(git branch --show-current)"
-if [[ "$current_branch" != "$ARCHIDEAL_BRANCH" ]]; then
-  log ERROR 'The checkout is not on ARCHIDEAL_BRANCH; refusing to switch an active deployment automatically.'
+if [[ "$current_branch" != "$IOARR_BRANCH" ]]; then
+  log ERROR 'The checkout is not on IOARR_BRANCH; refusing to switch an active deployment automatically.'
   exit "$EXIT_UNSAFE_REPOSITORY"
 fi
-if ! git fetch --prune "$ARCHIDEAL_REMOTE" \
-  "refs/heads/$ARCHIDEAL_BRANCH:refs/remotes/$ARCHIDEAL_REMOTE/$ARCHIDEAL_BRANCH"; then
+if ! git fetch --prune "$IOARR_REMOTE" \
+  "refs/heads/$IOARR_BRANCH:refs/remotes/$IOARR_REMOTE/$IOARR_BRANCH"; then
   log ERROR 'The configured branch could not be fetched without rewriting remote-tracking history.'
   exit "$EXIT_UNSAFE_REPOSITORY"
 fi
@@ -263,7 +263,7 @@ fi
 previous_commit="$(git rev-parse --verify 'HEAD^{commit}')"
 target_commit="$(
   git rev-parse --verify \
-    "refs/remotes/$ARCHIDEAL_REMOTE/$ARCHIDEAL_BRANCH^{commit}"
+    "refs/remotes/$IOARR_REMOTE/$IOARR_BRANCH^{commit}"
 )"
 previous_image_tag="git-${previous_commit:0:12}"
 target_image_tag="git-${target_commit:0:12}"
@@ -278,8 +278,8 @@ restore_previous_checkout() {
     return 1
   fi
   git switch --detach "$previous_commit" >/dev/null
-  git branch --force "$ARCHIDEAL_BRANCH" "$previous_commit" >/dev/null
-  git switch "$ARCHIDEAL_BRANCH" >/dev/null
+  git branch --force "$IOARR_BRANCH" "$previous_commit" >/dev/null
+  git switch "$IOARR_BRANCH" >/dev/null
 }
 
 rollback() {
@@ -297,7 +297,7 @@ rollback() {
   fi
 
   if [[ "$deployment_started" == "true" && "$rollback_ok" == "true" ]]; then
-    export ARCHIDEAL_IMAGE_TAG="$previous_image_tag"
+    export IOARR_IMAGE_TAG="$previous_image_tag"
     if ! validate_checkout || \
        ! "${compose[@]}" build || \
        ! "${compose[@]}" up -d --remove-orphans || \
@@ -342,7 +342,7 @@ if ! git merge-base --is-ancestor "$previous_commit" "$target_commit"; then
 fi
 
 if [[ "$previous_commit" == "$target_commit" && \
-      "$ARCHIDEAL_FORCE_REDEPLOY" == "0" ]]; then
+      "$IOARR_FORCE_REDEPLOY" == "0" ]]; then
   failure_exit="$EXIT_VALIDATION_FAILED"
   validate_checkout
   failure_exit="$EXIT_DEPLOYMENT_FAILED"
@@ -358,9 +358,9 @@ log INFO "Checkout advanced from ${previous_commit:0:12} to ${target_commit:0:12
 failure_exit="$EXIT_VALIDATION_FAILED"
 validate_checkout
 
-export ARCHIDEAL_IMAGE_TAG="$target_image_tag"
+export IOARR_IMAGE_TAG="$target_image_tag"
 build_arguments=()
-if [[ "$ARCHIDEAL_BUILD_PULL" == "1" ]]; then
+if [[ "$IOARR_BUILD_PULL" == "1" ]]; then
   build_arguments+=(--pull)
 fi
 "${compose[@]}" build "${build_arguments[@]}"

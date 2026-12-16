@@ -37,7 +37,7 @@ def prepare(inputs: list[Path], output: Path, revision: str) -> list[str]:
                 "annotations",
                 {},
             )
-            annotations["archideal.io/runtime-revision"] = revision
+            annotations["ioarr.io/runtime-revision"] = revision
             destination = output / f"{name}.yaml"
             destination.write_text(
                 yaml.safe_dump(document, sort_keys=False),

@@ -124,7 +124,7 @@ class ReleaseVerifierTests(unittest.TestCase):
             'release_id="r-${release_id_hash}"',
             "${#release_id} > 39",
             '--arg release_id "$release_id"',
-            'schemaVersion: "archideal.release/v2"',
+            'schemaVersion: "ioarr.release/v2"',
             "releaseId: $release_id",
         ):
             self.assertIn(required, workflow)
@@ -195,9 +195,9 @@ class ReleaseVerifierTests(unittest.TestCase):
         ).stdout.strip()
         values = yaml.safe_load(EXAMPLE_VALUES.read_text(encoding="utf-8"))
         replacements = {
-            "PUBLIC_HOST": "deal.prod.internal.corp",
-            "SECRET_PREFIX": "corp/archideal/production",
-            "OIDC_ISSUER_URL": "https://identity.prod.internal.corp/realms/archideal",
+            "PUBLIC_HOST": "ioarr.prod.internal.corp",
+            "SECRET_PREFIX": "corp/ioarr/production",
+            "OIDC_ISSUER_URL": "https://identity.prod.internal.corp/realms/ioarr",
             "OIDC_INTROSPECTION_URL": "https://identity.prod.internal.corp/oauth2/introspect",
             "KAFKA_BOOTSTRAP_SERVERS": (
                 "kafka-0.prod.internal.corp:9093,kafka-1.prod.internal.corp:9093,"
@@ -206,8 +206,8 @@ class ReleaseVerifierTests(unittest.TestCase):
             "MQTT_HOST": "mqtt.prod.internal.corp",
             "POSTGRES_METADATA_HOST": "metadata-postgres.prod.internal.corp",
             "POSTGRES_DATA_HOST": "data-postgres.prod.internal.corp",
-            "POSTGRES_DEALIOT_REGISTRY_HOST": (
-                "dealiot-registry-postgres.prod.internal.corp"
+            "POSTGRES_IOARRIOT_REGISTRY_HOST": (
+                "ioarriot-registry-postgres.prod.internal.corp"
             ),
             "VALKEY_HOST": "valkey.prod.internal.corp",
             "ETCD_ENDPOINT_1": "https://etcd-0.prod.internal.corp:2379",
@@ -247,7 +247,7 @@ class ReleaseVerifierTests(unittest.TestCase):
         def registry_proof(component: str, reference: str, source_release: str, tag: str):
             repository, digest = reference.split("@")
             return evidence(f"registry-tag-proof-{component}.json", {
-                "schemaVersion": "archideal.registry-tag-proof/v1",
+                "schemaVersion": "ioarr.registry-tag-proof/v1",
                 "component": component,
                 "sourceRelease": source_release,
                 "sourceTag": source_release.rsplit("/", 1)[1],
@@ -292,7 +292,7 @@ class ReleaseVerifierTests(unittest.TestCase):
             )
             if image_policy["kind"] == "first-party":
                 dependencies = [{
-                    "uri": "git+https://github.com/Smartappli/ArchiDEAL",
+                    "uri": "git+https://github.com/Smartappli/IoARR",
                     "digest": {"gitCommit": revision},
                 }]
                 base_evidence = {}
@@ -332,7 +332,7 @@ class ReleaseVerifierTests(unittest.TestCase):
                     base_evidence["runtimeOutput"] = text_evidence(
                         f"runtime-output-{component}.txt",
                         f"image={values[values_key]}\nuser=65532:65532\n"
-                        f"oauth2-proxy {inputs.tag}-archideal (built with go{inputs.go_version})\n{PROXY_HELP}",
+                        f"oauth2-proxy {inputs.tag}-ioarr (built with go{inputs.go_version})\n{PROXY_HELP}",
                     )
                 provenance = evidence(
                     f"provenance-{component}.json",
@@ -343,7 +343,7 @@ class ReleaseVerifierTests(unittest.TestCase):
                                 "GitHubActionsWorkflow@v1"
                             ),
                             "externalParameters": {
-                                "repository": "Smartappli/ArchiDEAL",
+                                "repository": "Smartappli/IoARR",
                                 "revision": revision,
                                 "workflow": ".github/workflows/release-images.yml",
                                 "context": image_policy["context"],
@@ -359,7 +359,7 @@ class ReleaseVerifierTests(unittest.TestCase):
                             },
                             "metadata": {
                                 "invocationId": (
-                                    "https://github.com/Smartappli/ArchiDEAL/"
+                                    "https://github.com/Smartappli/IoARR/"
                                     "actions/runs/123456789/attempts/1"
                                 )
                             },
@@ -415,7 +415,7 @@ class ReleaseVerifierTests(unittest.TestCase):
                             "signature": {
                                 "issuer": "https://token.actions.githubusercontent.com",
                                 "identity": (
-                                    "https://github.com/Smartappli/ArchiDEAL/"
+                                    "https://github.com/Smartappli/IoARR/"
                                     ".github/workflows/release-images.yml@refs/heads/main"
                                 ),
                             },
@@ -448,7 +448,7 @@ class ReleaseVerifierTests(unittest.TestCase):
                 review = evidence(
                     f"upstream-review-{component}.json",
                     {
-                        "schemaVersion": "archideal.upstream-review/v2",
+                        "schemaVersion": "ioarr.upstream-review/v2",
                         "component": component,
                         "reference": values[values_key],
                         "sourceRepository": image_policy["sourceRepository"],
@@ -490,8 +490,8 @@ class ReleaseVerifierTests(unittest.TestCase):
                 )
 
         manifest = {
-            "schemaVersion": "archideal.release/v2",
-            "repository": "Smartappli/ArchiDEAL",
+            "schemaVersion": "ioarr.release/v2",
+            "repository": "Smartappli/IoARR",
             "revision": revision,
             "releaseId": values["RELEASE_ID"],
             "generatedAt": "2026-07-18T02:00:00Z",
@@ -603,7 +603,7 @@ class ReleaseVerifierTests(unittest.TestCase):
             # these commands must verify the exact digest from the registry.
             self.assertNotIn(" --bundle ", f" {command} ")
             for claim in (
-                "--certificate-github-workflow-repository Smartappli/ArchiDEAL",
+                "--certificate-github-workflow-repository Smartappli/IoARR",
                 "--certificate-github-workflow-ref refs/heads/main",
                 "--certificate-github-workflow-sha ",
                 "--certificate-github-workflow-trigger push",
@@ -622,8 +622,8 @@ class ReleaseVerifierTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             fixture = self.build_release(Path(temporary_directory))
             values = yaml.safe_load(fixture["values"].read_text(encoding="utf-8"))
-            repository = values["IMAGE_DEALHOST"].split("@", 1)[0]
-            values["IMAGE_DEALHOST"] = f"{repository}@sha256:{'f' * 64}"
+            repository = values["IMAGE_IOARRHOST"].split("@", 1)[0]
+            values["IMAGE_IOARRHOST"] = f"{repository}@sha256:{'f' * 64}"
             fixture["values"].write_text(
                 yaml.safe_dump(values, sort_keys=False), encoding="utf-8"
             )
@@ -670,7 +670,7 @@ class ReleaseVerifierTests(unittest.TestCase):
     def test_rejects_tampered_evidence_content(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             fixture = self.build_release(Path(temporary_directory))
-            (fixture["evidence"] / "sbom-dealhost.cdx.json").write_text(
+            (fixture["evidence"] / "sbom-ioarrhost.cdx.json").write_text(
                 '{"bomFormat":"tampered"}\n', encoding="utf-8"
             )
             result = self.verify(fixture)
@@ -680,7 +680,7 @@ class ReleaseVerifierTests(unittest.TestCase):
     def test_rejects_signed_scan_evidence_with_vulnerabilities(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             fixture = self.build_release(Path(temporary_directory))
-            scan_path = fixture["evidence"] / "trivy-dealhost.sarif"
+            scan_path = fixture["evidence"] / "trivy-ioarrhost.sarif"
             scan_path.write_text(
                 json.dumps(
                     {
@@ -697,10 +697,10 @@ class ReleaseVerifierTests(unittest.TestCase):
                 encoding="utf-8",
             )
             manifest = json.loads(fixture["manifest"].read_text(encoding="utf-8"))
-            dealhost = next(
-                image for image in manifest["images"] if image["valuesKey"] == "IMAGE_DEALHOST"
+            ioarrhost = next(
+                image for image in manifest["images"] if image["valuesKey"] == "IMAGE_IOARRHOST"
             )
-            dealhost["evidence"]["scan"]["sha256"] = hashlib.sha256(
+            ioarrhost["evidence"]["scan"]["sha256"] = hashlib.sha256(
                 scan_path.read_bytes()
             ).hexdigest()
             fixture["manifest"].write_text(

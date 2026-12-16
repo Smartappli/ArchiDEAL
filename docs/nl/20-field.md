@@ -1,6 +1,6 @@
 # Workshop · Een veldstation opleveren
 
-[ArchiDEAL](README.md) · [Français](../fr/20-field.md) · [English](../en/20-field.md) · [Deutsch](../de/20-field.md) · **Nederlands** · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
+[IoARR](README.md) · [Français](../fr/20-field.md) · [English](../en/20-field.md) · [Deutsch](../de/20-field.md) · **Nederlands** · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
 
 **A · 60 min** — Een technicus installeert B17. Een analist moet twee afleveringen van één meting herkennen.
 
@@ -30,4 +30,4 @@ Lever een vergelijking met drie publicaties, twee metingen en conflict 412 in. T
 
 ---
 
-← [Een gps-bron koppelen via HTTP](16-http.md) · [ArchiDEAL](README.md) · [Workshop · Onderzoek een stille camera](21-streaming.md) →
+← [Een gps-bron koppelen via HTTP](16-http.md) · [IoARR](README.md) · [Workshop · Onderzoek een stille camera](21-streaming.md) →

@@ -18,30 +18,30 @@ build_pull=0
 replace_compose_env="false"
 replace_config="false"
 
-readonly install_dir="/usr/local/libexec/archideal"
+readonly install_dir="/usr/local/libexec/ioarr"
 readonly installed_updater="$install_dir/update-vps.sh"
-readonly config_dir="/etc/archideal"
+readonly config_dir="/etc/ioarr"
 readonly config_file="$config_dir/update-vps.env"
 readonly compose_env_file="$config_dir/compose.env"
-readonly log_dir="/var/log/archideal"
+readonly log_dir="/var/log/ioarr"
 readonly log_file="$log_dir/vps-update.log"
-readonly state_dir="/var/lib/archideal"
+readonly state_dir="/var/lib/ioarr"
 readonly updater_lock="$state_dir/vps-update.lock"
-readonly runtime_dir="/run/archideal"
+readonly runtime_dir="/run/ioarr"
 readonly installer_lock="$runtime_dir/vps-auto-update-installer.lock"
 readonly cron_dir="/etc/cron.d"
-readonly cron_file="$cron_dir/archideal-vps-auto-update"
+readonly cron_file="$cron_dir/ioarr-vps-auto-update"
 
 usage() {
   cat <<'EOF'
 Usage: install-auto-update.sh --user USER --repo PATH [OPTIONS]
 
-Install the guarded ArchiDEAL Compose updater and a dedicated /etc/cron.d job.
-Run this installer as root from a clean ArchiDEAL checkout.
+Install the guarded IoARR Compose updater and a dedicated /etc/cron.d job.
+Run this installer as root from a clean IoARR checkout.
 
 Required on first installation:
   --user USER                 Existing non-root service account.
-  --repo PATH                 Absolute ArchiDEAL checkout owned by USER.
+  --repo PATH                 Absolute IoARR checkout owned by USER.
   --compose-env PATH          Existing mode-0600 env file owned by USER.
 
 Options:
@@ -323,7 +323,7 @@ fi
 secure_installed_file "$log_file" "the updater log"
 chmod 0600 "$log_file"
 
-work_dir="$(mktemp -d /run/archideal-auto-update-install.XXXXXX)"
+work_dir="$(mktemp -d /run/ioarr-auto-update-install.XXXXXX)"
 chown root:"$target_group" "$work_dir"
 chmod 0710 "$work_dir"
 root_config="$work_dir/update-vps.root.env"
@@ -331,7 +331,7 @@ dry_run_config="$work_dir/update-vps.dry-run.env"
 dry_run_secret="$work_dir/compose.dry-run.env"
 root_secret="$work_dir/compose.root.env"
 staged_updater="$work_dir/update-vps.sh"
-cron_candidate="$work_dir/archideal-vps-auto-update.cron"
+cron_candidate="$work_dir/ioarr-vps-auto-update.cron"
 check_lock="$work_dir/dry-run.lock"
 updater_backup="$work_dir/update-vps.backup"
 config_backup="$work_dir/update-vps.env.backup"
@@ -417,19 +417,19 @@ write_config() {
 
   {
     printf '%s\n' '# Managed by deploy/vps/install-auto-update.sh.'
-    printf 'ARCHIDEAL_REPO_DIR=%q\n' "$repo_dir"
-    printf 'ARCHIDEAL_REMOTE=%q\n' "$remote"
-    printf 'ARCHIDEAL_BRANCH=%q\n' "$branch"
-    printf 'ARCHIDEAL_ENV_FILE=%q\n' "$env_path"
-    printf 'ARCHIDEAL_COMPOSE_PROJECT=archideal\n'
-    printf 'ARCHIDEAL_HEALTH_URL=%q\n' "$health_url"
-    printf 'ARCHIDEAL_HEALTH_TIMEOUT=%q\n' "$health_timeout"
-    printf 'ARCHIDEAL_BUILD_PULL=%s\n' "$build_pull"
-    printf 'ARCHIDEAL_FORCE_REDEPLOY=0\n'
-    printf 'ARCHIDEAL_PYTHON=%q\n' "$python_command"
-    printf 'ARCHIDEAL_LOG_FILE=%q\n' "$log_file"
-    printf 'ARCHIDEAL_LOCK_FILE=%q\n' "$lock_path"
-    printf 'ARCHIDEAL_UPDATE_PATH=%q\n' "$PATH"
+    printf 'IOARR_REPO_DIR=%q\n' "$repo_dir"
+    printf 'IOARR_REMOTE=%q\n' "$remote"
+    printf 'IOARR_BRANCH=%q\n' "$branch"
+    printf 'IOARR_ENV_FILE=%q\n' "$env_path"
+    printf 'IOARR_COMPOSE_PROJECT=ioarr\n'
+    printf 'IOARR_HEALTH_URL=%q\n' "$health_url"
+    printf 'IOARR_HEALTH_TIMEOUT=%q\n' "$health_timeout"
+    printf 'IOARR_BUILD_PULL=%s\n' "$build_pull"
+    printf 'IOARR_FORCE_REDEPLOY=0\n'
+    printf 'IOARR_PYTHON=%q\n' "$python_command"
+    printf 'IOARR_LOG_FILE=%q\n' "$log_file"
+    printf 'IOARR_LOCK_FILE=%q\n' "$lock_path"
+    printf 'IOARR_UPDATE_PATH=%q\n' "$PATH"
   } >"$destination"
 }
 

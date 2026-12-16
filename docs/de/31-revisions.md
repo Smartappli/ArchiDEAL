@@ -1,6 +1,6 @@
 # Übung 2 · Konflikt erkennen
 
-[ArchiDEAL](README.md) · [Français](../fr/31-revisions.md) · [English](../en/31-revisions.md) · **Deutsch** · [Nederlands](../nl/31-revisions.md) · [Español](../es/31-revisions.md) · [Português](../pt/31-revisions.md)
+[IoARR](README.md) · [Français](../fr/31-revisions.md) · [English](../en/31-revisions.md) · **Deutsch** · [Nederlands](../nl/31-revisions.md) · [Español](../es/31-revisions.md) · [Português](../pt/31-revisions.md)
 
 [Interaktives Labor](../index.html#de/31-revisions)
 
@@ -39,4 +39,4 @@ Formulieren Sie eine Meldung. Bieten Sie an, den Eintrag vor dem Zusammenführen
 
 ---
 
-← [Übung 1 · Wie viele Messwerte?](30-replay.md) · [ArchiDEAL](README.md) · [Übung 3 · Version wiederherstellen](32-storage.md) →
+← [Übung 1 · Wie viele Messwerte?](30-replay.md) · [IoARR](README.md) · [Übung 3 · Version wiederherstellen](32-storage.md) →

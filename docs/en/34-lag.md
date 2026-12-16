@@ -1,6 +1,6 @@
 # Lab 5 · Measure freshness
 
-[ArchiDEAL](README.md) · [Français](../fr/34-lag.md) · **English** · [Deutsch](../de/34-lag.md) · [Nederlands](../nl/34-lag.md) · [Español](../es/34-lag.md) · [Português](../pt/34-lag.md)
+[IoARR](README.md) · [Français](../fr/34-lag.md) · **English** · [Deutsch](../de/34-lag.md) · [Nederlands](../nl/34-lag.md) · [Español](../es/34-lag.md) · [Português](../pt/34-lag.md)
 
 [Interactive lab](../index.html#en/34-lag)
 
@@ -14,7 +14,7 @@ Calculate each reading’s age in seconds at first insertion.
 sequenceDiagram
     participant S as Station
     participant K as Kafka
-    participant D as DEALData
+    participant D as IoARRData
     S->>K: Measurement time
     K->>D: raw.sensor
     D->>D: First insertion time
@@ -42,4 +42,4 @@ For negative ages check the source timestamp and clock drift before investigatin
 
 ---
 
-← [Lab 4 · Calculate an error budget](33-budget.md) · [ArchiDEAL](README.md) · [Lab 6 · Select a recovery point](35-release.md) →
+← [Lab 4 · Calculate an error budget](33-budget.md) · [IoARR](README.md) · [Lab 6 · Select a recovery point](35-release.md) →

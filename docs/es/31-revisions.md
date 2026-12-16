@@ -1,6 +1,6 @@
 # Práctica 2 · Diagnosticar un conflicto
 
-[ArchiDEAL](README.md) · [Français](../fr/31-revisions.md) · [English](../en/31-revisions.md) · [Deutsch](../de/31-revisions.md) · [Nederlands](../nl/31-revisions.md) · **Español** · [Português](../pt/31-revisions.md)
+[IoARR](README.md) · [Français](../fr/31-revisions.md) · [English](../en/31-revisions.md) · [Deutsch](../de/31-revisions.md) · [Nederlands](../nl/31-revisions.md) · **Español** · [Português](../pt/31-revisions.md)
 
 [Laboratorio interactivo](../index.html#es/31-revisions)
 
@@ -39,4 +39,4 @@ Redacta un aviso. Propón recargar la ficha antes de combinar los cambios.
 
 ---
 
-← [Práctica 1 · ¿Cuántas mediciones?](30-replay.md) · [ArchiDEAL](README.md) · [Práctica 3 · Recuperar una versión](32-storage.md) →
+← [Práctica 1 · ¿Cuántas mediciones?](30-replay.md) · [IoARR](README.md) · [Práctica 3 · Recuperar una versión](32-storage.md) →

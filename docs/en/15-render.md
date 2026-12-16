@@ -1,6 +1,6 @@
 # Inspect Kubernetes without deploying
 
-[ArchiDEAL](README.md) · [Français](../fr/15-render.md) · **English** · [Deutsch](../de/15-render.md) · [Nederlands](../nl/15-render.md) · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
+[IoARR](README.md) · [Français](../fr/15-render.md) · **English** · [Deutsch](../de/15-render.md) · [Nederlands](../nl/15-render.md) · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
 
 **C · 20 min** — Install Python, PyYAML, Make and `kubectl`. Rendering uses placeholder domains and a sample release identity. Reserve `build/production-example` for this exercise because rendering rewrites the directory.
 
@@ -47,4 +47,4 @@ These counts describe the checked example. Explain differences from the files. L
 
 ---
 
-← [Trace a Flink job to storage](14-stream.md) · [ArchiDEAL](README.md) · [Integrate a GPS source over HTTP](16-http.md) →
+← [Trace a Flink job to storage](14-stream.md) · [IoARR](README.md) · [Integrate a GPS source over HTTP](16-http.md) →

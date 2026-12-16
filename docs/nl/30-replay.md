@@ -1,6 +1,6 @@
 # Practicum 1 · Hoeveel metingen?
 
-[ArchiDEAL](README.md) · [Français](../fr/30-replay.md) · [English](../en/30-replay.md) · [Deutsch](../de/30-replay.md) · **Nederlands** · [Español](../es/30-replay.md) · [Português](../pt/30-replay.md)
+[IoARR](README.md) · [Français](../fr/30-replay.md) · [English](../en/30-replay.md) · [Deutsch](../de/30-replay.md) · **Nederlands** · [Español](../es/30-replay.md) · [Português](../pt/30-replay.md)
 
 [Interactief lab](../index.html#nl/30-replay)
 
@@ -40,4 +40,4 @@ Herhaal het GPS-bericht zonder het opnieuw op te bouwen. Leg uit waarom een ande
 
 ---
 
-← [Workshop · Beslissen over dienstherstel](22-recovery.md) · [ArchiDEAL](README.md) · [Practicum 2 · Een conflict herkennen](31-revisions.md) →
+← [Workshop · Beslissen over dienstherstel](22-recovery.md) · [IoARR](README.md) · [Practicum 2 · Een conflict herkennen](31-revisions.md) →

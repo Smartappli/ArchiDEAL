@@ -1,6 +1,6 @@
 # Exercício 4 · Calcular um orçamento de erros
 
-[ArchiDEAL](README.md) · [Français](../fr/33-budget.md) · [English](../en/33-budget.md) · [Deutsch](../de/33-budget.md) · [Nederlands](../nl/33-budget.md) · [Español](../es/33-budget.md) · **Português**
+[IoARR](README.md) · [Français](../fr/33-budget.md) · [English](../en/33-budget.md) · [Deutsch](../de/33-budget.md) · [Nederlands](../nl/33-budget.md) · [Español](../es/33-budget.md) · **Português**
 
 [Laboratório interativo](../index.html#pt/33-budget)
 
@@ -38,4 +38,4 @@ Que falha fica oculta? Uma falha OIDC pode bloquear pedidos antes do APISIX. Acr
 
 ---
 
-← [Exercício 3 · Recuperar uma versão](32-storage.md) · [ArchiDEAL](README.md) · [Exercício 5 · Medir a atualidade dos dados](34-lag.md) →
+← [Exercício 3 · Recuperar uma versão](32-storage.md) · [IoARR](README.md) · [Exercício 5 · Medir a atualidade dos dados](34-lag.md) →

@@ -1,6 +1,6 @@
 # Practicum 3 · Een versie herstellen
 
-[ArchiDEAL](README.md) · [Français](../fr/32-storage.md) · [English](../en/32-storage.md) · [Deutsch](../de/32-storage.md) · **Nederlands** · [Español](../es/32-storage.md) · [Português](../pt/32-storage.md)
+[IoARR](README.md) · [Français](../fr/32-storage.md) · [English](../en/32-storage.md) · [Deutsch](../de/32-storage.md) · **Nederlands** · [Español](../es/32-storage.md) · [Português](../pt/32-storage.md)
 
 [Interactief lab](../index.html#nl/32-storage)
 
@@ -39,4 +39,4 @@ Herstel V1 onder een andere sleutel zodat V3 behouden blijft. Bewaar een kopie b
 
 ---
 
-← [Practicum 2 · Een conflict herkennen](31-revisions.md) · [ArchiDEAL](README.md) · [Practicum 4 · Een foutbudget berekenen](33-budget.md) →
+← [Practicum 2 · Een conflict herkennen](31-revisions.md) · [IoARR](README.md) · [Practicum 4 · Een foutbudget berekenen](33-budget.md) →

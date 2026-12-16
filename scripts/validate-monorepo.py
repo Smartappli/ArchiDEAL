@@ -1,4 +1,4 @@
-"""Fail fast when a cross-component ArchiDEAL contract drifts."""
+"""Fail fast when a cross-component IoARR contract drifts."""
 
 from __future__ import annotations
 
@@ -13,13 +13,13 @@ except ImportError as exc:  # pragma: no cover - developer setup guard
 
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_COMPONENTS = {"DEALIoT", "DEALHost", "DEALData", "DEALInterface"}
+EXPECTED_COMPONENTS = {"IoARRIoT", "IoARRHost", "IoARRData", "IoARRInterface"}
 EXPECTED_PREFIXES = {
-    "/dealhost": "dealhost:8000",
-    "/dealiot": "dealiot:8080",
-    "/dealdata/core": "dealdata-core:7000",
-    "/dealdata/gps": "dealdata-gps:7001",
-    "/dealdata/sensor": "dealdata-sensor:7002",
+    "/ioarrhost": "ioarrhost:8000",
+    "/ioarriot": "ioarriot:8080",
+    "/ioarrdata/core": "ioarrdata-core:7000",
+    "/ioarrdata/gps": "ioarrdata-gps:7001",
+    "/ioarrdata/sensor": "ioarrdata-sensor:7002",
 }
 
 
@@ -85,7 +85,7 @@ def validate_sources() -> None:
                 fail(f"invalid {name} {field} SHA")
 
     if (ROOT / "components" / "DEALWebsite").exists():
-        fail("DEALWebsite must not be imported into ArchiDEAL")
+        fail("DEALWebsite must not be imported into IoARR")
 
 
 def validate_compose() -> None:
@@ -96,16 +96,16 @@ def validate_compose() -> None:
         "kafka-init",
         "vernemq",
         "mqtt-kafka-bridge",
-        "dealdata-core",
-        "dealdata-gps",
-        "dealdata-sensor",
-        "dealdata-gps-consumer",
-        "dealdata-sensor-consumer",
-        "dealhost",
-        "dealiot-registry-db",
-        "dealiot-registry-migrate",
-        "dealiot",
-        "dealinterface",
+        "ioarrdata-core",
+        "ioarrdata-gps",
+        "ioarrdata-sensor",
+        "ioarrdata-gps-consumer",
+        "ioarrdata-sensor-consumer",
+        "ioarrhost",
+        "ioarriot-registry-db",
+        "ioarriot-registry-migrate",
+        "ioarriot",
+        "ioarrinterface",
         "apisix-etcd",
         "apisix",
         "apisix-bootstrap",
@@ -116,10 +116,10 @@ def validate_compose() -> None:
 
     validate_postgres_services(ROOT / "compose.yaml")
     for service_name in (
-        "dealdata-core-db",
-        "dealdata-gps-db",
-        "dealdata-sensor-db",
-        "dealiot-registry-db",
+        "ioarrdata-core-db",
+        "ioarrdata-gps-db",
+        "ioarrdata-sensor-db",
+        "ioarriot-registry-db",
     ):
         if "/var/lib/postgresql" not in volume_targets(services[service_name]):
             fail(f"{service_name} must persist the PostgreSQL 19 cluster root")
@@ -133,12 +133,12 @@ def validate_compose() -> None:
 
     expected_networks = {
         "mqtt-kafka-bridge": {"ingest", "event", "api"},
-        "dealdata-gps-consumer": {"data", "event"},
-        "dealdata-sensor-consumer": {"data", "event"},
-        "dealhost": {"host", "api"},
-        "dealiot": {"api", "event", "ingest", "data"},
-        "dealiot-registry-migrate": {"data"},
-        "dealinterface": {"edge"},
+        "ioarrdata-gps-consumer": {"data", "event"},
+        "ioarrdata-sensor-consumer": {"data", "event"},
+        "ioarrhost": {"host", "api"},
+        "ioarriot": {"api", "event", "ingest", "data"},
+        "ioarriot-registry-migrate": {"data"},
+        "ioarrinterface": {"edge"},
         "apisix": {"edge", "api", "host"},
     }
     for service_name, expected in expected_networks.items():
@@ -146,58 +146,58 @@ def validate_compose() -> None:
         if actual != expected:
             fail(f"{service_name} networks {sorted(actual)} != {sorted(expected)}")
 
-    event_env = services["dealdata-gps-consumer"]["environment"]
-    if event_env.get("DEALDATA_KAFKA_BOOTSTRAP_SERVERS") != "kafka:9092":
-        fail("DEALData consumers must use the root Kafka DNS name")
-    if event_env.get("DEALDATA_GPS_KAFKA_TOPIC") != "raw.gps":
+    event_env = services["ioarrdata-gps-consumer"]["environment"]
+    if event_env.get("IOARRDATA_KAFKA_BOOTSTRAP_SERVERS") != "kafka:9092":
+        fail("IoARRData consumers must use the root Kafka DNS name")
+    if event_env.get("IOARRDATA_GPS_KAFKA_TOPIC") != "raw.gps":
         fail("GPS topic contract drifted")
-    sensor_env = services["dealdata-sensor-consumer"]["environment"]
-    if sensor_env.get("DEALDATA_SENSOR_KAFKA_TOPIC") != "raw.sensor":
+    sensor_env = services["ioarrdata-sensor-consumer"]["environment"]
+    if sensor_env.get("IOARRDATA_SENSOR_KAFKA_TOPIC") != "raw.sensor":
         fail("Sensor topic contract drifted")
 
-    dealiot_env = services["dealiot"]["environment"]
-    if dealiot_env.get("MANAGEMENT_CONSOLE_REQUIRED_COMPONENT_IDS") != (
+    ioarriot_env = services["ioarriot"]["environment"]
+    if ioarriot_env.get("MANAGEMENT_CONSOLE_REQUIRED_COMPONENT_IDS") != (
         "vernemq,mqtt-kafka-bridge,kafka"
     ):
-        fail("compact DEALIoT health scope must require VerneMQ, the bridge and Kafka")
-    if dealiot_env.get("MQTT_KAFKA_BRIDGE_HEALTH_URL") != (
+        fail("compact IoARRIoT health scope must require VerneMQ, the bridge and Kafka")
+    if ioarriot_env.get("MQTT_KAFKA_BRIDGE_HEALTH_URL") != (
         "http://mqtt-kafka-bridge:8080/readyz"
     ):
-        fail("compact DEALIoT bridge health probe must use the bridge readiness endpoint")
+        fail("compact IoARRIoT bridge health probe must use the bridge readiness endpoint")
     expected_registry = {
-        "DEALIOT_REGISTRY_DATABASE_HOST": "dealiot-registry-db",
-        "DEALIOT_REGISTRY_DATABASE_NAME": "dealiot_registry",
-        "DEALIOT_REGISTRY_DATABASE_USER": "dealiot_registry",
-        "DEALIOT_REGISTRY_DATABASE_SSLMODE": "disable",
+        "IOARRIOT_REGISTRY_DATABASE_HOST": "ioarriot-registry-db",
+        "IOARRIOT_REGISTRY_DATABASE_NAME": "ioarriot_registry",
+        "IOARRIOT_REGISTRY_DATABASE_USER": "ioarriot_registry",
+        "IOARRIOT_REGISTRY_DATABASE_SSLMODE": "disable",
     }
     for name, expected in expected_registry.items():
-        if dealiot_env.get(name) != expected:
-            fail(f"compact DEALIoT registry setting {name} drifted")
-    migration_dependencies = services["dealiot-registry-migrate"].get("depends_on", {})
-    if migration_dependencies.get("dealiot-registry-db", {}).get("condition") != (
+        if ioarriot_env.get(name) != expected:
+            fail(f"compact IoARRIoT registry setting {name} drifted")
+    migration_dependencies = services["ioarriot-registry-migrate"].get("depends_on", {})
+    if migration_dependencies.get("ioarriot-registry-db", {}).get("condition") != (
         "service_healthy"
     ):
-        fail("DEALIoT registry migrations must wait for PostgreSQL readiness")
-    bridge_dependency = services["dealiot"]["depends_on"].get("mqtt-kafka-bridge", {})
+        fail("IoARRIoT registry migrations must wait for PostgreSQL readiness")
+    bridge_dependency = services["ioarriot"]["depends_on"].get("mqtt-kafka-bridge", {})
     if bridge_dependency.get("condition") != "service_healthy":
-        fail("DEALIoT readiness requires a healthy MQTT bridge")
-    if services["dealiot"].get("depends_on", {}).get(
-        "dealiot-registry-migrate", {}
+        fail("IoARRIoT readiness requires a healthy MQTT bridge")
+    if services["ioarriot"].get("depends_on", {}).get(
+        "ioarriot-registry-migrate", {}
     ).get("condition") != "service_completed_successfully":
-        fail("DEALIoT must start only after registry migrations complete")
-    dealiot_health = " ".join(services["dealiot"]["healthcheck"]["test"])
-    if "http://127.0.0.1:8080/readyz" not in dealiot_health:
-        fail("compact DEALIoT healthcheck must include registry readiness")
+        fail("IoARRIoT must start only after registry migrations complete")
+    ioarriot_health = " ".join(services["ioarriot"]["healthcheck"]["test"])
+    if "http://127.0.0.1:8080/readyz" not in ioarriot_health:
+        fail("compact IoARRIoT healthcheck must include registry readiness")
 
     # This root stack is intentionally HTTP-only development infrastructure.
-    # DEALData entrypoints run `check --deploy` when DEBUG is false, which would
+    # IoARRData entrypoints run `check --deploy` when DEBUG is false, which would
     # correctly reject the disabled SSL redirect and stop every API/consumer.
     for service_name in (
-        "dealdata-core",
-        "dealdata-gps",
-        "dealdata-sensor",
-        "dealdata-gps-consumer",
-        "dealdata-sensor-consumer",
+        "ioarrdata-core",
+        "ioarrdata-gps",
+        "ioarrdata-sensor",
+        "ioarrdata-gps-consumer",
+        "ioarrdata-sensor-consumer",
     ):
         environment = services[service_name]["environment"]
         if str(environment.get("DJANGO_DEBUG", "")).casefold() != "true":
@@ -206,13 +206,13 @@ def validate_compose() -> None:
     bridge_health = services["mqtt-kafka-bridge"]["healthcheck"]["test"]
     expected_bridge_health = [
         "CMD",
-        "/usr/local/bin/dealiot-mqtt-kafka-bridge",
+        "/usr/local/bin/ioarriot-mqtt-kafka-bridge",
         "--healthcheck",
     ]
     if bridge_health != expected_bridge_health:
         fail("the Rust MQTT bridge must use its package-free readiness command")
     bridge_source = (
-        ROOT / "components/DEALIoT/mqtt-kafka-bridge/src/main.rs"
+        ROOT / "components/IoARRIoT/mqtt-kafka-bridge/src/main.rs"
     ).read_text(encoding="utf-8")
     if 'b"GET /readyz HTTP/1.1' not in bridge_source:
         fail("the Rust MQTT bridge health command must check /readyz")
@@ -224,18 +224,18 @@ def validate_compose() -> None:
     if "mqtt-kafka-bridge \\\n    wget" in smoke_script:
         fail("the architecture smoke test must not require wget in the bridge image")
 
-    host_env = services["dealhost"]["environment"]
-    if host_env.get("GITHUB_REPOSITORY") != "ArchiDEAL":
-        fail("DEALHost must discover the ArchiDEAL repository")
-    if host_env.get("GITHUB_ALLOWED_REPOSITORIES") != "Smartappli/ArchiDEAL":
-        fail("DEALHost webhooks must be restricted to Smartappli/ArchiDEAL")
+    host_env = services["ioarrhost"]["environment"]
+    if host_env.get("GITHUB_REPOSITORY") != "IoARR":
+        fail("IoARRHost must discover the IoARR repository")
+    if host_env.get("GITHUB_ALLOWED_REPOSITORIES") != "Smartappli/IoARR":
+        fail("IoARRHost webhooks must be restricted to Smartappli/IoARR")
 
 
 def validate_gateway() -> None:
     config = yaml.safe_load((ROOT / "deploy/apisix/config.yaml").read_text(encoding="utf-8"))
     deployment = config["deployment"]
     if deployment.get("role") != "traditional":
-        fail("APISIX must use traditional mode for DEALHost route PUTs")
+        fail("APISIX must use traditional mode for IoARRHost route PUTs")
     if deployment.get("role_traditional", {}).get("config_provider") != "etcd":
         fail("APISIX traditional mode must use etcd")
     if deployment.get("admin", {}).get("admin_listen", {}).get("port") != 9180:
@@ -259,56 +259,56 @@ def validate_gateway() -> None:
 
     ui = routes.get("/")
     if not ui or ui.get("priority", 0) >= 0:
-        fail("the DEALInterface catch-all route must have negative priority")
+        fail("the IoARRInterface catch-all route must have negative priority")
 
-    host_service = (ROOT / "components/DEALHost/apps/gateway/services.py").read_text(
+    host_service = (ROOT / "components/IoARRHost/apps/gateway/services.py").read_text(
         encoding="utf-8",
     )
     for token in ('"uris": [public_path, f"{public_path}/*"]', '"proxy-rewrite"'):
         if token not in host_service:
-            fail("DEALHost dynamic routes would overwrite the gateway contract")
+            fail("IoARRHost dynamic routes would overwrite the gateway contract")
 
 
 def validate_component_compatibility() -> None:
-    validate_postgres_services(ROOT / "components/DEALData/docker-compose.yml")
-    validate_postgres_services(ROOT / "components/DEALIoT/docker-compose.yml")
+    validate_postgres_services(ROOT / "components/IoARRData/docker-compose.yml")
+    validate_postgres_services(ROOT / "components/IoARRIoT/docker-compose.yml")
 
-    dealhost_dockerignore = (
-        ROOT / "components/DEALHost/.dockerignore"
+    ioarrhost_dockerignore = (
+        ROOT / "components/IoARRHost/.dockerignore"
     ).read_text(encoding="utf-8").splitlines()
     for sensitive_pattern in (".env", ".env.*", "secrets/", "*.pem", "*.key"):
-        if sensitive_pattern not in dealhost_dockerignore:
-            fail(f"DEALHost Docker context must exclude {sensitive_pattern}")
+        if sensitive_pattern not in ioarrhost_dockerignore:
+            fail(f"IoARRHost Docker context must exclude {sensitive_pattern}")
 
     repository_manifests = sorted(
-        (ROOT / "components/DEALHost/manifests/repositories").glob("*.json"),
+        (ROOT / "components/IoARRHost/manifests/repositories").glob("*.json"),
     )
-    if [path.name for path in repository_manifests] != ["archideal.json"]:
-        fail("DEALHost must expose one ArchiDEAL repository manifest")
+    if [path.name for path in repository_manifests] != ["ioarr.json"]:
+        fail("IoARRHost must expose one IoARR repository manifest")
     host_repository = json.loads(repository_manifests[0].read_text(encoding="utf-8"))
-    if host_repository.get("repository_full_name") != "Smartappli/ArchiDEAL":
-        fail("DEALHost repository manifest still targets a legacy repository")
+    if host_repository.get("repository_full_name") != "Smartappli/IoARR":
+        fail("IoARRHost repository manifest still targets a legacy repository")
 
-    pyflink = (ROOT / "components/DEALIoT/flink/requirements-pyflink.txt").read_text(
+    pyflink = (ROOT / "components/IoARRIoT/flink/requirements-pyflink.txt").read_text(
         encoding="utf-8",
     )
     if "apache-flink==2.2.2" not in pyflink:
         fail("PyFlink must match the Flink 2.2.2 runtime")
 
-    kafka_consumer = (ROOT / "components/DEALData/dealdata_common/kafka.py").read_text(
+    kafka_consumer = (ROOT / "components/IoARRData/ioarrdata_common/kafka.py").read_text(
         encoding="utf-8",
     )
     for token in ("SASL_SSL", "ssl_check_hostname", "sasl_plain_username"):
         if token not in kafka_consumer:
-            fail(f"DEALData Kafka security is missing {token}")
+            fail(f"IoARRData Kafka security is missing {token}")
 
     registry = (
-        ROOT / "components/DEALInterface/src/config/moduleRegistry.ts"
+        ROOT / "components/IoARRInterface/src/config/moduleRegistry.ts"
     ).read_text(encoding="utf-8")
     for prefix in EXPECTED_PREFIXES:
-        if prefix.startswith("/dealdata/") or prefix in {"/dealhost", "/dealiot"}:
+        if prefix.startswith("/ioarrdata/") or prefix in {"/ioarrhost", "/ioarriot"}:
             if f'"{prefix}"' not in registry:
-                fail(f"DEALInterface is missing relative route {prefix}")
+                fail(f"IoARRInterface is missing relative route {prefix}")
 
 
 def main() -> None:
@@ -316,7 +316,7 @@ def main() -> None:
     validate_compose()
     validate_gateway()
     validate_component_compatibility()
-    print("ArchiDEAL monorepo contracts are valid.")
+    print("IoARR monorepo contracts are valid.")
 
 
 if __name__ == "__main__":

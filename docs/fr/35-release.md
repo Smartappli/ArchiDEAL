@@ -1,6 +1,6 @@
 # TP 6 · Choisir un point de reprise
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/35-release.md) · [Deutsch](../de/35-release.md) · [Nederlands](../nl/35-release.md) · [Español](../es/35-release.md) · [Português](../pt/35-release.md)
+[IoARR](README.md) · **Français** · [English](../en/35-release.md) · [Deutsch](../de/35-release.md) · [Nederlands](../nl/35-release.md) · [Español](../es/35-release.md) · [Português](../pt/35-release.md)
 
 [Laboratoire interactif](../index.html#fr/35-release)
 
@@ -38,4 +38,4 @@ Expliquez pourquoi une copie récente doit encore être restaurée et contrôlé
 
 ---
 
-← [TP 5 · Mesurer la fraîcheur](34-lag.md) · [ArchiDEAL](README.md) · [Paramètres, versions et commandes](40-config.md) →
+← [TP 5 · Mesurer la fraîcheur](34-lag.md) · [IoARR](README.md) · [Paramètres, versions et commandes](40-config.md) →

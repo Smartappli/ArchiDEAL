@@ -1,6 +1,6 @@
 # Deployment guide
 
-[ArchiDEAL](README.md) · [Français](fr/10-start.md) · [English](en/10-start.md) · [Deutsch](de/10-start.md) · [Nederlands](nl/10-start.md) · [Español](es/10-start.md) · [Português](pt/10-start.md)
+[IoARR](README.md) · [Français](fr/10-start.md) · [English](en/10-start.md) · [Deutsch](de/10-start.md) · [Nederlands](nl/10-start.md) · [Español](es/10-start.md) · [Português](pt/10-start.md)
 
 ## Development and integration
 
@@ -34,7 +34,7 @@ Useful diagnostics:
 ```bash
 docker compose ps --all
 docker compose logs --timestamps apisix apisix-bootstrap
-docker compose logs --timestamps mqtt-kafka-bridge dealdata-gps-consumer dealdata-sensor-consumer
+docker compose logs --timestamps mqtt-kafka-bridge ioarrdata-gps-consumer ioarrdata-sensor-consumer
 docker compose down --remove-orphans
 ```
 
@@ -45,16 +45,16 @@ Git history, retains commit-specific application images and never deletes volume
 change the support boundary below: Compose is not the production deployment target.
 
 The compact root Compose profile explicitly requires VerneMQ, `mqtt-kafka-bridge` and Kafka.
-DEALIoT `/api/health` summarizes those required dependencies; full-platform services such as
+IoARRIoT `/api/health` summarizes those required dependencies; full-platform services such as
 Airflow, Flink, Apicurio and Prometheus are excluded unless an operator explicitly adds them to the
-optional or required scope. A healthy compact response and a successful MQTT → Kafka → DEALData →
+optional or required scope. A healthy compact response and a successful MQTT → Kafka → IoARRData →
 APISIX smoke test validate development or staging integration only. They do not certify
 production readiness or replace the signed-image, infrastructure, admission, HA, backup, TLS and
 authenticated Kubernetes promotion prerequisites below.
 
 ## Release discipline
 
-Every ArchiDEAL release should pin:
+Every IoARR release should pin:
 
 - the monorepo commit;
 - container image digests;
@@ -92,10 +92,10 @@ runs migrations, rolls out every controller, bootstraps APISIX, and only then pr
 Ingress and runs an authenticated smoke check:
 
 Before the first promotion, label the actual Prometheus scraper Pods with
-`monitoring.archideal.io/scraper=true`. The deployer requires at least one Ready scraper and Ready,
+`monitoring.ioarr.io/scraper=true`. The deployer requires at least one Ready scraper and Ready,
 schedulable Linux/amd64 nodes across three `topology.kubernetes.io/zone` values before it mutates
 the cluster. NetworkPolicies grant that labelled scraper only the dedicated metrics ports; the
-DEALData application APIs remain reachable solely through APISIX.
+IoARRData application APIs remain reachable solely through APISIX.
 
 The configured IngressClass must be served by ingress-nginx Pods in `INGRESS_NAMESPACE`. Their Pod
 templates must retain the standard `app.kubernetes.io/name=ingress-nginx` and
@@ -107,18 +107,18 @@ accepts ingress only from Pods satisfying that same namespace-and-label identity
 CIDR to cover those controller Pod IPs, not a broad node or VPC range.
 
 Before it applies or updates any NetworkPolicy, the deployer launches a new invocation-scoped DNS
-preflight from the `archideal` namespace. Every address returned inside the cluster for all Kafka
-brokers, MQTT, metadata PostgreSQL, data PostgreSQL, the dedicated DEALIoT registry PostgreSQL,
+preflight from the `ioarr` namespace. Every address returned inside the cluster for all Kafka
+brokers, MQTT, metadata PostgreSQL, data PostgreSQL, the dedicated IoARRIoT registry PostgreSQL,
 Valkey and all three etcd endpoints must be inside that dependency's dedicated CIDR. Empty, mixed
 in-range/out-of-range and uncovered dual-stack answers stop promotion. This Job receives no Secret
 or service-account token and logs no resolved address. This protects both the first deployment and
 upgrades from installing policies that do not match the cluster's actual DNS view.
 
-Before the first release, provision the `dealiot_registry` database at
-`POSTGRES_DEALIOT_REGISTRY_HOST` with distinct `dealiot_registry_migrator` and
-`dealiot_registry_app` login roles. Store their passwords at
-`SECRET_PREFIX/postgres/dealiot-registry-migration-password` and
-`SECRET_PREFIX/postgres/dealiot-registry-password`; the runtime role must not own schema objects or
+Before the first release, provision the `ioarriot_registry` database at
+`POSTGRES_IOARRIOT_REGISTRY_HOST` with distinct `ioarriot_registry_migrator` and
+`ioarriot_registry_app` login roles. Store their passwords at
+`SECRET_PREFIX/postgres/ioarriot-registry-migration-password` and
+`SECRET_PREFIX/postgres/ioarriot-registry-password`; the runtime role must not own schema objects or
 inherit from the migrator. The migrator must own (directly or through role membership) the
 `public` schema and have `USAGE, CREATE`; the migration Job checks this before issuing DDL because
 revoking the ambient `PUBLIC` creation grant requires owner rights. Make the TLS certificate valid
@@ -134,8 +134,8 @@ migrations so an expand/contract rollback remains possible; destructive schema c
 blocked until the rollback window has closed.
 
 Create separate IdP groups for `OIDC_ALLOWED_GROUP` and `OIDC_ADMIN_GROUP`. The first is the
-oauth2-proxy admission group and grants read-only DEALHost/DEALIoT access; the second grants
-DEALHost administration, DEALIoT writes, and DEALData scientific metadata/event administration
+oauth2-proxy admission group and grants read-only IoARRHost/IoARRIoT access; the second grants
+IoARRHost administration, IoARRIoT writes, and IoARRData scientific metadata/event administration
 after introspection. An administrator needs both memberships because the edge rejects a principal
 that lacks `OIDC_ALLOWED_GROUP`. The renderer refuses identical group values. Every introspecting
 application reads authorization membership only from the pinned top-level `groups` claim; names
@@ -144,36 +144,36 @@ access.
 
 Direct API bearer tokens follow the same boundary as browser sessions: oauth2-proxy validates the
 token and writes `X-Forwarded-Access-Token`, APISIX replaces `Authorization` on only the protected
-DEALHost, DEALIoT, and three DEALData routes, and each application introspects that token before
+IoARRHost, IoARRIoT, and three IoARRData routes, and each application introspects that token before
 applying its role checks. Those routes remove the raw `X-Forwarded-Access-Token` after the exchange.
-DEALInterface and every other non-introspecting upstream explicitly remove both `Authorization`
+IoARRInterface and every other non-introspecting upstream explicitly remove both `Authorization`
 and `X-Forwarded-Access-Token`; the original client header and edge token are never forwarded to
-them. Provision the confidential DEALData introspection client below
-`SECRET_PREFIX/dealdata/oidc-client-id` and `SECRET_PREFIX/dealdata/oidc-client-secret`; the same
+them. Provision the confidential IoARRData introspection client below
+`SECRET_PREFIX/ioarrdata/oidc-client-id` and `SECRET_PREFIX/ioarrdata/oidc-client-secret`; the same
 release-scoped immutable Secret is projected into Core, GPS, and Sensor.
 
 ```bash
 make production-deploy \
-  PRODUCTION_VALUES=/secure/config/archideal-production-values.yaml \
-  KUBE_CONTEXT=archideal-production \
-  ARCHIDEAL_BEARER_TOKEN_FILE=/secure/runtime/archideal-token \
+  PRODUCTION_VALUES=/secure/config/ioarr-production-values.yaml \
+  KUBE_CONTEXT=ioarr-production \
+  IOARR_BEARER_TOKEN_FILE=/secure/runtime/ioarr-token \
   PRODUCTION_RELEASE_MANIFEST=/secure/releases/release-1/release-manifest.json \
   PRODUCTION_RELEASE_BUNDLE=/secure/releases/release-1/release-manifest.sigstore.json \
   PRODUCTION_RELEASE_EVIDENCE_DIR=/secure/releases/release-1
 ```
 
 Never deploy the production bundle with one monolithic `kubectl apply`: Jobs and serving workloads
-would no longer be ordered. When an ArchiDEAL Ingress already exists, the deployer also requires
+would no longer be ordered. When an IoARR Ingress already exists, the deployer also requires
 `APPROVE_LIVE_UPGRADE=1`; set it only after confirming that all migrations follow the
 expand/contract pattern and remain compatible with the active release. Before its first mutation,
 the deployer also requires all thirteen controller templates and every Ready serving Pod to carry one
-unanimous `archideal.io/release`, matching the active Ingress. Mixed, unavailable or partially
+unanimous `ioarr.io/release`, matching the active Ingress. Mixed, unavailable or partially
 observed releases fail before the cluster is changed.
 
 Promotion is fail-closed after the first mutation. An `EXIT` fence preserves the original failure
-code, deletes `ingress/archideal`, waits for its removal even when the failure happens during the
+code, deletes `ingress/ioarr`, waits for its removal even when the failure happens during the
 public smoke, and records `failed`, the attempted release and the validated previous release on the
-`archideal` Namespace. It prints the exact `make production-rollback` shape to use with archived
+`ioarr` Namespace. It prints the exact `make production-rollback` shape to use with archived
 artifacts. It never silently re-exposes the previous Pods: public traffic resumes only after the
 previous signed release has passed the complete ordered deploy and fresh smoke gates. A successful
 promotion revalidates all thirteen serving controllers, then records a coherent `succeeded` state on
@@ -188,10 +188,10 @@ values are never accepted by the values file; they are extracted from the config
 
 The deployer runs the full production smoke gate with the short-lived OIDC bearer token stored in
 the file above. After the runtime `ExternalSecret` is Ready, it copies
-`dealdata-ingest-token` into a mode-0600 temporary file and removes it through the deployer's
-cleanup trap. The gate proves the authenticated DEALHost business API is reachable, anonymous
+`ioarrdata-ingest-token` into a mode-0600 temporary file and removes it through the deployer's
+cleanup trap. The gate proves the authenticated IoARRHost business API is reachable, anonymous
 access is rejected without following a login redirect, and an unsigned anonymous GitHub webhook
-is rejected with HTTP 401 by DEALHost. With the same short-lived administrator identity, it creates
+is rejected with HTTP 401 by IoARRHost. With the same short-lived administrator identity, it creates
 a registry device, applies a conditional update, proves a stale ETag returns `412`, retires the
 device and verifies it is no longer listed. It then creates one unique GPS event and one unique
 sensor event through the public edge, replays both, and requires HTTP 201 then HTTP 200 with exactly
@@ -200,9 +200,9 @@ admin groups; a separate negative read-only token test remains required evidence
 
 The final gate also runs an invocation-scoped MQTT TLS synthetic with the dedicated
 `mqtt/smoke-username` and `mqtt/smoke-password` secrets. This broker account must have
-publish-only ACLs for the `devices/archideal-smoke-*` GPS and sensor topics, without subscribe or
+publish-only ACLs for the `devices/ioarr-smoke-*` GPS and sensor topics, without subscribe or
 administrative rights. The public verification then waits for exactly one GPS and one sensor row
-after MQTT, the Rust bridge, Kafka and both DEALData consumers; the GPS message is published twice
+after MQTT, the Rust bridge, Kafka and both IoARRData consumers; the GPS message is published twice
 to prove end-to-end idempotence. Each deploy invocation specializes the private-DNS preflight,
 Kafka contract preflight, APISIX bootstrap and MQTT synthetic templates with fresh Kubernetes Job
 names. It also derives a fresh MQTT device and message identity, so retrying or rolling back with
@@ -217,11 +217,11 @@ as file paths; never put their values on the command line:
 make production-smoke \
   PRODUCTION_VALUES=/secure/runtime/production-values.yaml \
   KUBE_CONTEXT=production-eu \
-  ARCHIDEAL_BEARER_TOKEN_FILE=/secure/runtime/archideal-token \
-  ARCHIDEAL_INGEST_TOKEN_FILE=/secure/runtime/dealdata-ingest-token
+  IOARR_BEARER_TOKEN_FILE=/secure/runtime/ioarr-token \
+  IOARR_INGEST_TOKEN_FILE=/secure/runtime/ioarrdata-ingest-token
 ```
 
-To roll back, select the artifacts of the `archideal.io/previous-release` recorded by the failed or
+To roll back, select the artifacts of the `ioarr.io/previous-release` recorded by the failed or
 last successful promotion. Create a clean, detached source worktree at that manifest's signed Git
 revision—the verifier rejects a different or dirty checkout. Review that the existing expanded
 schema remains compatible with that application release, then run the target release's wrapper:
@@ -233,7 +233,7 @@ make -C /secure/releases/release-previous/source production-rollback \
   ROLLBACK_RELEASE_MANIFEST=/secure/releases/release-previous/release-manifest.json \
   ROLLBACK_RELEASE_BUNDLE=/secure/releases/release-previous/release-manifest.sigstore.json \
   ROLLBACK_RELEASE_EVIDENCE_DIR=/secure/releases/release-previous \
-  ARCHIDEAL_BEARER_TOKEN_FILE=/secure/runtime/archideal-token \
+  IOARR_BEARER_TOKEN_FILE=/secure/runtime/ioarr-token \
   APPROVE_SCHEMA_COMPATIBLE_ROLLBACK=1
 ```
 
@@ -243,6 +243,6 @@ smoke. It does not call reverse migrations, `pg_restore`, or any destructive sch
 
 Deployment mechanics do not by themselves authorize a go-live. Record every security, resilience,
 backup, restore, durable-audit and SLO result in
-[production-readiness.md](production-readiness.md). The current DEALHost Core NATS notifications
+[production-readiness.md](production-readiness.md). The current IoARRHost Core NATS notifications
 are disabled in the production baseline and are not a transactional audit log. See the
 backup/restore and disaster-recovery runbooks before the first promotion.

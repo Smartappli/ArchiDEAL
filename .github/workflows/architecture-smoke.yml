@@ -8,15 +8,15 @@ on:
       - ".env.example"
       - "deploy/**"
       - "scripts/**"
-      - "components/DEALIoT/.dockerignore"
-      - "components/DEALIoT/Cargo.lock"
-      - "components/DEALIoT/Cargo.toml"
-      - "components/DEALIoT/management-console/**"
-      - "components/DEALIoT/mqtt-kafka-bridge/**"
-      - "components/DEALIoT/dealiot-event-contracts/**"
-      - "components/DEALData/**"
-      - "components/DEALHost/**"
-      - "components/DEALInterface/**"
+      - "components/IoARRIoT/.dockerignore"
+      - "components/IoARRIoT/Cargo.lock"
+      - "components/IoARRIoT/Cargo.toml"
+      - "components/IoARRIoT/management-console/**"
+      - "components/IoARRIoT/mqtt-kafka-bridge/**"
+      - "components/IoARRIoT/ioarriot-event-contracts/**"
+      - "components/IoARRData/**"
+      - "components/IoARRHost/**"
+      - "components/IoARRInterface/**"
       - ".github/workflows/architecture-smoke.yml"
   pull_request:
     paths:
@@ -24,15 +24,15 @@ on:
       - ".env.example"
       - "deploy/**"
       - "scripts/**"
-      - "components/DEALIoT/.dockerignore"
-      - "components/DEALIoT/Cargo.lock"
-      - "components/DEALIoT/Cargo.toml"
-      - "components/DEALIoT/management-console/**"
-      - "components/DEALIoT/mqtt-kafka-bridge/**"
-      - "components/DEALIoT/dealiot-event-contracts/**"
-      - "components/DEALData/**"
-      - "components/DEALHost/**"
-      - "components/DEALInterface/**"
+      - "components/IoARRIoT/.dockerignore"
+      - "components/IoARRIoT/Cargo.lock"
+      - "components/IoARRIoT/Cargo.toml"
+      - "components/IoARRIoT/management-console/**"
+      - "components/IoARRIoT/mqtt-kafka-bridge/**"
+      - "components/IoARRIoT/ioarriot-event-contracts/**"
+      - "components/IoARRData/**"
+      - "components/IoARRHost/**"
+      - "components/IoARRInterface/**"
       - ".github/workflows/architecture-smoke.yml"
   merge_group:
   workflow_dispatch:
@@ -66,7 +66,7 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           version: v0.77.0
-          image-ref: archideal/mqtt-kafka-bridge:dev
+          image-ref: ioarr/mqtt-kafka-bridge:dev
           format: table
           exit-code: "1"
           ignore-unfixed: false
@@ -78,7 +78,7 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           version: v0.77.0
-          image-ref: archideal/apisix:dev
+          image-ref: ioarr/apisix:dev
           format: table
           exit-code: "1"
           ignore-unfixed: false

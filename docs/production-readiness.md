@@ -1,10 +1,10 @@
 # Production readiness contract
 
-[ArchiDEAL](README.md) · [Français](fr/05-production.md) · [English](en/05-production.md) · [Deutsch](de/05-production.md) · [Nederlands](nl/05-production.md) · [Español](es/05-production.md) · [Português](pt/05-production.md)
+[IoARR](README.md) · [Français](fr/05-production.md) · [English](en/05-production.md) · [Deutsch](de/05-production.md) · [Nederlands](nl/05-production.md) · [Español](es/05-production.md) · [Português](pt/05-production.md)
 
 ## Supported profile
 
-ArchiDEAL supports one production reference: Kubernetes across at least three failure zones, for a
+IoARR supports one production reference: Kubernetes across at least three failure zones, for a
 single tenant and a restricted operator group. Kafka, MQTT, PostgreSQL, Valkey and etcd are external
 HA dependencies. `compose.yaml`, the legacy component Compose files and Docker Swarm are not
 production targets for the unified architecture.
@@ -20,10 +20,10 @@ flowchart TB
   Users["Authorized operators"] -->|HTTPS| Ingress["Ingress + TLS"]
   Ingress --> OIDC["oauth2-proxy + OIDC group"]
   OIDC --> APISIX["APISIX data plane"]
-  APISIX --> Apps["DEAL services"]
-  Devices["Devices"] -->|MQTT TLS| Bridge["DEALIoT bridge"]
+  APISIX --> Apps["IoARR services"]
+  Devices["Devices"] -->|MQTT TLS| Bridge["IoARRIoT bridge"]
   Bridge -->|SASL_SSL| Kafka["HA Kafka"]
-  Kafka --> Consumers["DEALData consumers"]
+  Kafka --> Consumers["IoARRData consumers"]
   Apps --> Postgres["HA PostgreSQL + PITR"]
   Secrets["External secret manager"] --> Apps
   Apps --> Telemetry["Metrics, logs and OTLP traces"]
@@ -44,19 +44,19 @@ NO-GO.
 | Network isolation | Pre-mutation Ready ingress-nginx Pod identity/IP-to-proxy-CIDR proof, in-cluster all-answer private DNS-to-CIDR proof, default-deny plus negative pod-to-pod and Admin API connectivity tests |
 | Kafka | Three brokers, RF=3, min ISR=2, SASL_SSL and principal/topic/group ACL tests |
 | MQTT | Three nodes, TLS, device/bridge identities and topic ACL tests |
-| PostgreSQL | HA, `verify-full`, PITR and restore proof for DEALHost, all DEALData databases and the dedicated DEALIoT device registry; distinct registry DDL/runtime roles and secrets; release-scoped registry migration completed |
+| PostgreSQL | HA, `verify-full`, PITR and restore proof for IoARRHost, all IoARRData databases and the dedicated IoARRIoT device registry; distinct registry DDL/runtime roles and secrets; release-scoped registry migration completed |
 | APISIX/etcd | Private Admin API, authenticated TLS etcd quorum and snapshot restoration; exact dynamic upstreams matched to Services/NetworkPolicy, bootstrap-path collision rejection and proof that no unrevokable dynamic route is enabled |
 | Availability | PDB, zone spread, resource limits and loss-of-pod/node/zone tests |
 | Observability | Prometheus Operator selectors active, gateway RED metrics, consumer health/outcomes, external Kafka lag/database/certificate/backup exporters, DLQ/errors, logs, traces and paging test |
 | Durable audit | Transactional mutation record or outbox, durable retained sink, actor/request correlation, access controls, failure recovery and restore/query evidence; best-effort Core NATS notifications are not audit evidence |
 | SLO | Staging calibration and accepted error budgets from `docs/slo.md` |
-| Data path | Authenticated DEALIoT registry create/update/stale-ETag/retire cleanup plus MQTT-to-PostgreSQL test, both event types and idempotent replay |
+| Data path | Authenticated IoARRIoT registry create/update/stale-ETag/retire cleanup plus MQTT-to-PostgreSQL test, both event types and idempotent replay |
 | Recovery | Application rollback plus backup/restore and regional DR exercises |
 
 ## Initial service objectives
 
 - public operator edge availability: 99.9% over a rolling 30-day window;
-- accepted event durability: 99.9%, with MQTT-to-DEALData persistence freshness p95 below 60 seconds;
+- accepted event durability: 99.9%, with MQTT-to-IoARRData persistence freshness p95 below 60 seconds;
 - no acknowledged event loss during a single-zone failure;
 - PostgreSQL RPO at most five minutes and RTO at most sixty minutes;
 - etcd RPO at most one hour and RTO at most thirty minutes.

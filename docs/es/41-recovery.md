@@ -1,6 +1,6 @@
 # Copia y recuperación
 
-[ArchiDEAL](README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · **Español** · [Português](../pt/41-recovery.md)
+[IoARR](README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · **Español** · [Português](../pt/41-recovery.md)
 
 El RPO limita la pérdida de datos tolerable. El RTO indica el tiempo objetivo de recuperación. Usa UTC. Son objetivos de Kubernetes.
 
@@ -25,7 +25,7 @@ flowchart TD
 
 1. Aísla el origen de escrituras para evitar dos sitios activos. Conserva copias, offsets, inventarios y registros antes de los cambios.
 
-2. Restaura en aislamiento. Compara los identificadores guardados con los eventos reenviados. Verifica rutas dinámicas de DEALHost, sesiones y permisos por separado.
+2. Restaura en aislamiento. Compara los identificadores guardados con los eventos reenviados. Verifica rutas dinámicas de IoARRHost, sesiones y permisos por separado.
 
 3. Antes de reabrir prueba una lectura y una escritura controlada. Documenta pérdida y duración. Practica la recuperación mensual y la regional cada trimestre.
 
@@ -35,4 +35,4 @@ flowchart TD
 
 ---
 
-← [Parámetros, versiones y comandos](40-config.md) · [ArchiDEAL](README.md) · [Diagnóstico por síntoma](42-troubleshooting.md) →
+← [Parámetros, versiones y comandos](40-config.md) · [IoARR](README.md) · [Diagnóstico por síntoma](42-troubleshooting.md) →

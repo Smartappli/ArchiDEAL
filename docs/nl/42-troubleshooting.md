@@ -1,6 +1,6 @@
 # Problemen per symptoom oplossen
 
-[ArchiDEAL](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · **Nederlands** · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
+[IoARR](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · **Nederlands** · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
 
 Begin met omgeving, dienst, UTC-tijd en eerste fout. Verwijder geheimen, cookies en persoonsgegevens uit gedeelde fragmenten.
 
@@ -29,4 +29,4 @@ Herhaal het scenario en vergelijk dezelfde meting vóór en na herstel. Bewaar c
 
 ---
 
-← [Back-up en herstel](41-recovery.md) · [ArchiDEAL](README.md) · [Reageren op de 25 Kubernetes-meldingen](43-alerts.md) →
+← [Back-up en herstel](41-recovery.md) · [IoARR](README.md) · [Reageren op de 25 Kubernetes-meldingen](43-alerts.md) →

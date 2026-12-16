@@ -1,6 +1,6 @@
 # Practicum 4 · Een foutbudget berekenen
 
-[ArchiDEAL](README.md) · [Français](../fr/33-budget.md) · [English](../en/33-budget.md) · [Deutsch](../de/33-budget.md) · **Nederlands** · [Español](../es/33-budget.md) · [Português](../pt/33-budget.md)
+[IoARR](README.md) · [Français](../fr/33-budget.md) · [English](../en/33-budget.md) · [Deutsch](../de/33-budget.md) · **Nederlands** · [Español](../es/33-budget.md) · [Português](../pt/33-budget.md)
 
 [Interactief lab](../index.html#nl/33-budget)
 
@@ -38,4 +38,4 @@ Wat blijft onzichtbaar? Een OIDC-storing kan verzoeken vóór APISIX blokkeren. 
 
 ---
 
-← [Practicum 3 · Een versie herstellen](32-storage.md) · [ArchiDEAL](README.md) · [Practicum 5 · Actualiteit meten](34-lag.md) →
+← [Practicum 3 · Een versie herstellen](32-storage.md) · [IoARR](README.md) · [Practicum 5 · Actualiteit meten](34-lag.md) →

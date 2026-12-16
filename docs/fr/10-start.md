@@ -1,6 +1,6 @@
 # Première visite en local
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/10-start.md) · [Deutsch](../de/10-start.md) · [Nederlands](../nl/10-start.md) · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
+[IoARR](README.md) · **Français** · [English](../en/10-start.md) · [Deutsch](../de/10-start.md) · [Nederlands](../nl/10-start.md) · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
 
 **A · 25 min** — Ouvrez l’interface et démontrez la persistance d’une mesure fictive. Travaillez dans un répertoire privé avec Docker démarré.
 
@@ -20,8 +20,8 @@ make --version
 Si vous disposez déjà du dépôt, placez-vous à sa racine et sautez le clonage. Conservez l’identifiant du commit dans votre carnet.
 
 ```bash
-git clone https://github.com/Smartappli/ArchiDEAL.git
-cd ArchiDEAL
+git clone https://github.com/Smartappli/IoARR.git
+cd IoARR
 git rev-parse --short HEAD
 ```
 
@@ -36,7 +36,7 @@ python -c 'import yaml; print(yaml.__version__)'
 
 ## 2. Démarrer les services
 
-`bootstrap` génère les secrets avec OpenSSL et refuse d’écraser `.env`. Vérifiez le contenu d’un fichier existant avant de le charger dans Bash. Gardez-le hors de Git. Si le port 8080 est occupé, changez `ARCHIDEAL_HTTP_PORT` avant `make up`.
+`bootstrap` génère les secrets avec OpenSSL et refuse d’écraser `.env`. Vérifiez le contenu d’un fichier existant avant de le charger dans Bash. Gardez-le hors de Git. Si le port 8080 est occupé, changez `IOARR_HTTP_PORT` avant `make up`.
 
 ```bash
 test -f .env || make bootstrap
@@ -52,9 +52,9 @@ make ps
 set -a
 source .env
 set +a
-base="http://127.0.0.1:${ARCHIDEAL_HTTP_PORT}"
+base="http://127.0.0.1:${IOARR_HTTP_PORT}"
 python scripts/check-architecture.py --health-only
-curl -fsS "$base/dealiot/healthz"
+curl -fsS "$base/ioarriot/healthz"
 ```
 
 Ouvrez `http://127.0.0.1:8080/` avec le port choisi. Dans l’onglet Réseau du navigateur, rechargez la page. Les appels aux modules doivent conserver la même origine. Une page qui s’affiche ne prouve pas encore que les mesures arrivent.
@@ -63,7 +63,7 @@ Ouvrez `http://127.0.0.1:8080/` avec le port choisi. Dans l’onglet Réseau du 
 make smoke
 ```
 
-Attendez `ArchiDEAL end-to-end smoke test passed`. Notez l’identifiant `archideal-smoke-…`. En cas d’échec, relevez la première étape en erreur et les dernières lignes du service concerné.
+Attendez `IoARR end-to-end smoke test passed`. Notez l’identifiant `ioarr-smoke-…`. En cas d’échec, relevez la première étape en erreur et les dernières lignes du service concerné.
 
 ```bash
 docker compose ps --all
@@ -81,4 +81,4 @@ make down
 
 ---
 
-← [Utiliser la console opérateur](06-interface.md) · [ArchiDEAL](README.md) · [Enregistrer un appareil sans écraser une modification](11-registry.md) →
+← [Utiliser la console opérateur](06-interface.md) · [IoARR](README.md) · [Enregistrer un appareil sans écraser une modification](11-registry.md) →

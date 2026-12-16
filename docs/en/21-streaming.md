@@ -1,6 +1,6 @@
 # Workshop · Investigate a silent camera
 
-[ArchiDEAL](README.md) · [Français](../fr/21-streaming.md) · **English** · [Deutsch](../de/21-streaming.md) · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
+[IoARR](README.md) · [Français](../fr/21-streaming.md) · **English** · [Deutsch](../de/21-streaming.md) · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
 
 **B · 60 min** — Sensors work but a camera yields no usable video. Distinguish a contract error from a storage outage.
 
@@ -30,4 +30,4 @@ Submit a timeline and a metadata example for the producer to fix. Preserve the o
 
 ---
 
-← [Workshop · Accept a field station](20-field.md) · [ArchiDEAL](README.md) · [Workshop · Decide when to resume service](22-recovery.md) →
+← [Workshop · Accept a field station](20-field.md) · [IoARR](README.md) · [Workshop · Decide when to resume service](22-recovery.md) →

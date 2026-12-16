@@ -1,6 +1,6 @@
 # Monitorizar do navegador ao PostgreSQL
 
-[ArchiDEAL](README.md) · [Français](../fr/04-operations.md) · [English](../en/04-operations.md) · [Deutsch](../de/04-operations.md) · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · **Português**
+[IoARR](README.md) · [Français](../fr/04-operations.md) · [English](../en/04-operations.md) · [Deutsch](../de/04-operations.md) · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · **Português**
 
 ## Objetivos móveis de 30 dias
 
@@ -29,12 +29,12 @@ flowchart TD
 
 1. `apisix_http_status` · Divida 5xx pela soma de 2xx, 3xx e 5xx. Consumo rápido a 7,2 % em 5 min e 1 h, lento a 0,75 % em 1 e 24 h.
 
-2. `dealiot_bridge_received_total` / `dealiot_bridge_forwarded_total` · Compare os dois contadores no mesmo intervalo. Verifique os brokers antes de reiniciar a ponte.
+2. `ioarriot_bridge_received_total` / `ioarriot_bridge_forwarded_total` · Compare os dois contadores no mesmo intervalo. Verifique os brokers antes de reiniciar a ponte.
 
-3. `dealdata_consumer_event_age_seconds` · Verifique hora de origem, atraso por partição e falhas de inserção. Guarde intervalo UTC, versão e leitura após correção.
+3. `ioarrdata_consumer_event_age_seconds` · Verifique hora de origem, atraso por partição e falhas de inserção. Guarde intervalo UTC, versão e leitura após correção.
 
 [Exercício 4 · Calcular um orçamento de erros](33-budget.md) · [Exercício 5 · Medir a atualidade dos dados](34-lag.md) · [Diagnóstico por sintoma](42-troubleshooting.md)
 
 ---
 
-← [Acesso, rotas e isolamento](03-access.md) · [ArchiDEAL](README.md) · [Preparar uma decisão de entrada em serviço](05-production.md) →
+← [Acesso, rotas e isolamento](03-access.md) · [IoARR](README.md) · [Preparar uma decisão de entrada em serviço](05-production.md) →

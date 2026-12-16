@@ -1,6 +1,6 @@
 # Exercício 5 · Medir a atualidade dos dados
 
-[ArchiDEAL](README.md) · [Français](../fr/34-lag.md) · [English](../en/34-lag.md) · [Deutsch](../de/34-lag.md) · [Nederlands](../nl/34-lag.md) · [Español](../es/34-lag.md) · **Português**
+[IoARR](README.md) · [Français](../fr/34-lag.md) · [English](../en/34-lag.md) · [Deutsch](../de/34-lag.md) · [Nederlands](../nl/34-lag.md) · [Español](../es/34-lag.md) · **Português**
 
 [Laboratório interativo](../index.html#pt/34-lag)
 
@@ -14,7 +14,7 @@ Calcule a idade em segundos na primeira inserção.
 sequenceDiagram
     participant S as Estação
     participant K as Kafka
-    participant D as DEALData
+    participant D as IoARRData
     S->>K: Hora da medição
     K->>D: raw.sensor
     D->>D: Hora da primeira inserção
@@ -42,4 +42,4 @@ Se o valor for negativo, reveja a hora de origem e o desvio do relógio antes de
 
 ---
 
-← [Exercício 4 · Calcular um orçamento de erros](33-budget.md) · [ArchiDEAL](README.md) · [Exercício 6 · Escolher um ponto de recuperação](35-release.md) →
+← [Exercício 4 · Calcular um orçamento de erros](33-budget.md) · [IoARR](README.md) · [Exercício 6 · Escolher um ponto de recuperação](35-release.md) →

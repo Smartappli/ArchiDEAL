@@ -1,6 +1,6 @@
 # Exercício 1 · Quantas medições?
 
-[ArchiDEAL](README.md) · [Français](../fr/30-replay.md) · [English](../en/30-replay.md) · [Deutsch](../de/30-replay.md) · [Nederlands](../nl/30-replay.md) · [Español](../es/30-replay.md) · **Português**
+[IoARR](README.md) · [Français](../fr/30-replay.md) · [English](../en/30-replay.md) · [Deutsch](../de/30-replay.md) · [Nederlands](../nl/30-replay.md) · [Español](../es/30-replay.md) · **Português**
 
 [Laboratório interativo](../index.html#pt/30-replay)
 
@@ -40,4 +40,4 @@ Reenvie o evento GPS sem o reconstruir. Explique por que mudar apenas a hora alt
 
 ---
 
-← [Workshop · Decidir quando retomar o serviço](22-recovery.md) · [ArchiDEAL](README.md) · [Exercício 2 · Diagnosticar um conflito](31-revisions.md) →
+← [Workshop · Decidir quando retomar o serviço](22-recovery.md) · [IoARR](README.md) · [Exercício 2 · Diagnosticar um conflito](31-revisions.md) →

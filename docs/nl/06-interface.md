@@ -1,22 +1,22 @@
 # De beheerconsole gebruiken
 
-[ArchiDEAL](README.md) · [Français](../fr/06-interface.md) · [English](../en/06-interface.md) · [Deutsch](../de/06-interface.md) · **Nederlands** · [Español](../es/06-interface.md) · [Português](../pt/06-interface.md)
+[IoARR](README.md) · [Français](../fr/06-interface.md) · [English](../en/06-interface.md) · [Deutsch](../de/06-interface.md) · **Nederlands** · [Español](../es/06-interface.md) · [Português](../pt/06-interface.md)
 
 Open na het starten van A de startpagina en kies een module in de zijbalk. Vervang alleen het deel na `#` om rechtstreeks een werkruimte te openen.
 
 | Lokaal adres | Probeer dit |
 | --- | --- |
-| `/#/modules/dealiot/devices` | Zoek een apparaat op ID en vergelijk de revisie. |
-| `/#/modules/dealhost/deployments` | Vergelijk gevraagde versie met waargenomen toestand. |
-| `/#/modules/dealdata/datasets` | Zoek de catalogus en controleer de accountrechten. |
+| `/#/modules/ioarriot/devices` | Zoek een apparaat op ID en vergelijk de revisie. |
+| `/#/modules/ioarrhost/deployments` | Vergelijk gevraagde versie met waargenomen toestand. |
+| `/#/modules/ioarrdata/datasets` | Zoek de catalogus en controleer de accountrechten. |
 
 ## Oefening met twee tabbladen
 
-1. Registreer een teststation in DEALIoT. Open de fiche in twee tabbladen. Wijzig en bewaar de status in het eerste.
+1. Registreer een teststation in IoARRIoT. Open de fiche in twee tabbladen. Wijzig en bewaar de status in het eerste.
 
 2. Wijzig in het tweede tabblad de naam zonder herladen. Vergelijk een revisieconflict met het API-voorbeeld. Herlaad voordat u alleen dit station intrekt.
 
-## DEALHost interpreteren
+## IoARRHost interpreteren
 
 Versiemetadata vormen een onveranderlijke referentie. Uitrol is een aparte asynchrone bewerking waarvoor een runtime nodig is. Vergelijk na afloop de gewenste en waargenomen toestand. Logs zijn begrensde momentopnamen. Gebruik logische verwijzingen naar geheimen. Houd de waarden buiten de browser.
 
@@ -24,4 +24,4 @@ Versiemetadata vormen een onveranderlijke referentie. Uitrol is een aparte async
 
 ---
 
-← [Een productiebesluit voorbereiden](05-production.md) · [ArchiDEAL](README.md) · [Eerste lokale sessie](10-start.md) →
+← [Een productiebesluit voorbereiden](05-production.md) · [IoARR](README.md) · [Eerste lokale sessie](10-start.md) →

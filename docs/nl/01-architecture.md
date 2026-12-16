@@ -1,21 +1,21 @@
 # Welke weg legt een temperatuurmeting af?
 
-[ArchiDEAL](README.md) · [Français](../fr/01-architecture.md) · [English](../en/01-architecture.md) · [Deutsch](../de/01-architecture.md) · **Nederlands** · [Español](../es/01-architecture.md) · [Português](../pt/01-architecture.md)
+[IoARR](README.md) · [Français](../fr/01-architecture.md) · [English](../en/01-architecture.md) · [Deutsch](../de/01-architecture.md) · **Nederlands** · [Español](../es/01-architecture.md) · [Português](../pt/01-architecture.md)
 
 Om 09.00 uur meet station B17 21,5 °C. Wanneer iemand die meting opvraagt, komen twee routes samen. Volg eerst het bericht en daarna het browserverzoek.
 
 ```mermaid
 flowchart LR
   D["Sensor B17"] --> M[VerneMQ]
-  M --> B["DEALIoT-brug"]
+  M --> B["IoARRIoT-brug"]
   B --> K["Kafka · raw.sensor"]
   K --> C["Sensor-consumer"]
   C --> P[(PostgreSQL 19)]
   U["Browser"] --> A[APISIX]
-  A --> I[DEALInterface]
-  A --> H[DEALHost]
-  A --> R["DEALIoT-register"]
-  A --> S[DEALData Sensor]
+  A --> I[IoARRInterface]
+  A --> H[IoARRHost]
+  A --> R["IoARRIoT-register"]
+  A --> S[IoARRData Sensor]
   S --> P
 ```
 
@@ -23,19 +23,19 @@ flowchart LR
 
 | Onderdeel | Taak | Controlepunt |
 | --- | --- | --- |
-| DEALIoT | Apparaatidentiteit en overdracht van MQTT naar Kafka | `/dealiot/api/devices` |
-| DEALData | Core-, GPS- en Sensor-diensten met aparte gegevensopslag | `/dealdata/sensor/health/ready/` |
-| DEALHost | Modulecatalogus, versies, status en publicatie van routes | `/dealhost/api/gateway/health/ready/` |
-| DEALInterface | React-interface op dezelfde oorsprong als de API’s | `/` |
+| IoARRIoT | Apparaatidentiteit en overdracht van MQTT naar Kafka | `/ioarriot/api/devices` |
+| IoARRData | Core-, GPS- en Sensor-diensten met aparte gegevensopslag | `/ioarrdata/sensor/health/ready/` |
+| IoARRHost | Modulecatalogus, versies, status en publicatie van routes | `/ioarrhost/api/gateway/health/ready/` |
+| IoARRInterface | React-interface op dezelfde oorsprong als de API’s | `/` |
 
 ## Kies een omgeving
 
 - **A · `compose.yaml`** — Koppel alle vier de onderdelen lokaal. Alleen APISIX publiceert een poort. Gebruik A voor het register en de opslag van gps-metingen.
-- **B · `components/DEALIoT`** — Test Flink, RustFS, Apicurio en Kafka met meerdere brokers. B heeft een eigen `.env` en volumes. Stop A voordat u B start.
+- **B · `components/IoARRIoT`** — Test Flink, RustFS, Apicurio en Kafka met meerdere brokers. B heeft een eigen `.env` en volumes. Stop A voordat u B start.
 - **C · `deploy/kubernetes`** — Bereid een privéplatform voor de beheerders van één organisatie voor. Gegevensdiensten zijn extern. De opleiding eindigt bij de lokale generatie van manifesten.
 
 [Eerste lokale sessie](10-start.md) · [Volg een Flink-taak tot de opslag](14-stream.md) · [Kubernetes onderzoeken zonder uitrol](15-render.md)
 
 ---
 
-← [ArchiDEAL](README.md) · [ArchiDEAL](README.md) · [Identiteit, validatie en opslag](02-contracts.md) →
+← [IoARR](README.md) · [IoARR](README.md) · [Identiteit, validatie en opslag](02-contracts.md) →

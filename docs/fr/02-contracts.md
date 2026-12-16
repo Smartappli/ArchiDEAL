@@ -1,6 +1,6 @@
 # Identité, validation et persistance
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/02-contracts.md) · [Deutsch](../de/02-contracts.md) · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
+[IoARR](README.md) · **Français** · [English](../en/02-contracts.md) · [Deutsch](../de/02-contracts.md) · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
 
 ## Identifiants et corrélation
 
@@ -16,9 +16,9 @@
 ```mermaid
 sequenceDiagram
     participant M as MQTT
-    participant B as DEALIoT
+    participant B as IoARRIoT
     participant K as Kafka
-    participant C as DEALData
+    participant C as IoARRData
     M->>B: PUBLISH QoS 1
     B->>K: raw.gps / raw.sensor
     K-->>B: Confirmation Kafka
@@ -28,12 +28,12 @@ sequenceDiagram
     C-->>K: Validation de la position
 ```
 
-Le pont tient compte de l’appareil et du sujet pour délimiter le `message_id`. Une coupure après la confirmation Kafka peut provoquer une nouvelle livraison. DEALData recherche d’abord le couple `source + event_id`, puis l’empreinte du contenu normalisé. Les entrées HTTP et Kafka partagent la logique d’écriture.
+Le pont tient compte de l’appareil et du sujet pour délimiter le `message_id`. Une coupure après la confirmation Kafka peut provoquer une nouvelle livraison. IoARRData recherche d’abord le couple `source + event_id`, puis l’empreinte du contenu normalisé. Les entrées HTTP et Kafka partagent la logique d’écriture.
 
 ## Diagnostic par couche
 
-- `raw.gps` → `/dealdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
-- `raw.sensor` → `/dealdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
+- `raw.gps` → `/ioarrdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
+- `raw.sensor` → `/ioarrdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
 - `dlq.events` → `errors`, `mqtt_topic`, `device_id`
 
 Dans la file des rejets, relevez les champs absents et la version du schéma. Reproduisez le défaut avec une copie fictive. Pour une nouvelle mesure, attribuez un nouvel identifiant source. Pour un rejeu, réutilisez le message d’origine.
@@ -42,4 +42,4 @@ Dans la file des rejets, relevez les champs absents et la version du schéma. Re
 
 ---
 
-← [Où passe une mesure de température ?](01-architecture.md) · [ArchiDEAL](README.md) · [Accès, routes et isolation](03-access.md) →
+← [Où passe une mesure de température ?](01-architecture.md) · [IoARR](README.md) · [Accès, routes et isolation](03-access.md) →

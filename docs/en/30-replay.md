@@ -1,6 +1,6 @@
 # Lab 1 · How many readings?
 
-[ArchiDEAL](README.md) · [Français](../fr/30-replay.md) · **English** · [Deutsch](../de/30-replay.md) · [Nederlands](../nl/30-replay.md) · [Español](../es/30-replay.md) · [Português](../pt/30-replay.md)
+[IoARR](README.md) · [Français](../fr/30-replay.md) · **English** · [Deutsch](../de/30-replay.md) · [Nederlands](../nl/30-replay.md) · [Español](../es/30-replay.md) · [Português](../pt/30-replay.md)
 
 [Interactive lab](../index.html#en/30-replay)
 
@@ -40,4 +40,4 @@ Replay the tutorial GPS event without rebuilding it. Explain why changing only t
 
 ---
 
-← [Workshop · Decide when to resume service](22-recovery.md) · [ArchiDEAL](README.md) · [Lab 2 · Diagnose an edit conflict](31-revisions.md) →
+← [Workshop · Decide when to resume service](22-recovery.md) · [IoARR](README.md) · [Lab 2 · Diagnose an edit conflict](31-revisions.md) →

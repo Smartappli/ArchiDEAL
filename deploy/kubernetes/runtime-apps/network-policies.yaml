@@ -2,9 +2,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: runtime-apps-default-deny
-  namespace: archideal-runtime-apps
+  namespace: ioarr-runtime-apps
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector: {}
   policyTypes:
@@ -15,9 +15,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: runtime-apps-allow-dns-egress
-  namespace: archideal-runtime-apps
+  namespace: ioarr-runtime-apps
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector: {}
   policyTypes:

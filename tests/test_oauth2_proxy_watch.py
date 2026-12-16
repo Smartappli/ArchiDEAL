@@ -8,7 +8,7 @@ from scripts import watch_oauth2_proxy as watch
 
 
 class OAuth2ProxyWatchTests(unittest.TestCase):
-    endpoint = "repos/example/archideal/issues"
+    endpoint = "repos/example/ioarr/issues"
 
     def setUp(self):
         self.pin = {
@@ -76,7 +76,7 @@ class OAuth2ProxyWatchTests(unittest.TestCase):
         }
         release = self.release("v7.10.0")
         with (
-            patch.dict("os.environ", {"GITHUB_REPOSITORY": "example/archideal"}),
+            patch.dict("os.environ", {"GITHUB_REPOSITORY": "example/ioarr"}),
             patch.object(watch, "PINS") as pins,
             patch("builtins.print"),
             patch.object(

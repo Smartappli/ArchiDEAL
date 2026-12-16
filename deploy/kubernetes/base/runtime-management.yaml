@@ -1,11 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealhost-runtime-controller
+  name: ioarrhost-runtime-controller
   labels:
-    app.kubernetes.io/name: dealhost-runtime-controller
+    app.kubernetes.io/name: ioarrhost-runtime-controller
     app.kubernetes.io/component: controller
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -17,20 +17,20 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-runtime-controller
+      app.kubernetes.io/name: ioarrhost-runtime-controller
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealhost-runtime-controller
+        app.kubernetes.io/name: ioarrhost-runtime-controller
         app.kubernetes.io/component: controller
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: dealhost-runtime-controller
+      serviceAccountName: ioarrhost-runtime-controller
       automountServiceAccountToken: true
       terminationGracePeriodSeconds: 60
       securityContext:
@@ -47,16 +47,16 @@ spec:
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealhost-runtime-controller
+              app.kubernetes.io/name: ioarrhost-runtime-controller
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealhost-runtime-controller
+              app.kubernetes.io/name: ioarrhost-runtime-controller
       containers:
         - name: runtime-controller
-          image: "${IMAGE_DEALHOST}"
+          image: "${IMAGE_IOARRHOST}"
           imagePullPolicy: IfNotPresent
           command: ["granian"]
           args:
@@ -73,25 +73,25 @@ spec:
             - --ssl-protocol-min
             - tls1.2
             - --no-ws
-            - dealhost.runtime_controller_service.asgi:application
+            - ioarrhost.runtime_controller_service.asgi:application
           env:
             - name: RUNTIME_CONTROLLER_AUTH_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-runtime-controller-token
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-runtime-controller-token
             - name: RUNTIME_CONTROLLER_NAMESPACE
-              value: archideal-runtime-apps
+              value: ioarr-runtime-apps
             - name: RUNTIME_CONTROLLER_WORKLOAD_SERVICE_ACCOUNT
-              value: dealhost-runtime-application
+              value: ioarrhost-runtime-application
             - name: RUNTIME_CONTROLLER_IMAGE_PULL_SECRET
-              value: archideal-registry-credentials
+              value: ioarr-registry-credentials
             - name: RUNTIME_CONTROLLER_SECRET_NAME_PREFIX
-              value: dealapp
+              value: ioarrapp
             - name: RUNTIME_CONTROLLER_SECRET_CATALOG_NAME
-              value: dealhost-runtime-secret-catalog
+              value: ioarrhost-runtime-secret-catalog
             - name: RUNTIME_CONTROLLER_SECRET_CATALOG_NAMESPACE
-              value: archideal
+              value: ioarr
           ports:
             - name: tls
               containerPort: 8081
@@ -104,8 +104,8 @@ spec:
                   import http.client, socket, ssl;
                   context = ssl.create_default_context(cafile='/var/run/runtime-controller-tls/ca.crt');
                   raw = socket.create_connection(('127.0.0.1', 8081), timeout=2);
-                  tls = context.wrap_socket(raw, server_hostname='dealhost-runtime-controller.archideal.svc.cluster.local');
-                  tls.sendall(b'GET /health/live HTTP/1.1\r\nHost: dealhost-runtime-controller.archideal.svc.cluster.local\r\nConnection: close\r\n\r\n');
+                  tls = context.wrap_socket(raw, server_hostname='ioarrhost-runtime-controller.ioarr.svc.cluster.local');
+                  tls.sendall(b'GET /health/live HTTP/1.1\r\nHost: ioarrhost-runtime-controller.ioarr.svc.cluster.local\r\nConnection: close\r\n\r\n');
                   response = http.client.HTTPResponse(tls);
                   response.begin();
                   status = response.status;
@@ -123,8 +123,8 @@ spec:
                   import http.client, socket, ssl;
                   context = ssl.create_default_context(cafile='/var/run/runtime-controller-tls/ca.crt');
                   raw = socket.create_connection(('127.0.0.1', 8081), timeout=2);
-                  tls = context.wrap_socket(raw, server_hostname='dealhost-runtime-controller.archideal.svc.cluster.local');
-                  tls.sendall(b'GET /health/ready HTTP/1.1\r\nHost: dealhost-runtime-controller.archideal.svc.cluster.local\r\nConnection: close\r\n\r\n');
+                  tls = context.wrap_socket(raw, server_hostname='ioarrhost-runtime-controller.ioarr.svc.cluster.local');
+                  tls.sendall(b'GET /health/ready HTTP/1.1\r\nHost: ioarrhost-runtime-controller.ioarr.svc.cluster.local\r\nConnection: close\r\n\r\n');
                   response = http.client.HTTPResponse(tls);
                   response.begin();
                   status = response.status;
@@ -142,8 +142,8 @@ spec:
                   import http.client, socket, ssl;
                   context = ssl.create_default_context(cafile='/var/run/runtime-controller-tls/ca.crt');
                   raw = socket.create_connection(('127.0.0.1', 8081), timeout=2);
-                  tls = context.wrap_socket(raw, server_hostname='dealhost-runtime-controller.archideal.svc.cluster.local');
-                  tls.sendall(b'GET /health/live HTTP/1.1\r\nHost: dealhost-runtime-controller.archideal.svc.cluster.local\r\nConnection: close\r\n\r\n');
+                  tls = context.wrap_socket(raw, server_hostname='ioarrhost-runtime-controller.ioarr.svc.cluster.local');
+                  tls.sendall(b'GET /health/live HTTP/1.1\r\nHost: ioarrhost-runtime-controller.ioarr.svc.cluster.local\r\nConnection: close\r\n\r\n');
                   response = http.client.HTTPResponse(tls);
                   response.begin();
                   status = response.status;
@@ -176,7 +176,7 @@ spec:
       volumes:
         - name: runtime-controller-tls
           secret:
-            secretName: dealhost-runtime-controller-tls-${RELEASE_ID}
+            secretName: ioarrhost-runtime-controller-tls-${RELEASE_ID}
             defaultMode: 0440
             items:
               - key: tls.crt
@@ -191,11 +191,11 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealhost-runtime-worker
+  name: ioarrhost-runtime-worker
   labels:
-    app.kubernetes.io/name: dealhost-runtime-worker
+    app.kubernetes.io/name: ioarrhost-runtime-worker
     app.kubernetes.io/component: worker
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -206,20 +206,20 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-runtime-worker
+      app.kubernetes.io/name: ioarrhost-runtime-worker
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealhost-runtime-worker
+        app.kubernetes.io/name: ioarrhost-runtime-worker
         app.kubernetes.io/component: worker
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: dealhost-runtime-worker
+      serviceAccountName: ioarrhost-runtime-worker
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 90
       securityContext:
@@ -234,55 +234,55 @@ spec:
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealhost-runtime-worker
+              app.kubernetes.io/name: ioarrhost-runtime-worker
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealhost-runtime-worker
+              app.kubernetes.io/name: ioarrhost-runtime-worker
       containers:
         - name: runtime-worker
-          image: "${IMAGE_DEALHOST}"
+          image: "${IMAGE_IOARRHOST}"
           imagePullPolicy: IfNotPresent
           args: ["python", "manage.py", "process_runtime_operations"]
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
             - configMapRef:
-                name: dealhost-runtime-worker
+                name: ioarrhost-runtime-worker
           env:
             - name: RUN_MIGRATIONS
               value: "0"
             - name: RUN_COLLECTSTATIC
               value: "0"
             - name: DJANGO_SETTINGS_MODULE
-              value: dealhost.settings.runtime_worker
+              value: ioarrhost.settings.runtime_worker
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-django-secret-key
-            - name: DEALHOST_DATABASE_PASSWORD
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-django-secret-key
+            - name: IOARRHOST_DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-database-password
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-database-password
             - name: VALKEY_URL
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: valkey-url
-            - name: DEALHOST_RUNTIME_CONTROLLER_TOKEN
+            - name: IOARRHOST_RUNTIME_CONTROLLER_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-runtime-controller-token
-            - name: DEALHOST_RUNTIME_WORKER_METRICS_BIND
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-runtime-controller-token
+            - name: IOARRHOST_RUNTIME_WORKER_METRICS_BIND
               value: 0.0.0.0
-            - name: DEALHOST_RUNTIME_WORKER_METRICS_PORT
+            - name: IOARRHOST_RUNTIME_WORKER_METRICS_PORT
               value: "9102"
-            - name: DEALHOST_RUNTIME_WORKER_HEARTBEAT_TIMEOUT_SECONDS
+            - name: IOARRHOST_RUNTIME_WORKER_HEARTBEAT_TIMEOUT_SECONDS
               value: "90"
           ports:
             - name: metrics
@@ -325,7 +325,7 @@ spec:
             runAsGroup: 10001
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: runtime-controller-ca
               mountPath: /var/run/runtime-controller-ca
@@ -335,13 +335,13 @@ spec:
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
         - name: runtime-controller-ca
           secret:
-            secretName: dealhost-runtime-controller-tls-${RELEASE_ID}
+            secretName: ioarrhost-runtime-controller-tls-${RELEASE_ID}
             items:
               - key: ca.crt
                 path: ca.crt

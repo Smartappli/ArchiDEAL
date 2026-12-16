@@ -1,6 +1,6 @@
 # Práctica 3 · Recuperar una versión
 
-[ArchiDEAL](README.md) · [Français](../fr/32-storage.md) · [English](../en/32-storage.md) · [Deutsch](../de/32-storage.md) · [Nederlands](../nl/32-storage.md) · **Español** · [Português](../pt/32-storage.md)
+[IoARR](README.md) · [Français](../fr/32-storage.md) · [English](../en/32-storage.md) · [Deutsch](../de/32-storage.md) · [Nederlands](../nl/32-storage.md) · **Español** · [Português](../pt/32-storage.md)
 
 [Laboratorio interactivo](../index.html#es/32-storage)
 
@@ -39,4 +39,4 @@ Recupera V1 con otra clave para conservar V3. Guarda una copia independiente fue
 
 ---
 
-← [Práctica 2 · Diagnosticar un conflicto](31-revisions.md) · [ArchiDEAL](README.md) · [Práctica 4 · Calcular un presupuesto de errores](33-budget.md) →
+← [Práctica 2 · Diagnosticar un conflicto](31-revisions.md) · [IoARR](README.md) · [Práctica 4 · Calcular un presupuesto de errores](33-budget.md) →

@@ -45,14 +45,14 @@ function render() {
   for (const id of ["skip","languageLabel","kicker","title","intro","save","check","solutionTitle","guide","privacy"]) {
     byId(id).textContent = label(id);
   }
-  byId("home").href = lang + "/README" + extension;
+  byId("home").href = lang + (extension === ".html" ? "/index.html" : "/README.md");
   byId("guide").href = lang + "/" + current + extension;
   byId("next").textContent = label(index === ids.length - 1 ? "back" : "next") + " →";
   byId("position").textContent = String(index + 1).padStart(2, "0") + " / " + ids.length;
   for (const [i, id] of ["heading","scenario","goal",null,"why","extra"].entries()) {
     if (id) byId(id).textContent = local(params[i]);
   }
-  document.title = local(params[0]) + " · ArchiDEAL";
+  document.title = local(params[0]) + " · IoARR";
   byId("menu").replaceChildren();
   ids.forEach((id, i) => {
     const link = document.createElement("a");
@@ -109,7 +109,7 @@ byId("next").addEventListener("click", () => {
   location.hash = lang + "/" + ids[(index + 1) % ids.length];
 });
 byId("save").addEventListener("click", () => {
-  const lines = ["# ArchiDEAL · " + label("title"), "", byId("score").textContent];
+  const lines = ["# IoARR · " + label("title"), "", byId("score").textContent];
   for (const id of ids) {
     const lab = practice.labs[id];
     lines.push("", "## " + local(lab.params[0]), "", local(lab.params[2]), "");
@@ -122,7 +122,7 @@ byId("save").addEventListener("click", () => {
   }
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type:"text/markdown;charset=utf-8"}));
-  link.download = "ArchiDEAL-" + lang + ".md";
+  link.download = "IoARR-" + lang + ".md";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });

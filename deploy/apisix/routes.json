@@ -1,87 +1,87 @@
 {
   "routes": [
     {
-      "id": "archideal-dealhost",
-      "uris": ["/dealhost", "/dealhost/*"],
+      "id": "ioarr-ioarrhost",
+      "uris": ["/ioarrhost", "/ioarrhost/*"],
       "priority": 100,
       "plugins": {
         "proxy-rewrite": {
-          "regex_uri": ["^/dealhost/?(.*)$", "/$1"],
-          "host": "dealhost"
+          "regex_uri": ["^/ioarrhost/?(.*)$", "/$1"],
+          "host": "ioarrhost"
         }
       },
       "upstream": {
         "type": "roundrobin",
-        "nodes": {"dealhost:8000": 1}
+        "nodes": {"ioarrhost:8000": 1}
       }
     },
     {
-      "id": "archideal-dealiot",
-      "uris": ["/dealiot", "/dealiot/*"],
+      "id": "ioarr-ioarriot",
+      "uris": ["/ioarriot", "/ioarriot/*"],
       "priority": 100,
       "plugins": {
         "proxy-rewrite": {
-          "regex_uri": ["^/dealiot/?(.*)$", "/$1"],
-          "host": "dealiot"
+          "regex_uri": ["^/ioarriot/?(.*)$", "/$1"],
+          "host": "ioarriot"
         }
       },
       "upstream": {
         "type": "roundrobin",
-        "nodes": {"dealiot:8080": 1}
+        "nodes": {"ioarriot:8080": 1}
       }
     },
     {
-      "id": "archideal-dealdata-core",
-      "uris": ["/dealdata/core", "/dealdata/core/*"],
+      "id": "ioarr-ioarrdata-core",
+      "uris": ["/ioarrdata/core", "/ioarrdata/core/*"],
       "priority": 100,
       "plugins": {
         "proxy-rewrite": {
-          "regex_uri": ["^/dealdata/core/?(.*)$", "/$1"],
-          "host": "dealdata-core"
+          "regex_uri": ["^/ioarrdata/core/?(.*)$", "/$1"],
+          "host": "ioarrdata-core"
         }
       },
       "upstream": {
         "type": "roundrobin",
-        "nodes": {"dealdata-core:7000": 1}
+        "nodes": {"ioarrdata-core:7000": 1}
       }
     },
     {
-      "id": "archideal-dealdata-gps",
-      "uris": ["/dealdata/gps", "/dealdata/gps/*"],
+      "id": "ioarr-ioarrdata-gps",
+      "uris": ["/ioarrdata/gps", "/ioarrdata/gps/*"],
       "priority": 100,
       "plugins": {
         "proxy-rewrite": {
-          "regex_uri": ["^/dealdata/gps/?(.*)$", "/$1"],
-          "host": "dealdata-gps"
+          "regex_uri": ["^/ioarrdata/gps/?(.*)$", "/$1"],
+          "host": "ioarrdata-gps"
         }
       },
       "upstream": {
         "type": "roundrobin",
-        "nodes": {"dealdata-gps:7001": 1}
+        "nodes": {"ioarrdata-gps:7001": 1}
       }
     },
     {
-      "id": "archideal-dealdata-sensor",
-      "uris": ["/dealdata/sensor", "/dealdata/sensor/*"],
+      "id": "ioarr-ioarrdata-sensor",
+      "uris": ["/ioarrdata/sensor", "/ioarrdata/sensor/*"],
       "priority": 100,
       "plugins": {
         "proxy-rewrite": {
-          "regex_uri": ["^/dealdata/sensor/?(.*)$", "/$1"],
-          "host": "dealdata-sensor"
+          "regex_uri": ["^/ioarrdata/sensor/?(.*)$", "/$1"],
+          "host": "ioarrdata-sensor"
         }
       },
       "upstream": {
         "type": "roundrobin",
-        "nodes": {"dealdata-sensor:7002": 1}
+        "nodes": {"ioarrdata-sensor:7002": 1}
       }
     },
     {
-      "id": "archideal-interface",
+      "id": "ioarr-interface",
       "uris": ["/", "/*"],
       "priority": -100,
       "upstream": {
         "type": "roundrobin",
-        "nodes": {"dealinterface:8080": 1}
+        "nodes": {"ioarrinterface:8080": 1}
       }
     }
   ]

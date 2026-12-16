@@ -1,0 +1,16 @@
+{
+  "name": "IoARRIoT WildFi Decoder",
+  "slug": "wildfi-decoder",
+  "image": "ghcr.io/smartappli/ioarriot-wildfi-decoder:local-placeholder",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": "components/IoARRIoT/wildfi-decoder",
+  "deployment_target": "kubernetes",
+  "contract_topics": [
+    "raw.sensor",
+    "raw.gps"
+  ],
+  "production_ready": false,
+  "enabled": true
+}

@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: oauth2-proxy
     app.kubernetes.io/component: identity-edge
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -22,16 +22,16 @@ spec:
       labels:
         app.kubernetes.io/name: oauth2-proxy
         app.kubernetes.io/component: identity-edge
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
         prometheus.io/scrape: "true"
         prometheus.io/port: "44180"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 30
       securityContext:
@@ -53,18 +53,18 @@ spec:
               app.kubernetes.io/name: oauth2-proxy
       initContainers:
         - name: validate-valkey-tls
-          image: "${IMAGE_DEALHOST}"
+          image: "${IMAGE_IOARRHOST}"
           imagePullPolicy: IfNotPresent
           command: ["python", "-c"]
           args:
             - >-
-              from dealhost.settings.env import cache_config;
+              from ioarrhost.settings.env import cache_config;
               cache_config(require_tls=True)
           env:
             - name: VALKEY_URL
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: valkey-url
           resources:
             requests:
@@ -101,7 +101,7 @@ spec:
             - --trusted-proxy-ip=${INGRESS_PROXY_CIDR}
             - --skip-provider-button=true
             - --skip-jwt-bearer-tokens=true
-            - --skip-auth-route=POST=^/dealhost/api/gateway/github/webhook/$
+            - --skip-auth-route=POST=^/ioarrhost/api/gateway/github/webhook/$
             - --extra-jwt-issuers=${OIDC_ISSUER_URL}=${OIDC_AUDIENCE}
             - --bearer-token-login-fallback=false
             - --pass-authorization-header=false
@@ -109,7 +109,7 @@ spec:
             - --pass-access-token=true
             - --set-xauthrequest=true
             - --pass-user-headers=true
-            - --cookie-name=__Host-archideal
+            - --cookie-name=__Host-ioarr
             - --cookie-path=/
             - --cookie-secure=true
             - --cookie-httponly=true
@@ -124,22 +124,22 @@ spec:
             - name: OAUTH2_PROXY_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: oauth2-client-id
             - name: OAUTH2_PROXY_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: oauth2-client-secret
             - name: OAUTH2_PROXY_COOKIE_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: oauth2-cookie-secret
             - name: OAUTH2_PROXY_REDIS_CONNECTION_URL
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: valkey-url
           ports:
             - name: http
@@ -185,7 +185,7 @@ metadata:
   labels:
     app.kubernetes.io/name: apisix
     app.kubernetes.io/component: gateway
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -203,9 +203,9 @@ spec:
       labels:
         app.kubernetes.io/name: apisix
         app.kubernetes.io/component: gateway
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
         prometheus.io/scrape: "true"
         prometheus.io/port: "9091"
         prometheus.io/path: /apisix/prometheus/metrics
@@ -213,7 +213,7 @@ spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
       securityContext:
@@ -273,17 +273,17 @@ spec:
             - name: APISIX_ADMIN_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: apisix-admin-key
             - name: ETCD_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: etcd-username
             - name: ETCD_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: etcd-password
             - name: OTEL_COLLECTOR_HTTP_ENDPOINT
               value: "${OTEL_COLLECTOR_HTTP_ENDPOINT}"
@@ -333,7 +333,7 @@ spec:
               subPath: config.yaml
               readOnly: true
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
@@ -392,7 +392,7 @@ spec:
             name: apisix-production-config
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: etcd-ca.crt
                 path: etcd-ca.crt
@@ -406,11 +406,11 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealdata-core
+  name: ioarrdata-core
   labels:
-    app.kubernetes.io/name: dealdata-core
+    app.kubernetes.io/name: ioarrdata-core
     app.kubernetes.io/component: api
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -421,15 +421,15 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-core
+      app.kubernetes.io/name: ioarrdata-core
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealdata-core
+        app.kubernetes.io/name: ioarrdata-core
         app.kubernetes.io/component: api
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
         prometheus.io/scrape: "true"
         prometheus.io/port: "9101"
         prometheus.io/path: /metrics
@@ -437,7 +437,7 @@ spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
       securityContext:
@@ -454,16 +454,16 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-core
+              app.kubernetes.io/name: ioarrdata-core
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-core
+              app.kubernetes.io/name: ioarrdata-core
       containers:
-        - name: dealdata-core
-          image: "${IMAGE_DEALDATA_CORE}"
+        - name: ioarrdata-core
+          image: "${IMAGE_IOARRDATA_CORE}"
           imagePullPolicy: IfNotPresent
           args:
             - granian
@@ -478,7 +478,7 @@ spec:
             - "4"
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: RUN_MIGRATIONS
               value: "0"
@@ -487,38 +487,38 @@ spec:
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-core-django-secret-key
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-core-django-secret-key
             - name: DATABASE_HOST
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_CORE_DATABASE_HOST
+                  name: ioarr-runtime
+                  key: IOARRDATA_CORE_DATABASE_HOST
             - name: DATABASE_NAME
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_CORE_DATABASE_NAME
+                  name: ioarr-runtime
+                  key: IOARRDATA_CORE_DATABASE_NAME
             - name: DATABASE_USER
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_CORE_DATABASE_USER
+                  name: ioarr-runtime
+                  key: IOARRDATA_CORE_DATABASE_USER
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-core-database-password
-            - name: DEALDATA_OIDC_CLIENT_ID
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-core-database-password
+            - name: IOARRDATA_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-oidc-client-id
-            - name: DEALDATA_OIDC_CLIENT_SECRET
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-oidc-client-id
+            - name: IOARRDATA_OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-oidc-client-secret
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-oidc-client-secret
           ports:
             - name: http
               containerPort: 7000
@@ -530,7 +530,7 @@ spec:
                 - name: X-Forwarded-Proto
                   value: https
                 - name: Host
-                  value: dealdata-core
+                  value: ioarrdata-core
             periodSeconds: 5
             failureThreshold: 60
           readinessProbe:
@@ -562,23 +562,23 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: staticfiles
               mountPath: /app/staticfiles
             - name: tmp
               mountPath: /tmp
         - name: metrics-proxy
-          image: "${IMAGE_DEALDATA_CORE}"
+          image: "${IMAGE_IOARRDATA_CORE}"
           imagePullPolicy: IfNotPresent
-          command: ["python", "-m", "dealdata_common.metrics_proxy"]
+          command: ["python", "-m", "ioarrdata_common.metrics_proxy"]
           args:
             - --upstream
             - http://127.0.0.1:7000/metrics/
             - --upstream-ready
             - http://127.0.0.1:7000/health/ready/
             - --upstream-host
-            - dealdata-core
+            - ioarrdata-core
             - --bind
             - 0.0.0.0
             - --port
@@ -620,7 +620,7 @@ spec:
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
@@ -634,11 +634,11 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealdata-gps
+  name: ioarrdata-gps
   labels:
-    app.kubernetes.io/name: dealdata-gps
+    app.kubernetes.io/name: ioarrdata-gps
     app.kubernetes.io/component: api
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -649,15 +649,15 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-gps
+      app.kubernetes.io/name: ioarrdata-gps
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealdata-gps
+        app.kubernetes.io/name: ioarrdata-gps
         app.kubernetes.io/component: api
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
         prometheus.io/scrape: "true"
         prometheus.io/port: "9101"
         prometheus.io/path: /metrics
@@ -665,7 +665,7 @@ spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
       securityContext:
@@ -682,16 +682,16 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-gps
+              app.kubernetes.io/name: ioarrdata-gps
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-gps
+              app.kubernetes.io/name: ioarrdata-gps
       containers:
-        - name: dealdata-gps
-          image: "${IMAGE_DEALDATA_GPS}"
+        - name: ioarrdata-gps
+          image: "${IMAGE_IOARRDATA_GPS}"
           imagePullPolicy: IfNotPresent
           args:
             - granian
@@ -706,7 +706,7 @@ spec:
             - "4"
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: RUN_MIGRATIONS
               value: "0"
@@ -715,43 +715,43 @@ spec:
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-gps-django-secret-key
-            - name: DEALDATA_INGEST_TOKEN
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-gps-django-secret-key
+            - name: IOARRDATA_INGEST_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-ingest-token
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-ingest-token
             - name: DATABASE_HOST
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_GPS_DATABASE_HOST
+                  name: ioarr-runtime
+                  key: IOARRDATA_GPS_DATABASE_HOST
             - name: DATABASE_NAME
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_GPS_DATABASE_NAME
+                  name: ioarr-runtime
+                  key: IOARRDATA_GPS_DATABASE_NAME
             - name: DATABASE_USER
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_GPS_DATABASE_USER
+                  name: ioarr-runtime
+                  key: IOARRDATA_GPS_DATABASE_USER
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-gps-database-password
-            - name: DEALDATA_OIDC_CLIENT_ID
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-gps-database-password
+            - name: IOARRDATA_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-oidc-client-id
-            - name: DEALDATA_OIDC_CLIENT_SECRET
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-oidc-client-id
+            - name: IOARRDATA_OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-oidc-client-secret
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-oidc-client-secret
           ports:
             - name: http
               containerPort: 7001
@@ -763,7 +763,7 @@ spec:
                 - name: X-Forwarded-Proto
                   value: https
                 - name: Host
-                  value: dealdata-gps
+                  value: ioarrdata-gps
             periodSeconds: 5
             failureThreshold: 60
           readinessProbe:
@@ -795,23 +795,23 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: staticfiles
               mountPath: /app/staticfiles
             - name: tmp
               mountPath: /tmp
         - name: metrics-proxy
-          image: "${IMAGE_DEALDATA_GPS}"
+          image: "${IMAGE_IOARRDATA_GPS}"
           imagePullPolicy: IfNotPresent
-          command: ["python", "-m", "dealdata_common.metrics_proxy"]
+          command: ["python", "-m", "ioarrdata_common.metrics_proxy"]
           args:
             - --upstream
             - http://127.0.0.1:7001/metrics/
             - --upstream-ready
             - http://127.0.0.1:7001/health/ready/
             - --upstream-host
-            - dealdata-gps
+            - ioarrdata-gps
             - --bind
             - 0.0.0.0
             - --port
@@ -853,7 +853,7 @@ spec:
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
@@ -867,11 +867,11 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealdata-sensor
+  name: ioarrdata-sensor
   labels:
-    app.kubernetes.io/name: dealdata-sensor
+    app.kubernetes.io/name: ioarrdata-sensor
     app.kubernetes.io/component: api
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -882,15 +882,15 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-sensor
+      app.kubernetes.io/name: ioarrdata-sensor
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealdata-sensor
+        app.kubernetes.io/name: ioarrdata-sensor
         app.kubernetes.io/component: api
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
         prometheus.io/scrape: "true"
         prometheus.io/port: "9101"
         prometheus.io/path: /metrics
@@ -898,7 +898,7 @@ spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
       securityContext:
@@ -915,16 +915,16 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-sensor
+              app.kubernetes.io/name: ioarrdata-sensor
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-sensor
+              app.kubernetes.io/name: ioarrdata-sensor
       containers:
-        - name: dealdata-sensor
-          image: "${IMAGE_DEALDATA_SENSOR}"
+        - name: ioarrdata-sensor
+          image: "${IMAGE_IOARRDATA_SENSOR}"
           imagePullPolicy: IfNotPresent
           args:
             - granian
@@ -939,7 +939,7 @@ spec:
             - "4"
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: RUN_MIGRATIONS
               value: "0"
@@ -948,43 +948,43 @@ spec:
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-sensor-django-secret-key
-            - name: DEALDATA_INGEST_TOKEN
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-sensor-django-secret-key
+            - name: IOARRDATA_INGEST_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-ingest-token
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-ingest-token
             - name: DATABASE_HOST
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_SENSOR_DATABASE_HOST
+                  name: ioarr-runtime
+                  key: IOARRDATA_SENSOR_DATABASE_HOST
             - name: DATABASE_NAME
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_SENSOR_DATABASE_NAME
+                  name: ioarr-runtime
+                  key: IOARRDATA_SENSOR_DATABASE_NAME
             - name: DATABASE_USER
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_SENSOR_DATABASE_USER
+                  name: ioarr-runtime
+                  key: IOARRDATA_SENSOR_DATABASE_USER
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-sensor-database-password
-            - name: DEALDATA_OIDC_CLIENT_ID
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-sensor-database-password
+            - name: IOARRDATA_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-oidc-client-id
-            - name: DEALDATA_OIDC_CLIENT_SECRET
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-oidc-client-id
+            - name: IOARRDATA_OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-oidc-client-secret
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-oidc-client-secret
           ports:
             - name: http
               containerPort: 7002
@@ -996,7 +996,7 @@ spec:
                 - name: X-Forwarded-Proto
                   value: https
                 - name: Host
-                  value: dealdata-sensor
+                  value: ioarrdata-sensor
             periodSeconds: 5
             failureThreshold: 60
           readinessProbe:
@@ -1028,23 +1028,23 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: staticfiles
               mountPath: /app/staticfiles
             - name: tmp
               mountPath: /tmp
         - name: metrics-proxy
-          image: "${IMAGE_DEALDATA_SENSOR}"
+          image: "${IMAGE_IOARRDATA_SENSOR}"
           imagePullPolicy: IfNotPresent
-          command: ["python", "-m", "dealdata_common.metrics_proxy"]
+          command: ["python", "-m", "ioarrdata_common.metrics_proxy"]
           args:
             - --upstream
             - http://127.0.0.1:7002/metrics/
             - --upstream-ready
             - http://127.0.0.1:7002/health/ready/
             - --upstream-host
-            - dealdata-sensor
+            - ioarrdata-sensor
             - --bind
             - 0.0.0.0
             - --port
@@ -1086,7 +1086,7 @@ spec:
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
@@ -1100,11 +1100,11 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealiot-console
+  name: ioarriot-console
   labels:
-    app.kubernetes.io/name: dealiot-console
+    app.kubernetes.io/name: ioarriot-console
     app.kubernetes.io/component: control-plane
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -1115,20 +1115,20 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealiot-console
+      app.kubernetes.io/name: ioarriot-console
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealiot-console
+        app.kubernetes.io/name: ioarriot-console
         app.kubernetes.io/component: control-plane
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 30
       securityContext:
@@ -1143,55 +1143,55 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealiot-console
+              app.kubernetes.io/name: ioarriot-console
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealiot-console
+              app.kubernetes.io/name: ioarriot-console
       containers:
-        - name: dealiot-console
-          image: "${IMAGE_DEALIOT_CONSOLE}"
+        - name: ioarriot-console
+          image: "${IMAGE_IOARRIOT_CONSOLE}"
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: MANAGEMENT_CONSOLE_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: management-console-oidc-client-id
             - name: MANAGEMENT_CONSOLE_OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: management-console-oidc-client-secret
-            - name: DEALIOT_REGISTRY_DATABASE_PASSWORD
+            - name: IOARRIOT_REGISTRY_DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealiot-registry-database-password
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarriot-registry-database-password
             - name: KAFKA_SASL_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: kafka-console-username
             - name: KAFKA_SASL_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: kafka-console-password
             - name: MQTT_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: mqtt-username
             - name: MQTT_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: mqtt-password
           ports:
             - name: http
@@ -1228,14 +1228,14 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
@@ -1253,7 +1253,7 @@ metadata:
   labels:
     app.kubernetes.io/name: mqtt-kafka-bridge
     app.kubernetes.io/component: ingestion
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   serviceName: mqtt-kafka-bridge
   podManagementPolicy: Parallel
@@ -1268,9 +1268,9 @@ spec:
       labels:
         app.kubernetes.io/name: mqtt-kafka-bridge
         app.kubernetes.io/component: ingestion
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
         prometheus.io/scrape: "true"
         prometheus.io/port: "8080"
         prometheus.io/path: /metrics
@@ -1278,7 +1278,7 @@ spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 90
       securityContext:
@@ -1307,7 +1307,7 @@ spec:
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: MQTT_CLIENT_ID
               valueFrom:
@@ -1316,22 +1316,22 @@ spec:
             - name: MQTT_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: mqtt-username
             - name: MQTT_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: mqtt-password
             - name: KAFKA_SASL_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: kafka-producer-username
             - name: KAFKA_SASL_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: kafka-producer-password
           ports:
             - name: health
@@ -1369,14 +1369,14 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: kafka-ca.crt
                 path: kafka-ca.crt
@@ -1388,11 +1388,11 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealinterface
+  name: ioarrinterface
   labels:
-    app.kubernetes.io/name: dealinterface
+    app.kubernetes.io/name: ioarrinterface
     app.kubernetes.io/component: web
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -1403,20 +1403,20 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealinterface
+      app.kubernetes.io/name: ioarrinterface
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealinterface
+        app.kubernetes.io/name: ioarrinterface
         app.kubernetes.io/component: web
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 30
       securityContext:
@@ -1433,16 +1433,16 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealinterface
+              app.kubernetes.io/name: ioarrinterface
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealinterface
+              app.kubernetes.io/name: ioarrinterface
       containers:
-        - name: dealinterface
-          image: "${IMAGE_DEALINTERFACE}"
+        - name: ioarrinterface
+          image: "${IMAGE_IOARRINTERFACE}"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -1494,11 +1494,11 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealhost
+  name: ioarrhost
   labels:
-    app.kubernetes.io/name: dealhost
+    app.kubernetes.io/name: ioarrhost
     app.kubernetes.io/component: api
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -1510,20 +1510,20 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealhost
+      app.kubernetes.io/name: ioarrhost
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealhost
+        app.kubernetes.io/name: ioarrhost
         app.kubernetes.io/component: api
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
       securityContext:
@@ -1539,16 +1539,16 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealhost
+              app.kubernetes.io/name: ioarrhost
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealhost
+              app.kubernetes.io/name: ioarrhost
       containers:
-        - name: dealhost
-          image: "${IMAGE_DEALHOST}"
+        - name: ioarrhost
+          image: "${IMAGE_IOARRHOST}"
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-ec"]
           args:
@@ -1556,63 +1556,63 @@ spec:
               python manage.py check --deploy &&
               python manage.py collectstatic --noinput &&
               exec granian --host 0.0.0.0 --port 8000 --interface asgi
-              dealhost.asgi:application
+              ioarrhost.asgi:application
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: DJANGO_SETTINGS_MODULE
-              value: dealhost.settings.prod
+              value: ioarrhost.settings.prod
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-django-secret-key
-            - name: DEALHOST_DATABASE_PASSWORD
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-django-secret-key
+            - name: IOARRHOST_DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-database-password
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-database-password
             - name: VALKEY_URL
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: valkey-url
-            - name: DEALHOST_API_TOKENS
+            - name: IOARRHOST_API_TOKENS
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-api-tokens
-            - name: DEALHOST_ADMIN_API_TOKENS
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-api-tokens
+            - name: IOARRHOST_ADMIN_API_TOKENS
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-admin-api-tokens
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-admin-api-tokens
             - name: APISIX_ADMIN_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: apisix-admin-key
             - name: GITHUB_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: github-token
             - name: GITHUB_WEBHOOK_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: github-webhook-secret
-            - name: DEALHOST_OIDC_CLIENT_ID
+            - name: IOARRHOST_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-oidc-client-id
-            - name: DEALHOST_OIDC_CLIENT_SECRET
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-oidc-client-id
+            - name: IOARRHOST_OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealhost-oidc-client-secret
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrhost-oidc-client-secret
           ports:
             - name: http
               containerPort: 8000
@@ -1624,7 +1624,7 @@ spec:
                 - name: X-Forwarded-Proto
                   value: https
                 - name: Host
-                  value: dealhost
+                  value: ioarrhost
             periodSeconds: 5
             failureThreshold: 60
           readinessProbe:
@@ -1635,7 +1635,7 @@ spec:
                 - name: X-Forwarded-Proto
                   value: https
                 - name: Host
-                  value: dealhost
+                  value: ioarrhost
             periodSeconds: 10
             failureThreshold: 6
             timeoutSeconds: 4
@@ -1647,7 +1647,7 @@ spec:
                 - name: X-Forwarded-Proto
                   value: https
                 - name: Host
-                  value: dealhost
+                  value: ioarrhost
             periodSeconds: 20
             failureThreshold: 3
             timeoutSeconds: 2
@@ -1666,7 +1666,7 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: staticfiles
               mountPath: /app/staticfiles
@@ -1675,7 +1675,7 @@ spec:
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt

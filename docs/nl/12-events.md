@@ -1,6 +1,6 @@
 # Een positie en een temperatuur publiceren
 
-[ArchiDEAL](README.md) · [Français](../fr/12-events.md) · [English](../en/12-events.md) · [Deutsch](../de/12-events.md) · **Nederlands** · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
+[IoARR](README.md) · [Français](../fr/12-events.md) · [English](../en/12-events.md) · [Deutsch](../de/12-events.md) · **Nederlands** · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
 
 **A · 20 min** — Start de compacte omgeving. Controleer `.env` voordat u het laadt. Gebruik een privétestmachine zonder Bash-tracing `set -x`. De lokale MQTT-client gebruikt het demowachtwoord.
 
@@ -39,7 +39,7 @@ flowchart TD
 
 ```bash
 check_lab() {
-  docker compose exec -T "dealdata-$1" python - \
+  docker compose exec -T "ioarrdata-$1" python - \
     --compose-event-layer "$1" --device-id "$id" < scripts/check-architecture.py
 }
 check_lab gps
@@ -61,4 +61,4 @@ Laat `id`, `stamp` en `gps` ongewijzigd. De controle verwacht één positie. Als
 
 ---
 
-← [Een apparaat registreren zonder wijzigingen te verliezen](11-registry.md) · [ArchiDEAL](README.md) · [Een eerdere objectversie terughalen](13-rustfs.md) →
+← [Een apparaat registreren zonder wijzigingen te verliezen](11-registry.md) · [IoARR](README.md) · [Een eerdere objectversie terughalen](13-rustfs.md) →

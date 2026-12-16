@@ -14,7 +14,7 @@ BOOTSTRAP_PATH = ROOT / "deploy/apisix/bootstrap.py"
 
 def load_bootstrap_module():
     os.environ.setdefault("APISIX_ADMIN_KEY", "test-admin-key")
-    spec = importlib.util.spec_from_file_location("archideal_apisix_bootstrap", BOOTSTRAP_PATH)
+    spec = importlib.util.spec_from_file_location("ioarr_apisix_bootstrap", BOOTSTRAP_PATH)
     if spec is None or spec.loader is None:
         raise RuntimeError("could not load the APISIX bootstrap module")
     module = importlib.util.module_from_spec(spec)
@@ -35,7 +35,7 @@ class ApisixBootstrapTests(unittest.TestCase):
 
     def test_main_puts_idempotent_routes_without_id_in_the_payload(self) -> None:
         route = {
-            "id": "archideal-interface",
+            "id": "ioarr-interface",
             "uris": ["/", "/*"],
             "priority": -100,
         }
@@ -52,19 +52,19 @@ class ApisixBootstrapTests(unittest.TestCase):
             self.bootstrap.main()
 
         request.assert_called_once_with(
-            "/apisix/admin/routes/archideal-interface",
+            "/apisix/admin/routes/ioarr-interface",
             method="PUT",
             payload={"uris": ["/", "/*"], "priority": -100},
         )
-        remove.assert_called_once_with({"archideal-interface"})
+        remove.assert_called_once_with({"ioarr-interface"})
 
     def test_stale_bootstrap_routes_are_removed_but_dynamic_routes_are_preserved(self) -> None:
         response = {
             "total": 3,
             "list": [
-                {"key": "/apisix/routes/archideal-interface", "value": {}},
-                {"key": "/apisix/routes/archideal-obsolete", "value": {}},
-                {"key": "/apisix/routes/module-dealdata", "value": {}},
+                {"key": "/apisix/routes/ioarr-interface", "value": {}},
+                {"key": "/apisix/routes/ioarr-obsolete", "value": {}},
+                {"key": "/apisix/routes/module-ioarrdata", "value": {}},
             ],
         }
         with (
@@ -75,10 +75,10 @@ class ApisixBootstrapTests(unittest.TestCase):
             ),
             mock.patch.object(self.bootstrap, "request", return_value=200) as request,
         ):
-            self.bootstrap.remove_stale_managed_routes({"archideal-interface"})
+            self.bootstrap.remove_stale_managed_routes({"ioarr-interface"})
 
         request.assert_called_once_with(
-            "/apisix/admin/routes/archideal-obsolete",
+            "/apisix/admin/routes/ioarr-obsolete",
             method="DELETE",
         )
 
@@ -93,7 +93,7 @@ class ApisixBootstrapTests(unittest.TestCase):
         second_page = {
             "total": 101,
             "list": [
-                {"key": "/apisix/routes/archideal-stale", "value": {}},
+                {"key": "/apisix/routes/ioarr-stale", "value": {}},
             ],
         }
         with mock.patch.object(
@@ -103,7 +103,7 @@ class ApisixBootstrapTests(unittest.TestCase):
         ) as request_json:
             route_ids = self.bootstrap.installed_managed_route_ids()
 
-        self.assertEqual(route_ids, {"archideal-stale"})
+        self.assertEqual(route_ids, {"ioarr-stale"})
         self.assertEqual(request_json.call_count, 2)
 
     def test_empty_route_listing_may_omit_list(self) -> None:

@@ -1,6 +1,6 @@
 # Een productiebesluit voorbereiden
 
-[ArchiDEAL](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · **Nederlands** · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
+[IoARR](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · **Nederlands** · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
 
 **C** · Kubernetes is bedoeld voor beheerders van één organisatie. Minstens drie zones en hoogbeschikbare externe gegevensdiensten zijn vereist. Deze gids geeft geen productiegoedkeuring.
 
@@ -43,4 +43,4 @@ Blokkeer de vrijgave bij ontbrekend bewijs, indicatoren zonder eigenaar, niet-go
 
 ---
 
-← [Bewaking van browser tot PostgreSQL](04-operations.md) · [ArchiDEAL](README.md) · [De beheerconsole gebruiken](06-interface.md) →
+← [Bewaking van browser tot PostgreSQL](04-operations.md) · [IoARR](README.md) · [De beheerconsole gebruiken](06-interface.md) →

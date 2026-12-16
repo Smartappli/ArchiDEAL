@@ -4,8 +4,8 @@ FROM python:3.14-alpine@sha256:f7fe79c2ed17558835aaeeaa1a5236a14834ce5341bd1ef89
 RUN python -m pip uninstall --yes pip \
     && rm -rf /usr/local/lib/python3.14/ensurepip
 
-RUN addgroup -S -g 10001 archideal \
-    && adduser -S -D -H -u 10001 -G archideal archideal
+RUN addgroup -S -g 10001 ioarr \
+    && adduser -S -D -H -u 10001 -G ioarr ioarr
 
 WORKDIR /bootstrap
 COPY --chown=10001:10001 --chmod=0555 \

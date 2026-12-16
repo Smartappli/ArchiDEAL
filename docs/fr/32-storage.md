@@ -1,6 +1,6 @@
 # TP 3 · Restaurer une version
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/32-storage.md) · [Deutsch](../de/32-storage.md) · [Nederlands](../nl/32-storage.md) · [Español](../es/32-storage.md) · [Português](../pt/32-storage.md)
+[IoARR](README.md) · **Français** · [English](../en/32-storage.md) · [Deutsch](../de/32-storage.md) · [Nederlands](../nl/32-storage.md) · [Español](../es/32-storage.md) · [Português](../pt/32-storage.md)
 
 [Laboratoire interactif](../index.html#fr/32-storage)
 
@@ -39,4 +39,4 @@ Proposez une restauration dans une autre clé pour examiner V1 sans remplacer V3
 
 ---
 
-← [TP 2 · Diagnostiquer un conflit](31-revisions.md) · [ArchiDEAL](README.md) · [TP 4 · Calculer un budget d’erreurs](33-budget.md) →
+← [TP 2 · Diagnostiquer un conflit](31-revisions.md) · [IoARR](README.md) · [TP 4 · Calculer un budget d’erreurs](33-budget.md) →

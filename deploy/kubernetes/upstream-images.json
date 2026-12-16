@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "archideal.upstream-pins/v1",
+  "schemaVersion": "ioarr.upstream-pins/v1",
   "images": [
     {
       "name": "oauth2-proxy",

@@ -1,0 +1,13 @@
+{
+  "name": "IoARRIoT Processing",
+  "slug": "ioarriot-processing",
+  "description": "Traitements streaming et batch IoARRIoT bases sur Flink et Airflow.",
+  "module_slugs": [
+    "flink-runtime",
+    "beam-runtime",
+    "airflow-orchestration"
+  ],
+  "version": "0.1.0",
+  "version_notes": "Initial IoARRIoT processing contract",
+  "enabled": true
+}

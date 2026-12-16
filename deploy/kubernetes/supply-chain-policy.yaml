@@ -1,17 +1,17 @@
-schemaVersion: archideal.supply-chain-policy/v1
+schemaVersion: ioarr.supply-chain-policy/v1
 
 release:
-  repository: Smartappli/ArchiDEAL
+  repository: Smartappli/IoARR
   workflowPath: .github/workflows/release-images.yml
   workflowRef: refs/heads/main
   certificateIssuer: https://token.actions.githubusercontent.com
-  certificateIdentity: https://github.com/Smartappli/ArchiDEAL/.github/workflows/release-images.yml@refs/heads/main
+  certificateIdentity: https://github.com/Smartappli/IoARR/.github/workflows/release-images.yml@refs/heads/main
 
 images:
   IMAGE_APISIX:
     component: apisix
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-apisix
+    repository: ghcr.io/smartappli/ioarr-apisix
     context: ./deploy/apisix-runtime
     dockerfile: ./deploy/apisix-runtime/Dockerfile
     samlSource:
@@ -24,54 +24,54 @@ images:
   IMAGE_OAUTH2_PROXY:
     component: oauth2-proxy
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-oauth2-proxy
+    repository: ghcr.io/smartappli/ioarr-oauth2-proxy
     context: ./deploy/oauth2-proxy
     dockerfile: ./deploy/oauth2-proxy/Dockerfile
   IMAGE_APISIX_BOOTSTRAP:
     component: apisix-bootstrap
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-apisix-bootstrap
+    repository: ghcr.io/smartappli/ioarr-apisix-bootstrap
     context: ./deploy/apisix
     dockerfile: ./deploy/apisix/Dockerfile
   IMAGE_MQTT_KAFKA_BRIDGE:
     component: mqtt-kafka-bridge
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-mqtt-kafka-bridge
-    context: ./components/DEALIoT
-    dockerfile: ./components/DEALIoT/mqtt-kafka-bridge/Dockerfile
-  IMAGE_DEALIOT_CONSOLE:
-    component: dealiot-console
+    repository: ghcr.io/smartappli/ioarr-mqtt-kafka-bridge
+    context: ./components/IoARRIoT
+    dockerfile: ./components/IoARRIoT/mqtt-kafka-bridge/Dockerfile
+  IMAGE_IOARRIOT_CONSOLE:
+    component: ioarriot-console
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-dealiot-console
-    context: ./components/DEALIoT
-    dockerfile: ./components/DEALIoT/management-console/Dockerfile
-  IMAGE_DEALHOST:
-    component: dealhost
+    repository: ghcr.io/smartappli/ioarr-ioarriot-console
+    context: ./components/IoARRIoT
+    dockerfile: ./components/IoARRIoT/management-console/Dockerfile
+  IMAGE_IOARRHOST:
+    component: ioarrhost
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-dealhost
-    context: ./components/DEALHost
-    dockerfile: ./components/DEALHost/Dockerfile
-  IMAGE_DEALDATA_CORE:
-    component: dealdata-core
+    repository: ghcr.io/smartappli/ioarr-ioarrhost
+    context: ./components/IoARRHost
+    dockerfile: ./components/IoARRHost/Dockerfile
+  IMAGE_IOARRDATA_CORE:
+    component: ioarrdata-core
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-dealdata-core
-    context: ./components/DEALData
-    dockerfile: ./components/DEALData/core_layer/Dockerfile
-  IMAGE_DEALDATA_GPS:
-    component: dealdata-gps
+    repository: ghcr.io/smartappli/ioarr-ioarrdata-core
+    context: ./components/IoARRData
+    dockerfile: ./components/IoARRData/core_layer/Dockerfile
+  IMAGE_IOARRDATA_GPS:
+    component: ioarrdata-gps
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-dealdata-gps
-    context: ./components/DEALData
-    dockerfile: ./components/DEALData/gps_layer/Dockerfile
-  IMAGE_DEALDATA_SENSOR:
-    component: dealdata-sensor
+    repository: ghcr.io/smartappli/ioarr-ioarrdata-gps
+    context: ./components/IoARRData
+    dockerfile: ./components/IoARRData/gps_layer/Dockerfile
+  IMAGE_IOARRDATA_SENSOR:
+    component: ioarrdata-sensor
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-dealdata-sensor
-    context: ./components/DEALData
-    dockerfile: ./components/DEALData/sensor_layer/Dockerfile
-  IMAGE_DEALINTERFACE:
-    component: dealinterface
+    repository: ghcr.io/smartappli/ioarr-ioarrdata-sensor
+    context: ./components/IoARRData
+    dockerfile: ./components/IoARRData/sensor_layer/Dockerfile
+  IMAGE_IOARRINTERFACE:
+    component: ioarrinterface
     kind: first-party
-    repository: ghcr.io/smartappli/archideal-dealinterface
-    context: ./components/DEALInterface
-    dockerfile: ./components/DEALInterface/Dockerfile
+    repository: ghcr.io/smartappli/ioarr-ioarrinterface
+    context: ./components/IoARRInterface
+    dockerfile: ./components/IoARRInterface/Dockerfile

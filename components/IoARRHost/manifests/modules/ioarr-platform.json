@@ -1,0 +1,12 @@
+{
+  "name": "IoARR Platform",
+  "slug": "ioarr-platform",
+  "image": "ioarr/apisix:dev",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": ".",
+  "deployment_target": "compose",
+  "production_ready": false,
+  "enabled": true
+}

@@ -1,6 +1,6 @@
 # Atelier · Décider de la reprise après une panne
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
+[IoARR](README.md) · **Français** · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
 
 **C · 60 min** — Exercice sur table sans accès au cluster. À 10 h 00 UTC, la région principale devient indisponible.
 
@@ -30,4 +30,4 @@ Rédigez une décision horodatée avec les écarts, les vérifications manquante
 
 ---
 
-← [Atelier · Enquêter sur une caméra muette](21-streaming.md) · [ArchiDEAL](README.md) · [TP 1 · Combien de relevés ?](30-replay.md) →
+← [Atelier · Enquêter sur une caméra muette](21-streaming.md) · [IoARR](README.md) · [TP 1 · Combien de relevés ?](30-replay.md) →

@@ -1,6 +1,6 @@
 # Préparer une décision de mise en service
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
+[IoARR](README.md) · **Français** · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
 
 **C** · La cible Kubernetes est réservée aux opérateurs d’une seule organisation. Elle requiert au moins trois zones et des services de données externes hautement disponibles. Aucun environnement réel n’est déclaré prêt par ce guide.
 
@@ -43,4 +43,4 @@ Bloquez la mise en service en cas de preuve absente, d’indicateur sans respons
 
 ---
 
-← [Superviser du navigateur à PostgreSQL](04-operations.md) · [ArchiDEAL](README.md) · [Utiliser la console opérateur](06-interface.md) →
+← [Superviser du navigateur à PostgreSQL](04-operations.md) · [IoARR](README.md) · [Utiliser la console opérateur](06-interface.md) →

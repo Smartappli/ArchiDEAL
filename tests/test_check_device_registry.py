@@ -29,7 +29,7 @@ class CheckDeviceRegistryTests(unittest.TestCase):
 
     def test_expected_http_error_is_returned_as_json_contract(self) -> None:
         response = error.HTTPError(
-            "http://archideal.test/dealiot/api/devices/device-1",
+            "http://ioarr.test/ioarriot/api/devices/device-1",
             HTTPStatus.PRECONDITION_FAILED,
             "Precondition Failed",
             {"Content-Type": "application/json"},
@@ -52,7 +52,7 @@ class CheckDeviceRegistryTests(unittest.TestCase):
         self,
     ) -> None:
         redirect = error.HTTPError(
-            "https://archideal.test/dealiot/api/devices",
+            "https://ioarr.test/ioarriot/api/devices",
             HTTPStatus.FOUND,
             "Found",
             {"Location": "https://attacker.example/collect"},
@@ -90,7 +90,7 @@ class CheckDeviceRegistryTests(unittest.TestCase):
     def test_registry_check_covers_stale_revision_and_soft_retirement(self) -> None:
         device_v1 = {
             "device_id": "device-1",
-            "display_name": "ArchiDEAL smoke device",
+            "display_name": "IoARR smoke device",
             "status": "provisioning",
             "revision": 1,
         }
@@ -110,7 +110,7 @@ class CheckDeviceRegistryTests(unittest.TestCase):
         with mock.patch.object(
             self.check, "json_request", side_effect=responses
         ) as request_call:
-            self.check.check_registry("http://archideal.test/dealiot", "device-1")
+            self.check.check_registry("http://ioarr.test/ioarriot", "device-1")
 
         self.assertEqual(request_call.call_count, 6)
         stale_call = request_call.call_args_list[2]
@@ -126,7 +126,7 @@ class CheckDeviceRegistryTests(unittest.TestCase):
     def test_registry_check_sends_bearer_identity_on_every_call(self) -> None:
         device = {
             "device_id": "device-1",
-            "display_name": "ArchiDEAL smoke device",
+            "display_name": "IoARR smoke device",
             "status": "active",
             "revision": 2,
         }
@@ -152,7 +152,7 @@ class CheckDeviceRegistryTests(unittest.TestCase):
             side_effect=responses,
         ) as request_call:
             self.check.check_registry(
-                "https://archideal.test/dealiot",
+                "https://ioarr.test/ioarriot",
                 "device-1",
                 bearer_token="opaque-test-token",
             )

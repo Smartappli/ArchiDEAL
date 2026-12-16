@@ -1,6 +1,6 @@
 # Übung 6 · Wiederherstellungspunkt wählen
 
-[ArchiDEAL](README.md) · [Français](../fr/35-release.md) · [English](../en/35-release.md) · **Deutsch** · [Nederlands](../nl/35-release.md) · [Español](../es/35-release.md) · [Português](../pt/35-release.md)
+[IoARR](README.md) · [Français](../fr/35-release.md) · [English](../en/35-release.md) · **Deutsch** · [Nederlands](../nl/35-release.md) · [Español](../es/35-release.md) · [Português](../pt/35-release.md)
 
 [Interaktives Labor](../index.html#de/35-release)
 
@@ -38,4 +38,4 @@ Warum sind trotz aktueller Kopie Wiederherstellung und Konsistenzprüfung erford
 
 ---
 
-← [Übung 5 · Aktualität messen](34-lag.md) · [ArchiDEAL](README.md) · [Einstellungen, Versionen und Befehle](40-config.md) →
+← [Übung 5 · Aktualität messen](34-lag.md) · [IoARR](README.md) · [Einstellungen, Versionen und Befehle](40-config.md) →

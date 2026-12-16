@@ -1,6 +1,6 @@
 # Práctica 6 · Elegir un punto de recuperación
 
-[ArchiDEAL](README.md) · [Français](../fr/35-release.md) · [English](../en/35-release.md) · [Deutsch](../de/35-release.md) · [Nederlands](../nl/35-release.md) · **Español** · [Português](../pt/35-release.md)
+[IoARR](README.md) · [Français](../fr/35-release.md) · [English](../en/35-release.md) · [Deutsch](../de/35-release.md) · [Nederlands](../nl/35-release.md) · **Español** · [Português](../pt/35-release.md)
 
 [Laboratorio interactivo](../index.html#es/35-release)
 
@@ -38,4 +38,4 @@ Explica por qué hay que restaurar y verificar incluso una copia reciente antes 
 
 ---
 
-← [Práctica 5 · Medir la frescura de datos](34-lag.md) · [ArchiDEAL](README.md) · [Parámetros, versiones y comandos](40-config.md) →
+← [Práctica 5 · Medir la frescura de datos](34-lag.md) · [IoARR](README.md) · [Parámetros, versiones y comandos](40-config.md) →

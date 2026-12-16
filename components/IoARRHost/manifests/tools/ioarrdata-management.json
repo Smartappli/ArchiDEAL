@@ -1,0 +1,13 @@
+{
+  "name": "IoARRData Management",
+  "slug": "ioarrdata-management",
+  "description": "Gestion des projets, objets observes, capteurs GPS et capteurs generiques IoARRData.",
+  "module_slugs": [
+    "ioarrdata-core-layer",
+    "ioarrdata-gps-layer",
+    "ioarrdata-sensor-layer"
+  ],
+  "version": "0.1.0",
+  "version_notes": "Initial IoARRData hosting integration contract",
+  "enabled": true
+}

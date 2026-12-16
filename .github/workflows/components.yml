@@ -28,12 +28,12 @@ jobs:
           version: "0.13.16"
       - name: Compile every Python source file
         run: python -m compileall -q components deploy scripts tests
-      - name: Lint DEALData shared and layer sources
-        run: uvx ruff==0.17.7 check components/DEALData
+      - name: Lint IoARRData shared and layer sources
+        run: uvx ruff==0.17.7 check components/IoARRData
       - name: Verify reproducible Python dependency locks
         working-directory: components
         run: |
-          cd DEALData
+          cd IoARRData
           for layer in core_layer gps_layer sensor_layer; do
             uv pip compile "${layer}/requirements.txt" \
               --generate-hashes \
@@ -42,16 +42,16 @@ jobs:
               --python-version 3.14 \
               -o "${layer}/requirements.lock"
           done
-          cd ../DEALHost
+          cd ../IoARRHost
           uv export --frozen --no-dev --no-emit-project \
             --format requirements.txt \
             --output-file requirements.lock
           cd ../..
           git diff --exit-code -- \
-            components/DEALData/core_layer/requirements.lock \
-            components/DEALData/gps_layer/requirements.lock \
-            components/DEALData/sensor_layer/requirements.lock \
-            components/DEALHost/requirements.lock
+            components/IoARRData/core_layer/requirements.lock \
+            components/IoARRData/gps_layer/requirements.lock \
+            components/IoARRData/sensor_layer/requirements.lock \
+            components/IoARRHost/requirements.lock
       - run: python -m pip install --upgrade PyYAML
       - run: python -m unittest discover -s tests -p "test_*.py" -v
       - run: python scripts/validate-monorepo.py
@@ -60,7 +60,7 @@ jobs:
       - run: cp .env.example .env && docker compose --env-file .env config --quiet
 
   documentation:
-    name: Offline handbook
+    name: Handbook and interactive labs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,16 +75,37 @@ jobs:
           node scripts/docs-tools/verify.cjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: ArchiDEAL-handbook
-          path: build/ArchiDEAL/
+          name: IoARR-handbook
+          path: build/IoARR/
           if-no-files-found: error
+      - name: Package the verified handbook for GitHub Pages
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/IoARR/
 
-  dealiot:
-    name: DEALIoT contracts and deployment tests
+  pages:
+    name: Publish GitHub Pages
+    needs: [repository, documentation]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the verified handbook and labs
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  ioarriot:
+    name: IoARRIoT contracts and deployment tests
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: components/DEALIoT
+        working-directory: components/IoARRIoT
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -100,14 +121,14 @@ jobs:
       - run: python -m unittest -v tests/test_application_smoke.py
       - name: Verify RustFS bucket initialization and object versions
         run: bash scripts/smoke-rustfs.sh
-      - run: cargo +1.89.0 test --locked -p dealiot-event-contracts -p dealiot-mqtt-kafka-bridge
+      - run: cargo +1.89.0 test --locked -p ioarriot-event-contracts -p ioarriot-mqtt-kafka-bridge
 
-  dealhost:
-    name: DEALHost
+  ioarrhost:
+    name: IoARRHost
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: components/DEALHost
+        working-directory: components/IoARRHost
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -122,15 +143,15 @@ jobs:
       - run: python scripts/validate_hosting_manifests.py
       - name: Test with coverage
         env:
-          DJANGO_SETTINGS_MODULE: dealhost.settings.test
+          DJANGO_SETTINGS_MODULE: ioarrhost.settings.test
           GITHUB_TOKEN: test-token
           GITHUB_WEBHOOK_SECRET: test-secret
           APISIX_ADMIN_KEY: test-key
         run: coverage run manage.py test tests --verbosity 2
       - run: coverage report --fail-under=80
 
-  dealdata:
-    name: DEALData (${{ matrix.layer }})
+  ioarrdata:
+    name: IoARRData (${{ matrix.layer }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -149,19 +170,19 @@ jobs:
       postgres:
         image: postgres:19.0-alpine
         env:
-          POSTGRES_DB: dealdata_test
-          POSTGRES_USER: dealdata
+          POSTGRES_DB: ioarrdata_test
+          POSTGRES_USER: ioarrdata
           POSTGRES_PASSWORD: test-password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U dealdata -d dealdata_test"
+          --health-cmd "pg_isready -U ioarrdata -d ioarrdata_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
     defaults:
       run:
-        working-directory: components/DEALData
+        working-directory: components/IoARRData
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -170,32 +191,32 @@ jobs:
       - run: "python -m pip install --require-hashes --only-binary :all: -r '${{ matrix.layer }}/requirements.lock'"
       - run: python -m pip install pytest pytest-cov pytest-django
       - name: Django checks and tests
-        working-directory: components/DEALData/${{ matrix.layer }}
+        working-directory: components/IoARRData/${{ matrix.layer }}
         env:
-          PYTHONPATH: ${{ github.workspace }}/components/DEALData
+          PYTHONPATH: ${{ github.workspace }}/components/IoARRData
           DATABASE_USE_POSTGRES: "true"
           DATABASE_HOST: 127.0.0.1
-          DATABASE_NAME: dealdata_test
-          DATABASE_USER: dealdata
+          DATABASE_NAME: ioarrdata_test
+          DATABASE_USER: ioarrdata
           DATABASE_PASSWORD: test-password
         run: |
           python manage.py check
           python manage.py makemigrations --check --dry-run
           python -m pytest . --ds=${{ matrix.settings }} --cov=${{ matrix.package }} --cov-fail-under=80 -q
 
-  dealinterface:
-    name: DEALInterface
+  ioarrinterface:
+    name: IoARRInterface
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: components/DEALInterface
+        working-directory: components/IoARRInterface
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24.x
           cache: npm
-          cache-dependency-path: components/DEALInterface/package-lock.json
+          cache-dependency-path: components/IoARRInterface/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm run test:coverage
@@ -206,7 +227,7 @@ jobs:
       - run: python -m pip install -r requirements-e2e.txt
       - name: Selenium browser tests
         run: |
-          npm run preview -- --host 127.0.0.1 > /tmp/dealinterface-vite.log 2>&1 &
+          npm run preview -- --host 127.0.0.1 > /tmp/ioarrinterface-vite.log 2>&1 &
           for attempt in {1..30}; do
             curl --fail --silent http://127.0.0.1:4173/ >/dev/null && break
             sleep 1

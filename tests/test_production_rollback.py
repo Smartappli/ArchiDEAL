@@ -21,8 +21,8 @@ class ProductionRollbackTests(unittest.TestCase):
         first_mutation = script.index('mutation_started="true"')
         namespace_apply = script.index('apply_cluster_file "$rendered/base/namespace.yaml"')
         self.assertLess(first_mutation, namespace_apply)
-        self.assertIn('delete ingress/archideal', script)
-        self.assertIn('--for=delete ingress/archideal', script)
+        self.assertIn('delete ingress/ioarr', script)
+        self.assertIn('--for=delete ingress/ioarr', script)
         self.assertIn("annotate_promotion_state failed", script)
         self.assertIn("production-rollback", script)
         self.assertIn('"$rollback_root/source"', script)
@@ -42,8 +42,8 @@ class ProductionRollbackTests(unittest.TestCase):
         self.assertLess(coherence_calls[0], first_mutation)
         self.assertLess(public_smoke, coherence_calls[1])
         self.assertLess(coherence_calls[1], promotion_complete)
-        self.assertIn('"archideal.io/promotion-state=succeeded"', script)
-        self.assertIn('"archideal.io/previous-release=$previous_release"', script)
+        self.assertIn('"ioarr.io/promotion-state=succeeded"', script)
+        self.assertIn('"ioarr.io/previous-release=$previous_release"', script)
 
     def test_rollback_wrapper_reuses_full_signed_deployer_without_schema_reverse(self) -> None:
         self.assertTrue(os.access(ROLLBACK, os.X_OK))

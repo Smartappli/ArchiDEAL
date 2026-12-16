@@ -1,0 +1,12 @@
+{
+  "name": "IoARRIoT Platform",
+  "slug": "ioarriot-platform",
+  "image": "ghcr.io/smartappli/ioarriot-orchestration:local-placeholder",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": "components/IoARRIoT",
+  "deployment_target": "kubernetes",
+  "production_ready": false,
+  "enabled": true
+}

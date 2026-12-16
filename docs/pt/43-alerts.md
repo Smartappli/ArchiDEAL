@@ -1,8 +1,8 @@
 # Responder aos 25 alertas do Kubernetes
 
-[ArchiDEAL](README.md) · [Français](../fr/43-alerts.md) · [English](../en/43-alerts.md) · [Deutsch](../de/43-alerts.md) · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · **Português**
+[IoARR](README.md) · [Français](../fr/43-alerts.md) · [English](../en/43-alerts.md) · [Deutsch](../de/43-alerts.md) · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · **Português**
 
-Cada nome corresponde ao sufixo de uma regra `ArchiDEAL` em `deploy/kubernetes/base/observability.yaml`. Antes de intervir registe os serviços afetados, o início do alerta, a última versão estável e as alterações recentes.
+Cada nome corresponde ao sufixo de uma regra `IoARR` em `deploy/kubernetes/base/observability.yaml`. Antes de intervir registe os serviços afetados, o início do alerta, a última versão estável e as alterações recentes.
 
 | Alerta | Primeira verificação |
 | --- | --- |
@@ -25,4 +25,4 @@ Feche após teste funcional e normalização dos indicadores. Registe duração,
 
 ---
 
-← [Diagnóstico por sintoma](42-troubleshooting.md) · [ArchiDEAL](README.md) · [ArchiDEAL](README.md) →
+← [Diagnóstico por sintoma](42-troubleshooting.md) · [IoARR](README.md) · [IoARR](README.md) →

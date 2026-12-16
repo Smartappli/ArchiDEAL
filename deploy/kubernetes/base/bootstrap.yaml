@@ -5,8 +5,8 @@ metadata:
   labels:
     app.kubernetes.io/name: apisix-bootstrap
     app.kubernetes.io/component: bootstrap
-    app.kubernetes.io/part-of: archideal
-    archideal.io/release: "${RELEASE_ID}"
+    app.kubernetes.io/part-of: ioarr
+    ioarr.io/release: "${RELEASE_ID}"
 spec:
   backoffLimit: 3
   activeDeadlineSeconds: 900
@@ -16,7 +16,7 @@ spec:
       labels:
         app.kubernetes.io/name: apisix-bootstrap
         app.kubernetes.io/component: bootstrap
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
     spec:
       nodeSelector:
         kubernetes.io/os: linux
@@ -40,7 +40,7 @@ spec:
             - name: APISIX_ADMIN_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: apisix-admin-key
           resources:
             requests:

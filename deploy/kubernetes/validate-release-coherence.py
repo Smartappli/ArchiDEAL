@@ -13,23 +13,23 @@ import yaml
 
 RELEASE = re.compile(r"^[a-z0-9](?:[-a-z0-9]{0,37}[a-z0-9])?$")
 EXPECTED_CONTROLLERS = {
-    "dealhost": "Deployment",
-    "dealhost-runtime-controller": "Deployment",
-    "dealhost-runtime-worker": "Deployment",
-    "dealdata-core": "Deployment",
-    "dealdata-gps": "Deployment",
-    "dealdata-sensor": "Deployment",
-    "dealiot-console": "Deployment",
+    "ioarrhost": "Deployment",
+    "ioarrhost-runtime-controller": "Deployment",
+    "ioarrhost-runtime-worker": "Deployment",
+    "ioarrdata-core": "Deployment",
+    "ioarrdata-gps": "Deployment",
+    "ioarrdata-sensor": "Deployment",
+    "ioarriot-console": "Deployment",
     "mqtt-kafka-bridge": "StatefulSet",
-    "dealdata-gps-consumer": "Deployment",
-    "dealdata-sensor-consumer": "Deployment",
-    "dealinterface": "Deployment",
+    "ioarrdata-gps-consumer": "Deployment",
+    "ioarrdata-sensor-consumer": "Deployment",
+    "ioarrinterface": "Deployment",
     "apisix": "Deployment",
     "oauth2-proxy": "Deployment",
 }
 RUNTIME_MANAGEMENT_CONTROLLERS = {
-    "dealhost-runtime-controller",
-    "dealhost-runtime-worker",
+    "ioarrhost-runtime-controller",
+    "ioarrhost-runtime-worker",
 }
 
 # This is deliberately explicit: a serving controller may reuse an image, but
@@ -39,65 +39,65 @@ EXPECTED_IMAGE_KEYS = {
     "IMAGE_OAUTH2_PROXY",
     "IMAGE_APISIX_BOOTSTRAP",
     "IMAGE_MQTT_KAFKA_BRIDGE",
-    "IMAGE_DEALIOT_CONSOLE",
-    "IMAGE_DEALHOST",
-    "IMAGE_DEALDATA_CORE",
-    "IMAGE_DEALDATA_GPS",
-    "IMAGE_DEALDATA_SENSOR",
-    "IMAGE_DEALINTERFACE",
+    "IMAGE_IOARRIOT_CONSOLE",
+    "IMAGE_IOARRHOST",
+    "IMAGE_IOARRDATA_CORE",
+    "IMAGE_IOARRDATA_GPS",
+    "IMAGE_IOARRDATA_SENSOR",
+    "IMAGE_IOARRINTERFACE",
 }
 EXPECTED_CONTROLLER_IMAGES = {
-    "dealhost": {
-        "containers": {"dealhost": "IMAGE_DEALHOST"},
+    "ioarrhost": {
+        "containers": {"ioarrhost": "IMAGE_IOARRHOST"},
         "initContainers": {},
     },
-    "dealhost-runtime-controller": {
-        "containers": {"runtime-controller": "IMAGE_DEALHOST"},
+    "ioarrhost-runtime-controller": {
+        "containers": {"runtime-controller": "IMAGE_IOARRHOST"},
         "initContainers": {},
     },
-    "dealhost-runtime-worker": {
-        "containers": {"runtime-worker": "IMAGE_DEALHOST"},
+    "ioarrhost-runtime-worker": {
+        "containers": {"runtime-worker": "IMAGE_IOARRHOST"},
         "initContainers": {},
     },
-    "dealdata-core": {
+    "ioarrdata-core": {
         "containers": {
-            "dealdata-core": "IMAGE_DEALDATA_CORE",
-            "metrics-proxy": "IMAGE_DEALDATA_CORE",
+            "ioarrdata-core": "IMAGE_IOARRDATA_CORE",
+            "metrics-proxy": "IMAGE_IOARRDATA_CORE",
         },
         "initContainers": {},
     },
-    "dealdata-gps": {
+    "ioarrdata-gps": {
         "containers": {
-            "dealdata-gps": "IMAGE_DEALDATA_GPS",
-            "metrics-proxy": "IMAGE_DEALDATA_GPS",
+            "ioarrdata-gps": "IMAGE_IOARRDATA_GPS",
+            "metrics-proxy": "IMAGE_IOARRDATA_GPS",
         },
         "initContainers": {},
     },
-    "dealdata-sensor": {
+    "ioarrdata-sensor": {
         "containers": {
-            "dealdata-sensor": "IMAGE_DEALDATA_SENSOR",
-            "metrics-proxy": "IMAGE_DEALDATA_SENSOR",
+            "ioarrdata-sensor": "IMAGE_IOARRDATA_SENSOR",
+            "metrics-proxy": "IMAGE_IOARRDATA_SENSOR",
         },
         "initContainers": {},
     },
-    "dealiot-console": {
-        "containers": {"dealiot-console": "IMAGE_DEALIOT_CONSOLE"},
+    "ioarriot-console": {
+        "containers": {"ioarriot-console": "IMAGE_IOARRIOT_CONSOLE"},
         "initContainers": {},
     },
     "mqtt-kafka-bridge": {
         "containers": {"bridge": "IMAGE_MQTT_KAFKA_BRIDGE"},
         "initContainers": {},
     },
-    "dealdata-gps-consumer": {
-        "containers": {"consumer": "IMAGE_DEALDATA_GPS"},
+    "ioarrdata-gps-consumer": {
+        "containers": {"consumer": "IMAGE_IOARRDATA_GPS"},
         "initContainers": {},
     },
-    "dealdata-sensor-consumer": {
-        "containers": {"consumer": "IMAGE_DEALDATA_SENSOR"},
+    "ioarrdata-sensor-consumer": {
+        "containers": {"consumer": "IMAGE_IOARRDATA_SENSOR"},
         "initContainers": {},
     },
-    "dealinterface": {
-        "containers": {"dealinterface": "IMAGE_DEALINTERFACE"},
+    "ioarrinterface": {
+        "containers": {"ioarrinterface": "IMAGE_IOARRINTERFACE"},
         "initContainers": {},
     },
     "apisix": {
@@ -111,7 +111,7 @@ EXPECTED_CONTROLLER_IMAGES = {
     },
     "oauth2-proxy": {
         "containers": {"oauth2-proxy": "IMAGE_OAUTH2_PROXY"},
-        "initContainers": {"validate-valkey-tls": "IMAGE_DEALHOST"},
+        "initContainers": {"validate-valkey-tls": "IMAGE_IOARRHOST"},
     },
 }
 
@@ -246,18 +246,18 @@ def validate_promoted_ingress(
     if not isinstance(ingress, dict) or ingress.get("kind") != "Ingress":
         raise ValueError("Ingress snapshot must contain one Ingress object")
     metadata = ingress.get("metadata", {})
-    if metadata.get("name") != "archideal":
-        raise ValueError("Ingress snapshot is not ingress/archideal")
+    if metadata.get("name") != "ioarr":
+        raise ValueError("Ingress snapshot is not ingress/ioarr")
     if metadata.get("deletionTimestamp") is not None:
-        raise ValueError("ingress/archideal is terminating")
+        raise ValueError("ingress/ioarr is terminating")
     annotations = metadata.get("annotations", {})
-    if metadata.get("labels", {}).get("archideal.io/release") != expected_release:
+    if metadata.get("labels", {}).get("ioarr.io/release") != expected_release:
         raise ValueError("Ingress label does not match the expected release")
     expected_annotations = {
-        "archideal.io/release": expected_release,
-        "archideal.io/promotion-state": "succeeded",
-        "archideal.io/promotion-release": expected_release,
-        "archideal.io/active-release": expected_release,
+        "ioarr.io/release": expected_release,
+        "ioarr.io/promotion-state": "succeeded",
+        "ioarr.io/promotion-release": expected_release,
+        "ioarr.io/active-release": expected_release,
     }
     for name, value in expected_annotations.items():
         if annotations.get(name) != value:
@@ -334,14 +334,14 @@ def validate_release_coherence(
             spec.get("template", {})
             .get("metadata", {})
             .get("annotations", {})
-            .get("archideal.io/release")
+            .get("ioarr.io/release")
         )
         if (
             not isinstance(release, str)
             or release in {"none", "pending"}
             or not RELEASE.fullmatch(release)
         ):
-            raise ValueError(f"{name} has no valid archideal.io/release annotation")
+            raise ValueError(f"{name} has no valid ioarr.io/release annotation")
         releases.add(release)
 
         common_counts = ("readyReplicas", "updatedReplicas")
@@ -388,7 +388,7 @@ def validate_release_coherence(
         pod_releases = {
             pod.get("metadata", {})
             .get("annotations", {})
-            .get("archideal.io/release")
+            .get("ioarr.io/release")
             for pod in pods
         }
         if pod_releases != {release}:

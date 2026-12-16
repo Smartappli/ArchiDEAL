@@ -83,7 +83,7 @@ class ProductionRendererTests(unittest.TestCase):
             for document in documents
             if isinstance(document, dict)
             and document.get("kind") == "ConfigMap"
-            and document.get("metadata", {}).get("name") == "archideal-runtime"
+            and document.get("metadata", {}).get("name") == "ioarr-runtime"
         )
         runtime_config["data"].update(updates)
         configuration.write_text(
@@ -176,7 +176,7 @@ class ProductionRendererTests(unittest.TestCase):
             self.assertEqual(private_preflight["spec"]["backoffLimit"], 0)
             self.assertEqual(
                 private_preflight["spec"]["template"]["spec"]["serviceAccountName"],
-                "archideal-preflight",
+                "ioarr-preflight",
             )
             self.assertTrue(private_container["env"])
             self.assertTrue(
@@ -207,7 +207,7 @@ class ProductionRendererTests(unittest.TestCase):
             )
             self.assertEqual(
                 synthetic_env["SMOKE_DEVICE_ID"]["value"],
-                f"archideal-smoke-{release_id}",
+                f"ioarr-smoke-{release_id}",
             )
             smoke_policy = by_kind_name[("NetworkPolicy", "production-smoke-egress")]
             self.assertEqual(
@@ -238,7 +238,7 @@ class ProductionRendererTests(unittest.TestCase):
                     if argument.startswith("--skip-auth-route=")
                 },
                 {
-                    "--skip-auth-route=POST=^/dealhost/api/gateway/github/webhook/$",
+                    "--skip-auth-route=POST=^/ioarrhost/api/gateway/github/webhook/$",
                 },
             )
             valkey_validator = next(
@@ -255,25 +255,25 @@ class ProductionRendererTests(unittest.TestCase):
                 valkey_validator["env"][0]["valueFrom"]["secretKeyRef"]["key"],
                 "valkey-url",
             )
-            runtime_secret_name = f"archideal-runtime-secrets-{release_id}"
+            runtime_secret_name = f"ioarr-runtime-secrets-{release_id}"
             runtime_controller_tls_secret_name = (
-                f"dealhost-runtime-controller-tls-{release_id}"
+                f"ioarrhost-runtime-controller-tls-{release_id}"
             )
             self.assertEqual(
                 valkey_validator["env"][0]["valueFrom"]["secretKeyRef"]["name"],
                 runtime_secret_name,
             )
 
-            dealhost_container = by_kind_name[("Deployment", "dealhost")]["spec"][
+            ioarrhost_container = by_kind_name[("Deployment", "ioarrhost")]["spec"][
                 "template"
             ]["spec"]["containers"][0]
-            dealhost_env = {item["name"]: item for item in dealhost_container["env"]}
+            ioarrhost_env = {item["name"]: item for item in ioarrhost_container["env"]}
             self.assertEqual(
-                dealhost_env["VALKEY_URL"]["valueFrom"]["secretKeyRef"]["key"],
+                ioarrhost_env["VALKEY_URL"]["valueFrom"]["secretKeyRef"]["key"],
                 "valkey-url",
             )
             self.assertEqual(
-                dealhost_env["VALKEY_URL"]["valueFrom"]["secretKeyRef"]["name"],
+                ioarrhost_env["VALKEY_URL"]["valueFrom"]["secretKeyRef"]["name"],
                 runtime_secret_name,
             )
 
@@ -292,7 +292,7 @@ class ProductionRendererTests(unittest.TestCase):
             self.assertEqual(
                 runtime_external_secret["spec"]["target"]["template"]["metadata"][
                     "labels"
-                ]["archideal.io/release"],
+                ]["ioarr.io/release"],
                 release_id,
             )
             runtime_controller_tls_external_secret = by_kind_name[
@@ -300,7 +300,7 @@ class ProductionRendererTests(unittest.TestCase):
             ]
             self.assertEqual(
                 runtime_controller_tls_external_secret["metadata"]["labels"][
-                    "archideal.io/release"
+                    "ioarr.io/release"
                 ],
                 release_id,
             )
@@ -315,7 +315,7 @@ class ProductionRendererTests(unittest.TestCase):
                 "kubernetes.io/tls",
             )
             registry_external_secret = by_kind_name[
-                ("ExternalSecret", "archideal-registry-credentials")
+                ("ExternalSecret", "ioarr-registry-credentials")
             ]
             self.assertEqual(
                 registry_external_secret["spec"]["refreshPolicy"],
@@ -326,7 +326,7 @@ class ProductionRendererTests(unittest.TestCase):
                 "1h",
             )
 
-            ingress = by_kind_name[("Ingress", "archideal")]
+            ingress = by_kind_name[("Ingress", "ioarr")]
             public_backends = {
                 path["backend"]["service"]["name"]
                 for rule in ingress["spec"]["rules"]
@@ -347,11 +347,11 @@ class ProductionRendererTests(unittest.TestCase):
                 )
             routes_by_id = {route["id"]: route for route in apisix_routes}
             for route_id in (
-                "archideal-dealhost",
-                "archideal-dealiot",
-                "archideal-dealdata-core",
-                "archideal-dealdata-gps",
-                "archideal-dealdata-sensor",
+                "ioarr-ioarrhost",
+                "ioarr-ioarriot",
+                "ioarr-ioarrdata-core",
+                "ioarr-ioarrdata-gps",
+                "ioarr-ioarrdata-sensor",
             ):
                 self.assertEqual(
                     routes_by_id[route_id]["plugins"]["proxy-rewrite"]["headers"][
@@ -378,7 +378,7 @@ class ProductionRendererTests(unittest.TestCase):
                 {"path": "/readyz", "port": "health"},
             )
 
-            console = by_kind_name[("Deployment", "dealiot-console")]
+            console = by_kind_name[("Deployment", "ioarriot-console")]
             console_container = console["spec"]["template"]["spec"]["containers"][0]
             self.assertEqual(
                 console_container["readinessProbe"]["httpGet"],
@@ -386,10 +386,10 @@ class ProductionRendererTests(unittest.TestCase):
             )
             console_env = {item["name"]: item for item in console_container["env"]}
             self.assertEqual(
-                console_env["DEALIOT_REGISTRY_DATABASE_PASSWORD"]["valueFrom"][
+                console_env["IOARRIOT_REGISTRY_DATABASE_PASSWORD"]["valueFrom"][
                     "secretKeyRef"
                 ]["key"],
-                "dealiot-registry-database-password",
+                "ioarriot-registry-database-password",
             )
             console_ca_items = {
                 item["key"]
@@ -399,10 +399,10 @@ class ProductionRendererTests(unittest.TestCase):
             }
             self.assertIn("postgres-ca.crt", console_ca_items)
 
-            dealiot_registry_migration = by_kind_name[
-                ("Job", f"dealiot-registry-mig-{release_id}")
+            ioarriot_registry_migration = by_kind_name[
+                ("Job", f"ioarriot-registry-mig-{release_id}")
             ]
-            registry_migration_container = dealiot_registry_migration["spec"][
+            registry_migration_container = ioarriot_registry_migration["spec"][
                 "template"
             ]["spec"]["containers"][0]
             self.assertEqual(
@@ -419,93 +419,93 @@ class ProductionRendererTests(unittest.TestCase):
             self.assertEqual(
                 set(registry_migration_env),
                 {
-                    "DEALIOT_REGISTRY_DATABASE_PASSWORD",
-                    "DEALIOT_REGISTRY_DATABASE_USER",
-                    "DEALIOT_REGISTRY_RUNTIME_DATABASE_USER",
+                    "IOARRIOT_REGISTRY_DATABASE_PASSWORD",
+                    "IOARRIOT_REGISTRY_DATABASE_USER",
+                    "IOARRIOT_REGISTRY_RUNTIME_DATABASE_USER",
                 },
             )
             self.assertEqual(
-                registry_migration_env["DEALIOT_REGISTRY_DATABASE_USER"]["value"],
-                "dealiot_registry_migrator",
+                registry_migration_env["IOARRIOT_REGISTRY_DATABASE_USER"]["value"],
+                "ioarriot_registry_migrator",
             )
             self.assertEqual(
-                registry_migration_env["DEALIOT_REGISTRY_RUNTIME_DATABASE_USER"][
+                registry_migration_env["IOARRIOT_REGISTRY_RUNTIME_DATABASE_USER"][
                     "value"
                 ],
-                "dealiot_registry_app",
+                "ioarriot_registry_app",
             )
             self.assertEqual(
-                registry_migration_env["DEALIOT_REGISTRY_DATABASE_PASSWORD"][
+                registry_migration_env["IOARRIOT_REGISTRY_DATABASE_PASSWORD"][
                     "valueFrom"
                 ]["secretKeyRef"]["key"],
-                "dealiot-registry-migration-database-password",
+                "ioarriot-registry-migration-database-password",
             )
 
-            dealhost_migration = by_kind_name[
+            ioarrhost_migration = by_kind_name[
                 (
                     "Job",
-                    f"dealhost-migrate-{release_id}",
+                    f"ioarrhost-migrate-{release_id}",
                 )
             ]
             migration_env = {
                 item["name"]: item
-                for item in dealhost_migration["spec"]["template"]["spec"][
+                for item in ioarrhost_migration["spec"]["template"]["spec"][
                     "containers"
                 ][0]["env"]
             }
             self.assertEqual(
                 set(migration_env),
-                {"DJANGO_SETTINGS_MODULE", "DEALHOST_DATABASE_PASSWORD"},
+                {"DJANGO_SETTINGS_MODULE", "IOARRHOST_DATABASE_PASSWORD"},
             )
             self.assertEqual(
                 migration_env["DJANGO_SETTINGS_MODULE"]["value"],
-                "dealhost.settings.migration",
+                "ioarrhost.settings.migration",
             )
 
-            runtime_config = by_kind_name[("ConfigMap", "archideal-runtime")]["data"]
+            runtime_config = by_kind_name[("ConfigMap", "ioarr-runtime")]["data"]
             self.assertEqual(
-                runtime_config["DEALIOT_REGISTRY_DATABASE_HOST"],
-                "dealiot-registry-postgres.example.invalid",
+                runtime_config["IOARRIOT_REGISTRY_DATABASE_HOST"],
+                "ioarriot-registry-postgres.example.invalid",
             )
             self.assertEqual(
-                runtime_config["DEALIOT_REGISTRY_DATABASE_SSLMODE"],
+                runtime_config["IOARRIOT_REGISTRY_DATABASE_SSLMODE"],
                 "verify-full",
             )
             self.assertEqual(
-                runtime_config["DEALIOT_REGISTRY_DATABASE_USER"],
-                "dealiot_registry_app",
+                runtime_config["IOARRIOT_REGISTRY_DATABASE_USER"],
+                "ioarriot_registry_app",
             )
             self.assertEqual(
-                runtime_config["DEALIOT_REGISTRY_DATABASE_SSLROOTCERT"],
-                "/var/run/archideal-ca/postgres-ca.crt",
+                runtime_config["IOARRIOT_REGISTRY_DATABASE_SSLROOTCERT"],
+                "/var/run/ioarr-ca/postgres-ca.crt",
             )
             self.assertEqual(
                 runtime_config["MANAGEMENT_CONSOLE_OIDC_READ_ROLES"],
-                "archideal-production-readers",
+                "ioarr-production-readers",
             )
             self.assertEqual(
                 runtime_config["MANAGEMENT_CONSOLE_OIDC_WRITE_ROLES"],
-                "archideal-production-admins",
+                "ioarr-production-admins",
             )
             self.assertEqual(
                 runtime_config["MANAGEMENT_CONSOLE_OIDC_GROUPS_CLAIM"],
                 "groups",
             )
             self.assertEqual(
-                runtime_config["DEALHOST_OIDC_READ_GROUPS"],
-                "archideal-production-readers",
+                runtime_config["IOARRHOST_OIDC_READ_GROUPS"],
+                "ioarr-production-readers",
             )
             self.assertEqual(
-                runtime_config["DEALHOST_OIDC_ADMIN_GROUPS"],
-                "archideal-production-admins",
+                runtime_config["IOARRHOST_OIDC_ADMIN_GROUPS"],
+                "ioarr-production-admins",
             )
             self.assertEqual(
-                runtime_config["DEALHOST_OIDC_GROUPS_CLAIM"],
+                runtime_config["IOARRHOST_OIDC_GROUPS_CLAIM"],
                 "groups",
             )
             self.assertEqual(
                 runtime_config["APISIX_ROUTE_ALLOWED_UPSTREAM_HOSTS"],
-                "dealhost,dealiot,dealdata-core,dealdata-gps,dealdata-sensor",
+                "ioarrhost,ioarriot,ioarrdata-core,ioarrdata-gps,ioarrdata-sensor",
             )
             self.assertEqual(
                 runtime_config["APISIX_ROUTE_ALLOWED_UPSTREAM_PORTS"],
@@ -513,8 +513,8 @@ class ProductionRendererTests(unittest.TestCase):
             )
             self.assertEqual(
                 runtime_config["APISIX_ROUTE_ALLOWED_UPSTREAMS"],
-                "dealhost:8000,dealiot:8080,dealdata-core:7000,"
-                "dealdata-gps:7001,dealdata-sensor:7002",
+                "ioarrhost:8000,ioarriot:8080,ioarrdata-core:7000,"
+                "ioarrdata-gps:7001,ioarrdata-sensor:7002",
             )
 
             runtime_secret_keys = {
@@ -522,13 +522,13 @@ class ProductionRendererTests(unittest.TestCase):
                 for item in runtime_external_secret["spec"]["data"]
             }
             self.assertEqual(
-                runtime_secret_keys["dealiot-registry-database-password"],
-                "replace/archideal/production/postgres/dealiot-registry-password",
+                runtime_secret_keys["ioarriot-registry-database-password"],
+                "replace/ioarr/production/postgres/ioarriot-registry-password",
             )
             self.assertEqual(
-                runtime_secret_keys["dealiot-registry-migration-database-password"],
-                "replace/archideal/production/postgres/"
-                "dealiot-registry-migration-password",
+                runtime_secret_keys["ioarriot-registry-migration-database-password"],
+                "replace/ioarr/production/postgres/"
+                "ioarriot-registry-migration-password",
             )
 
             service_accounts = [
@@ -539,7 +539,7 @@ class ProductionRendererTests(unittest.TestCase):
             self.assertTrue(service_accounts)
             for account in service_accounts:
                 self.assertIn(
-                    {"name": "archideal-registry-credentials"},
+                    {"name": "ioarr-registry-credentials"},
                     account.get("imagePullSecrets", []),
                 )
 
@@ -585,14 +585,14 @@ class ProductionRendererTests(unittest.TestCase):
                     )
                     self.assertIn(
                         owner_name,
-                        {"dealhost-runtime-controller", "dealhost-runtime-worker"},
+                        {"ioarrhost-runtime-controller", "ioarrhost-runtime-worker"},
                     )
                     item_keys = {
                         item["key"] for item in volume["secret"].get("items", [])
                     }
                     expected_keys = (
                         {"tls.crt", "tls.key", "ca.crt"}
-                        if owner_name == "dealhost-runtime-controller"
+                        if owner_name == "ioarrhost-runtime-controller"
                         else {"ca.crt"}
                     )
                     self.assertEqual(item_keys, expected_keys)
@@ -616,24 +616,24 @@ class ProductionRendererTests(unittest.TestCase):
                 )
 
             for monitor_kind, monitor_name in (
-                ("ServiceMonitor", "archideal-oauth2-proxy"),
-                ("ServiceMonitor", "archideal-apisix"),
-                ("ServiceMonitor", "archideal-dealdata-api"),
-                ("PodMonitor", "archideal-mqtt-kafka-bridge"),
-                ("PodMonitor", "archideal-dealdata-consumers"),
-                ("ServiceMonitor", "archideal-runtime-controller"),
-                ("ServiceMonitor", "archideal-runtime-worker"),
-                ("PrometheusRule", "archideal-production-slo"),
+                ("ServiceMonitor", "ioarr-oauth2-proxy"),
+                ("ServiceMonitor", "ioarr-apisix"),
+                ("ServiceMonitor", "ioarr-ioarrdata-api"),
+                ("PodMonitor", "ioarr-mqtt-kafka-bridge"),
+                ("PodMonitor", "ioarr-ioarrdata-consumers"),
+                ("ServiceMonitor", "ioarr-runtime-controller"),
+                ("ServiceMonitor", "ioarr-runtime-worker"),
+                ("PrometheusRule", "ioarr-production-slo"),
             ):
                 monitor = by_kind_name[(monitor_kind, monitor_name)]
                 self.assertEqual(
-                    monitor["metadata"]["labels"]["monitoring.archideal.io/enabled"],
+                    monitor["metadata"]["labels"]["monitoring.ioarr.io/enabled"],
                     "true",
                 )
 
             for consumer_name in (
-                "dealdata-gps-consumer",
-                "dealdata-sensor-consumer",
+                "ioarrdata-gps-consumer",
+                "ioarrdata-sensor-consumer",
             ):
                 consumer_hpa = by_kind_name[("HorizontalPodAutoscaler", consumer_name)]
                 self.assertEqual(consumer_hpa["spec"]["maxReplicas"], 3)
@@ -661,11 +661,11 @@ class ProductionRendererTests(unittest.TestCase):
                     {"path": "/healthz", "port": "metrics"},
                 )
 
-            runtime_worker = by_kind_name[("Deployment", "dealhost-runtime-worker")][
+            runtime_worker = by_kind_name[("Deployment", "ioarrhost-runtime-worker")][
                 "spec"
             ]["template"]["spec"]["containers"][0]
             self.assertTrue(
-                by_kind_name[("Service", "dealhost-runtime-worker")]["spec"][
+                by_kind_name[("Service", "ioarrhost-runtime-worker")]["spec"][
                     "publishNotReadyAddresses"
                 ]
             )
@@ -682,12 +682,12 @@ class ProductionRendererTests(unittest.TestCase):
                 {"path": "/health/live", "port": "metrics"},
             )
             controller_monitor = by_kind_name[
-                ("ServiceMonitor", "archideal-runtime-controller")
+                ("ServiceMonitor", "ioarr-runtime-controller")
             ]["spec"]["endpoints"][0]
             self.assertEqual(controller_monitor["scheme"], "https")
             self.assertEqual(
                 controller_monitor["tlsConfig"]["serverName"],
-                "dealhost-runtime-controller.archideal.svc.cluster.local",
+                "ioarrhost-runtime-controller.ioarr.svc.cluster.local",
             )
             self.assertEqual(
                 controller_monitor["tlsConfig"]["ca"]["secret"],
@@ -699,9 +699,9 @@ class ProductionRendererTests(unittest.TestCase):
 
             expected_monitoring_ports = {
                 "monitoring-identity-ingress": {44180},
-                "monitoring-dealdata-ingress": {9101},
+                "monitoring-ioarrdata-ingress": {9101},
                 "monitoring-ingestion-ingress": {8080, 9100},
-                "dealhost-runtime-worker-ingress": {9102},
+                "ioarrhost-runtime-worker-ingress": {9102},
             }
             for policy_name, expected_ports in expected_monitoring_ports.items():
                 policy = by_kind_name[("NetworkPolicy", policy_name)]
@@ -715,7 +715,7 @@ class ProductionRendererTests(unittest.TestCase):
                     for source in ingress_rule["from"]:
                         self.assertEqual(
                             source["podSelector"]["matchLabels"],
-                            {"monitoring.archideal.io/scraper": "true"},
+                            {"monitoring.ioarr.io/scraper": "true"},
                         )
 
             ingress_policy = by_kind_name[("NetworkPolicy", "oauth2-proxy-ingress")]
@@ -733,14 +733,14 @@ class ProductionRendererTests(unittest.TestCase):
             )
 
             for service_name in (
-                "dealdata-core",
-                "dealdata-gps",
-                "dealdata-sensor",
+                "ioarrdata-core",
+                "ioarrdata-gps",
+                "ioarrdata-sensor",
             ):
                 service_port = {
-                    "dealdata-core": 7000,
-                    "dealdata-gps": 7001,
-                    "dealdata-sensor": 7002,
+                    "ioarrdata-core": 7000,
+                    "ioarrdata-gps": 7001,
+                    "ioarrdata-sensor": 7002,
                 }[service_name]
                 workload = by_kind_name[("Deployment", service_name)]
                 application = workload["spec"]["template"]["spec"]["containers"][0]
@@ -748,16 +748,16 @@ class ProductionRendererTests(unittest.TestCase):
                     item["name"]: item for item in application.get("env", [])
                 }
                 self.assertEqual(
-                    application_env["DEALDATA_OIDC_CLIENT_ID"]["valueFrom"][
+                    application_env["IOARRDATA_OIDC_CLIENT_ID"]["valueFrom"][
                         "secretKeyRef"
                     ]["key"],
-                    "dealdata-oidc-client-id",
+                    "ioarrdata-oidc-client-id",
                 )
                 self.assertEqual(
-                    application_env["DEALDATA_OIDC_CLIENT_SECRET"]["valueFrom"][
+                    application_env["IOARRDATA_OIDC_CLIENT_SECRET"]["valueFrom"][
                         "secretKeyRef"
                     ]["key"],
-                    "dealdata-oidc-client-secret",
+                    "ioarrdata-oidc-client-secret",
                 )
                 metrics_proxy = next(
                     container
@@ -766,7 +766,7 @@ class ProductionRendererTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     metrics_proxy["command"],
-                    ["python", "-m", "dealdata_common.metrics_proxy"],
+                    ["python", "-m", "ioarrdata_common.metrics_proxy"],
                 )
                 self.assertEqual(
                     metrics_proxy["args"][:6],
@@ -786,7 +786,7 @@ class ProductionRendererTests(unittest.TestCase):
                 )
 
             prometheus_rule = by_kind_name[
-                ("PrometheusRule", "archideal-production-slo")
+                ("PrometheusRule", "ioarr-production-slo")
             ]
             alerts = [
                 rule
@@ -796,17 +796,17 @@ class ProductionRendererTests(unittest.TestCase):
             ]
             self.assertTrue(alerts)
             self.assertIn(
-                "ArchiDEALConsumerNoAssignedCapacity",
+                "IoARRConsumerNoAssignedCapacity",
                 {alert["alert"] for alert in alerts},
             )
             self.assertTrue(
                 {
-                    "ArchiDEALRuntimeControllerUnavailable",
-                    "ArchiDEALRuntimeKubernetesBackendUnavailable",
-                    "ArchiDEALRuntimeWorkerUnavailable",
-                    "ArchiDEALRuntimeOperationBacklogOld",
-                    "ArchiDEALRuntimeOperationBacklogHigh",
-                    "ArchiDEALRuntimeOperationStuck",
+                    "IoARRRuntimeControllerUnavailable",
+                    "IoARRRuntimeKubernetesBackendUnavailable",
+                    "IoARRRuntimeWorkerUnavailable",
+                    "IoARRRuntimeOperationBacklogOld",
+                    "IoARRRuntimeOperationBacklogHigh",
+                    "IoARRRuntimeOperationStuck",
                 }.issubset({alert["alert"] for alert in alerts})
             )
             for alert in alerts:
@@ -855,11 +855,11 @@ class ProductionRendererTests(unittest.TestCase):
                 "non-empty exact host:port allowlist",
             ),
             (
-                {"APISIX_ROUTE_ALLOWED_UPSTREAMS": "dealhost:08000"},
+                {"APISIX_ROUTE_ALLOWED_UPSTREAMS": "ioarrhost:08000"},
                 "canonical DNS host:port pairs",
             ),
             (
-                {"APISIX_ROUTE_ALLOWED_UPSTREAMS": "dealhost:8000"},
+                {"APISIX_ROUTE_ALLOWED_UPSTREAMS": "ioarrhost:8000"},
                 "exactly match the deployed non-interface bootstrap upstreams",
             ),
         )
@@ -881,7 +881,7 @@ class ProductionRendererTests(unittest.TestCase):
                 {
                     "APISIX_ROUTE_ALLOWED_UPSTREAM_HOSTS": "",
                     "APISIX_ROUTE_ALLOWED_UPSTREAM_SUFFIXES": (
-                        ".archideal.svc.cluster.local"
+                        ".ioarr.svc.cluster.local"
                     ),
                 },
             )
@@ -893,9 +893,9 @@ class ProductionRendererTests(unittest.TestCase):
                 Path(directory) / "runtime-upstream-allowlist",
                 {
                     "APISIX_ROUTE_ALLOWED_UPSTREAM_HOSTS": (
-                        "dealhost,dealiot,dealdata-core,dealdata-gps,"
-                        "dealdata-sensor,"
-                        "dealrt-test.archideal-runtime-apps.svc.cluster.local"
+                        "ioarrhost,ioarriot,ioarrdata-core,ioarrdata-gps,"
+                        "ioarrdata-sensor,"
+                        "ioarrrt-test.ioarr-runtime-apps.svc.cluster.local"
                     ),
                 },
             )
@@ -911,11 +911,11 @@ class ProductionRendererTests(unittest.TestCase):
             routes = json.loads(config["data"]["routes.json"])
             routes["routes"].append(
                 {
-                    "id": "archideal-runtime-test",
+                    "id": "ioarr-runtime-test",
                     "uris": ["/runtime-test", "/runtime-test/*"],
                     "plugins": {
                         "proxy-rewrite": {
-                            "host": "dealrt-test",
+                            "host": "ioarrrt-test",
                             "headers": {
                                 "set": {"X-Forwarded-Proto": "$http_x_forwarded_proto"},
                                 "remove": [
@@ -927,7 +927,7 @@ class ProductionRendererTests(unittest.TestCase):
                     },
                     "upstream": {
                         "nodes": {
-                            "dealrt-test.archideal-runtime-apps.svc.cluster.local:80": 1
+                            "ioarrrt-test.ioarr-runtime-apps.svc.cluster.local:80": 1
                         }
                     },
                 }
@@ -953,10 +953,10 @@ class ProductionRendererTests(unittest.TestCase):
             interface = next(
                 route
                 for route in routes["routes"]
-                if route["id"] == "archideal-interface"
+                if route["id"] == "ioarr-interface"
             )
             interface["upstream"]["nodes"] = {
-                "dealrt-test.archideal-runtime-apps.svc.cluster.local:80": 1
+                "ioarrrt-test.ioarr-runtime-apps.svc.cluster.local:80": 1
             }
             config["data"]["routes.json"] = json.dumps(routes)
 
@@ -972,7 +972,7 @@ class ProductionRendererTests(unittest.TestCase):
     def test_apisix_oidc_header_boundary_and_network_policy_are_render_gates(
         self,
     ) -> None:
-        def stop_forwarding_dealdata_token(documents) -> None:
+        def stop_forwarding_ioarrdata_token(documents) -> None:
             config = next(
                 document
                 for document in documents
@@ -982,7 +982,7 @@ class ProductionRendererTests(unittest.TestCase):
             core_route = next(
                 route
                 for route in routes["routes"]
-                if route["id"] == "archideal-dealdata-core"
+                if route["id"] == "ioarr-ioarrdata-core"
             )
             headers = core_route["plugins"]["proxy-rewrite"]["headers"]
             headers["set"].pop("Authorization")
@@ -993,16 +993,16 @@ class ProductionRendererTests(unittest.TestCase):
             result = self.render_with_kubernetes_mutation(
                 Path(directory) / "token-leak",
                 "base/configuration.yaml",
-                stop_forwarding_dealdata_token,
+                stop_forwarding_ioarrdata_token,
             )
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("must exchange the forwarded", result.stderr)
 
-        def remove_dealdata_oidc_egress(documents) -> None:
+        def remove_ioarrdata_oidc_egress(documents) -> None:
             policy = next(
                 document
                 for document in documents
-                if document.get("metadata", {}).get("name") == "dealdata-api-egress"
+                if document.get("metadata", {}).get("name") == "ioarrdata-api-egress"
             )
             policy["spec"]["egress"] = [
                 rule
@@ -1012,35 +1012,35 @@ class ProductionRendererTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             result = self.render_with_kubernetes_mutation(
-                Path(directory) / "dealdata-oidc-egress",
+                Path(directory) / "ioarrdata-oidc-egress",
                 "base/network-policies.yaml",
-                remove_dealdata_oidc_egress,
+                remove_ioarrdata_oidc_egress,
             )
         self.assertEqual(result.returncode, 2, result.stderr)
-        self.assertIn("dealdata-api-egress", result.stderr)
+        self.assertIn("ioarrdata-api-egress", result.stderr)
 
-        def remove_dealhost_egress(documents) -> None:
+        def remove_ioarrhost_egress(documents) -> None:
             policy = next(
                 document
                 for document in documents
                 if document.get("metadata", {}).get("name") == "apisix-egress"
             )
-            dealhost_rule = next(
+            ioarrhost_rule = next(
                 rule
                 for rule in policy["spec"]["egress"]
                 if rule.get("to", [{}])[0]
                 .get("podSelector", {})
                 .get("matchLabels", {})
                 .get("app.kubernetes.io/name")
-                == "dealhost"
+                == "ioarrhost"
             )
-            dealhost_rule["ports"][0]["port"] = 8001
+            ioarrhost_rule["ports"][0]["port"] = 8001
 
         with tempfile.TemporaryDirectory() as directory:
             result = self.render_with_kubernetes_mutation(
                 Path(directory) / "network-drift",
                 "base/network-policies.yaml",
-                remove_dealhost_egress,
+                remove_ioarrhost_egress,
             )
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("apisix-egress NetworkPolicy", result.stderr)
@@ -1058,12 +1058,12 @@ class ProductionRendererTests(unittest.TestCase):
                             "namespaceSelector": {
                                 "matchLabels": {
                                     "kubernetes.io/metadata.name": (
-                                        "archideal-runtime-apps"
+                                        "ioarr-runtime-apps"
                                     )
                                 }
                             },
                             "podSelector": {
-                                "matchLabels": {"app.kubernetes.io/name": "dealrt-test"}
+                                "matchLabels": {"app.kubernetes.io/name": "ioarrrt-test"}
                             },
                         }
                     ],
@@ -1125,9 +1125,9 @@ class ProductionRendererTests(unittest.TestCase):
         self.assertIn("must contain exactly the reviewed core pod peers", result.stderr)
 
         for policy_name, port in (
-            ("dealhost-runtime-controller-clients-egress", 8081),
-            ("dealhost-runtime-worker-egress", 5432),
-            ("dealhost-runtime-controller-egress", 443),
+            ("ioarrhost-runtime-controller-clients-egress", 8081),
+            ("ioarrhost-runtime-worker-egress", 5432),
+            ("ioarrhost-runtime-controller-egress", 443),
         ):
             with (
                 self.subTest(runtime_egress_policy=policy_name),
@@ -1165,7 +1165,7 @@ class ProductionRendererTests(unittest.TestCase):
                 document
                 for document in documents
                 if document.get("metadata", {}).get("name")
-                == "dealhost-runtime-controller-ingress"
+                == "ioarrhost-runtime-controller-ingress"
             )
             policy["spec"]["ingress"].append(
                 {
@@ -1191,7 +1191,7 @@ class ProductionRendererTests(unittest.TestCase):
                 document
                 for document in documents
                 if document.get("metadata", {}).get("name")
-                == "dealhost-runtime-worker-ingress"
+                == "ioarrhost-runtime-worker-ingress"
             )
             policy["spec"]["ingress"].append(
                 {
@@ -1231,10 +1231,10 @@ class ProductionRendererTests(unittest.TestCase):
 
         for workload_name, direction, port in (
             ("apisix", "Egress", 443),
-            ("dealhost-runtime-controller", "Ingress", 8081),
-            ("dealhost-runtime-controller", "Egress", 443),
-            ("dealhost-runtime-worker", "Ingress", 9102),
-            ("dealhost-runtime-worker", "Egress", 443),
+            ("ioarrhost-runtime-controller", "Ingress", 8081),
+            ("ioarrhost-runtime-controller", "Egress", 443),
+            ("ioarrhost-runtime-worker", "Ingress", 9102),
+            ("ioarrhost-runtime-worker", "Egress", 443),
         ):
             with (
                 self.subTest(
@@ -1297,7 +1297,7 @@ class ProductionRendererTests(unittest.TestCase):
                     "spec": {
                         "podSelector": {
                             "matchLabels": {
-                                "app.kubernetes.io/name": "dealhost-runtime-worker"
+                                "app.kubernetes.io/name": "ioarrhost-runtime-worker"
                             }
                         },
                         "policyTypes": ["Egress"],
@@ -1380,7 +1380,7 @@ class ProductionRendererTests(unittest.TestCase):
         invalid_values = {
             "double quote": (
                 "OIDC_ISSUER_URL",
-                'https://identity.example.invalid/realms/archideal"',
+                'https://identity.example.invalid/realms/ioarr"',
             ),
             "single quote": (
                 "OIDC_INTROSPECTION_URL",
@@ -1396,7 +1396,7 @@ class ProductionRendererTests(unittest.TestCase):
             ),
             "space": (
                 "OIDC_ISSUER_URL",
-                "https://identity.example.invalid/realms/archi deal",
+                "https://identity.example.invalid/realms/io arr",
             ),
             "non-ASCII": (
                 "OIDC_ISSUER_URL",
@@ -1416,7 +1416,7 @@ class ProductionRendererTests(unittest.TestCase):
         self.assert_value_rejected(
             "OIDC_ISSUER_URL",
             (
-                'https://identity.example.invalid/realms/archideal"\n'
+                'https://identity.example.invalid/realms/ioarr"\n'
                 "---\napiVersion: v1\nkind: Secret\nmetadata:\n"
                 "  name: injected\n#"
             ),
@@ -1426,7 +1426,7 @@ class ProductionRendererTests(unittest.TestCase):
     def test_https_endpoints_require_canonical_dns_host_path_and_port(self) -> None:
         invalid_values = {
             "OIDC_ISSUER_URL": (
-                "https://127.0.0.1/realms/archideal",
+                "https://127.0.0.1/realms/ioarr",
                 "DNS hostname",
             ),
             "OIDC_INTROSPECTION_URL": (
@@ -1461,7 +1461,7 @@ class ProductionRendererTests(unittest.TestCase):
                 "IPv4 RFC1918",
             ),
             "INGRESS_NAMESPACE": (
-                "archideal",
+                "ioarr",
                 "distinct trust boundaries",
             ),
             "MONITORING_NAMESPACE": (
@@ -1576,7 +1576,7 @@ class ProductionRendererTests(unittest.TestCase):
                     "kind": "VirtualService",
                     "metadata": {
                         "name": "runtime-exposure-via-unreviewed-crd",
-                        "namespace": "archideal-runtime-apps",
+                        "namespace": "ioarr-runtime-apps",
                     },
                     "spec": {"hosts": ["runtime.example.invalid"]},
                 }
@@ -1598,7 +1598,7 @@ class ProductionRendererTests(unittest.TestCase):
                     "kind": "Ingress",
                     "metadata": {
                         "name": "runtime-exposure-outside-tree",
-                        "namespace": "archideal-runtime-apps",
+                        "namespace": "ioarr-runtime-apps",
                     },
                     "spec": {},
                 }
@@ -1620,7 +1620,7 @@ class ProductionRendererTests(unittest.TestCase):
                     "kind": "ConfigMap",
                     "metadata": {
                         "name": "runtime-config-outside-tree",
-                        "namespace": "archideal-runtime-apps",
+                        "namespace": "ioarr-runtime-apps",
                     },
                     "data": {"unexpected": "true"},
                 }
@@ -1641,7 +1641,7 @@ class ProductionRendererTests(unittest.TestCase):
                 for document in documents
                 if document.get("kind") == "Kustomization"
             )
-            kustomization["namespace"] = "archideal-runtime-apps"
+            kustomization["namespace"] = "ioarr-runtime-apps"
 
         with tempfile.TemporaryDirectory() as directory:
             result = self.render_with_kubernetes_mutation(
@@ -1675,7 +1675,7 @@ class ProductionRendererTests(unittest.TestCase):
                 for document in documents
                 if document.get("kind") == "Namespace"
             )
-            namespace["metadata"]["labels"]["runtime.archideal.io/unreviewed"] = "true"
+            namespace["metadata"]["labels"]["runtime.ioarr.io/unreviewed"] = "true"
 
         with tempfile.TemporaryDirectory() as directory:
             result = self.render_with_kubernetes_mutation(
@@ -1748,7 +1748,7 @@ class ProductionRendererTests(unittest.TestCase):
                     "kind": "NetworkPolicy",
                     "metadata": {
                         "name": "runtime-apps-allow-ingress",
-                        "namespace": "archideal-runtime-apps",
+                        "namespace": "ioarr-runtime-apps",
                     },
                     "spec": {
                         "podSelector": {},
@@ -1770,7 +1770,7 @@ class ProductionRendererTests(unittest.TestCase):
     def test_admin_group_must_be_distinct_from_edge_admission(self) -> None:
         self.assert_value_rejected(
             "OIDC_ADMIN_GROUP",
-            "archideal-production-readers",
+            "ioarr-production-readers",
             "must be distinct from OIDC_ALLOWED_GROUP",
         )
 
@@ -1854,7 +1854,7 @@ class ProductionRendererTests(unittest.TestCase):
         self.assertLess(reference_preflight, first_mutation)
         self.assertLess(ingress_preflight, first_mutation)
         self.assertIn(
-            "--field-manager=archideal-production --dry-run=server",
+            "--field-manager=ioarr-production --dry-run=server",
             " ".join(script.replace("\\\n", " ").split()),
         )
         for crd in (
@@ -1900,7 +1900,7 @@ class ProductionRendererTests(unittest.TestCase):
         ):
             self.assertIn(argument, script)
         self.assertIn(
-            'runtime_secret_name="archideal-runtime-secrets-$release_id"',
+            'runtime_secret_name="ioarr-runtime-secrets-$release_id"',
             script,
         )
         runtime_secret_ready = script.index(
@@ -1930,7 +1930,7 @@ class ProductionRendererTests(unittest.TestCase):
         self.assertLess(valkey_tls_gate, migration_phase)
         self.assertIn("go-template='{{ index .data \"valkey-url\" }}'", script)
         ingest_token_extract = script.index(
-            "dealdata-ingest-token",
+            "ioarrdata-ingest-token",
             runtime_secret_ready,
         )
         production_smoke = script.index("--exercise-api-ingest")
@@ -1938,11 +1938,11 @@ class ProductionRendererTests(unittest.TestCase):
         self.assertLess(ingest_token_extract, production_smoke)
         self.assertIn('(umask 077; : > "$ingest_token_file")', script)
         self.assertIn(
-            'ARCHIDEAL_INGEST_TOKEN_FILE="$ingest_token_file"',
+            'IOARR_INGEST_TOKEN_FILE="$ingest_token_file"',
             script,
         )
         self.assertNotIn("--health-only", script)
-        self.assertNotIn('ARCHIDEAL_INGEST_TOKEN_FILE="$(', script)
+        self.assertNotIn('IOARR_INGEST_TOKEN_FILE="$(', script)
         self.assertIn(
             'apply_file "$rendered/overlays/production/synthetic-smoke.yaml"',
             script,
@@ -1958,7 +1958,7 @@ class ProductionRendererTests(unittest.TestCase):
             '--private-network "$rendered/base/private-network-preflight.yaml"',
             script,
         )
-        self.assertNotIn('smoke_device_id="archideal-smoke-$release_id"', script)
+        self.assertNotIn('smoke_device_id="ioarr-smoke-$release_id"', script)
         self.assertIn('--device-id "$smoke_device_id"', script)
         self.assertIn(
             '--pods "$success_pods_json" --values "$values_file" '
@@ -1990,7 +1990,7 @@ class ProductionRendererTests(unittest.TestCase):
 
         script = smoke.read_text(encoding="utf-8")
         self.assertIn(
-            'runtime_secret_name="archideal-runtime-secrets-$release_id"',
+            'runtime_secret_name="ioarr-runtime-secrets-$release_id"',
             script,
         )
         self.assertIn('"secret/$runtime_secret_name"', script)

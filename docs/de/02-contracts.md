@@ -1,6 +1,6 @@
 # Identität, Prüfung und Speicherung
 
-[ArchiDEAL](README.md) · [Français](../fr/02-contracts.md) · [English](../en/02-contracts.md) · **Deutsch** · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
+[IoARR](README.md) · [Français](../fr/02-contracts.md) · [English](../en/02-contracts.md) · **Deutsch** · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
 
 ## Kennungen und Zuordnung
 
@@ -16,9 +16,9 @@
 ```mermaid
 sequenceDiagram
     participant M as MQTT
-    participant B as DEALIoT
+    participant B as IoARRIoT
     participant K as Kafka
-    participant C as DEALData
+    participant C as IoARRData
     M->>B: PUBLISH QoS 1
     B->>K: raw.gps / raw.sensor
     K-->>B: Kafka-Bestätigung
@@ -28,12 +28,12 @@ sequenceDiagram
     C-->>K: Offset bestätigen
 ```
 
-Die Brücke ordnet `message_id` einem Gerät und Topic zu. Nach der Kafka-Bestätigung kann ein Verbindungsabbruch eine erneute Zustellung auslösen. DEALData prüft zuerst `source + event_id`, dann den Hash der normalisierten Nutzdaten. HTTP und Kafka nutzen dieselbe Schreiblogik.
+Die Brücke ordnet `message_id` einem Gerät und Topic zu. Nach der Kafka-Bestätigung kann ein Verbindungsabbruch eine erneute Zustellung auslösen. IoARRData prüft zuerst `source + event_id`, dann den Hash der normalisierten Nutzdaten. HTTP und Kafka nutzen dieselbe Schreiblogik.
 
 ## Diagnose nach Schicht
 
-- `raw.gps` → `/dealdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
-- `raw.sensor` → `/dealdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
+- `raw.gps` → `/ioarrdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
+- `raw.sensor` → `/ioarrdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
 - `dlq.events` → `errors`, `mqtt_topic`, `device_id`
 
 Notieren Sie bei abgewiesenen Ereignissen fehlende Felder und die Schemaversion. Reproduzieren Sie den Fehler mit Testdaten. Neue Messungen erhalten eine neue Quellkennung. Bei Wiederholung verwenden Sie die Originalnachricht.
@@ -42,4 +42,4 @@ Notieren Sie bei abgewiesenen Ereignissen fehlende Felder und die Schemaversion.
 
 ---
 
-← [Welchen Weg nimmt ein Temperaturmesswert?](01-architecture.md) · [ArchiDEAL](README.md) · [Zugriff, Routen und Isolation](03-access.md) →
+← [Welchen Weg nimmt ein Temperaturmesswert?](01-architecture.md) · [IoARR](README.md) · [Zugriff, Routen und Isolation](03-access.md) →

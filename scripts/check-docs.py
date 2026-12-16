@@ -9,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 LANGUAGES = ("fr", "en", "de", "nl", "es", "pt")
+SITE = "https://smartappli.github.io/IoARR/"
 FENCE = re.compile(r"^```([^\n]*)\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
@@ -64,6 +65,16 @@ def main():
     content = json.loads(data)
     labs = content["labs"]
     check(len(labs) == 6, "Expected six interactive exercises")
+    check("30-replay" in labs, "Missing first exercise")
+    for path in (ROOT / "README.md", DOCS / "README.md"):
+        links = set(LINK.findall(read(path)))
+        check(SITE in links, f"{path}: missing GitHub Pages link")
+        for lang in LANGUAGES:
+            check(f"{SITE}{lang}/" in links, f"{path}: missing {lang} handbook link")
+            check(
+                f"{SITE}lab.html#{lang}/30-replay" in links,
+                f"{path}: missing {lang} lab link",
+            )
     for key, texts in content["labels"].items():
         check(
             len(texts) == len(LANGUAGES) and all(texts),
@@ -81,7 +92,7 @@ def main():
     check("README.md" in names and len(names) >= 25, "Incomplete handbook")
     alerts = set(
         re.findall(
-            r"alert: ArchiDEAL(\w+)",
+            r"alert: IoARR(\w+)",
             read(ROOT / "deploy/kubernetes/base/observability.yaml"),
         )
     )

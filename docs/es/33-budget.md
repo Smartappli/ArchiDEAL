@@ -1,6 +1,6 @@
 # Práctica 4 · Calcular un presupuesto de errores
 
-[ArchiDEAL](README.md) · [Français](../fr/33-budget.md) · [English](../en/33-budget.md) · [Deutsch](../de/33-budget.md) · [Nederlands](../nl/33-budget.md) · **Español** · [Português](../pt/33-budget.md)
+[IoARR](README.md) · [Français](../fr/33-budget.md) · [English](../en/33-budget.md) · [Deutsch](../de/33-budget.md) · [Nederlands](../nl/33-budget.md) · **Español** · [Português](../pt/33-budget.md)
 
 [Laboratorio interactivo](../index.html#es/33-budget)
 
@@ -38,4 +38,4 @@ Multiplica el total por 0,001 y resta los errores. En C el presupuesto de 50 se 
 
 ---
 
-← [Práctica 3 · Recuperar una versión](32-storage.md) · [ArchiDEAL](README.md) · [Práctica 5 · Medir la frescura de datos](34-lag.md) →
+← [Práctica 3 · Recuperar una versión](32-storage.md) · [IoARR](README.md) · [Práctica 5 · Medir la frescura de datos](34-lag.md) →

@@ -1,6 +1,6 @@
 # Backup and restore runbook
 
-[ArchiDEAL](../README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
+[IoARR](../README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
 
 This runbook covers the Kubernetes production architecture in `deploy/kubernetes`. The
 application workloads are stateless; Kafka, MQTT, PostgreSQL, Valkey and etcd are external HA
@@ -11,7 +11,7 @@ operations repository and tested against a non-production account before use.
 
 | State | Backup mechanism | Maximum RPO | Restore target | Required evidence |
 | --- | --- | ---: | ---: | --- |
-| PostgreSQL metadata, data and DEALIoT registry | Continuous WAL archiving plus encrypted multi-AZ snapshots and cross-region copy | 5 min | 60 min | Successful PITR and application consistency checks, including device revisions and retirement state |
+| PostgreSQL metadata, data and IoARRIoT registry | Continuous WAL archiving plus encrypted multi-AZ snapshots and cross-region copy | 5 min | 60 min | Successful PITR and application consistency checks, including device revisions and retirement state |
 | Kafka topics | Cross-region replication plus versioned topic, ACL and quota definitions | 5 min | 2 h | Replication lag, topic counts and consumer-offset comparison |
 | MQTT configuration and sessions | Provider replication/snapshot plus versioned ACL and listener configuration | 15 min | 60 min | Client reconnect, persistent-session and shared-subscription test |
 | APISIX etcd | Encrypted hourly snapshots copied cross-region | 1 h | 30 min | `etcdutl snapshot status` or provider verification and route inventory |
@@ -62,23 +62,23 @@ restored control plane:
 4. Valkey and the APISIX etcd cluster.
 5. Kubernetes cluster controllers: CNI policy enforcement, metrics, cert-manager and External
    Secrets Operator.
-6. ArchiDEAL configuration and secrets, migration Jobs, application controllers and APISIX routes.
+6. IoARR configuration and secrets, migration Jobs, application controllers and APISIX routes.
 7. Public TLS Ingress, DNS and the authenticated production smoke test.
 
 ## PostgreSQL procedure
 
-1. Select one timestamp before the incident and use it for metadata, data and the DEALIoT registry
+1. Select one timestamp before the incident and use it for metadata, data and the IoARRIoT registry
    clusters.
 2. Restore provider snapshots and replay WAL to that timestamp into new endpoints.
 3. Verify TLS hostname validation, synchronous standby health and that the recovery timeline is
    writable only in the elected primary region.
 4. Run read-only checks for database names, migration tables, row counts and critical foreign-key
-   relationships. For `dealiot_registry`, verify `dealiot_schema_migrations`, device revision
+   relationships. For `ioarriot_registry`, verify `ioarriot_schema_migrations`, device revision
    monotonicity and soft-retirement timestamps. Compare them with the recorded release migration
    level.
 5. Update the private endpoint aliases and secret-manager passwords if the restore created new
    credentials. Render a new release ID and wait for its
-   `externalsecret/archideal-runtime-secrets-${RELEASE_ID}` to become Ready. Do not attempt to
+   `externalsecret/ioarr-runtime-secrets-${RELEASE_ID}` to become Ready. Do not attempt to
    refresh or reuse an existing release ID for rotated values.
 6. Run the release migration Jobs only through `deploy-production.sh`; do not invoke migrations
    concurrently from application replicas.
@@ -87,10 +87,10 @@ restored control plane:
 
 1. Promote exactly one Kafka DR cluster. Reapply versioned topics with replication factor 3,
    `min.insync.replicas=2`, quotas and least-privilege ACLs.
-   Reconcile the full `components/DEALIoT/deploy/kafka/topics.yaml` catalog; the Kubernetes
+   Reconcile the full `components/IoARRIoT/deploy/kafka/topics.yaml` catalog; the Kubernetes
    preflight checks only the seven topics required by the currently deployed runtime.
 2. Compare source and target high-water marks. Restore or translate the GPS and sensor consumer
-   group offsets before starting DEALData consumers.
+   group offsets before starting IoARRData consumers.
 3. Promote exactly one MQTT cluster, restore listeners and per-device/ingestor ACLs, then verify
    TLS client trust and persistent sessions.
 4. Publish a uniquely identified test event. Confirm one Kafka record and exactly one persisted GPS
@@ -100,7 +100,7 @@ restored control plane:
 
 1. Verify the etcd snapshot checksum and revision, then restore it to a new three-member cluster in
    three failure zones. Use fresh member identities and peer URLs.
-2. Restore the `/archideal/apisix` prefix only from a snapshot belonging to the selected release.
+2. Restore the `/ioarr/apisix` prefix only from a snapshot belonging to the selected release.
    Configure the APISIX client certificate, private CA, SNI and scoped etcd username/password.
 3. Restore Valkey through the managed provider or validated AOF path. Require TLS on port 6380 and
    confirm HA failover before oauth2-proxy starts.
@@ -113,9 +113,9 @@ Prepare a new values file from the recorded release; never recover secret values
 
 ```bash
 deploy/kubernetes/deploy-production.sh \
-  --values /secure/config/archideal-recovery-values.yaml \
-  --context archideal-recovery \
-  --smoke-token-file /secure/tokens/archideal-smoke.jwt
+  --values /secure/config/ioarr-recovery-values.yaml \
+  --context ioarr-recovery \
+  --smoke-token-file /secure/tokens/ioarr-smoke.jwt
 ```
 
 The deployer waits for both ExternalSecrets, the Kafka topic/ISR preflight, migrations,

@@ -1,11 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealdata-gps-consumer
+  name: ioarrdata-gps-consumer
   labels:
-    app.kubernetes.io/name: dealdata-gps-consumer
+    app.kubernetes.io/name: ioarrdata-gps-consumer
     app.kubernetes.io/component: consumer
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -16,20 +16,20 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-gps-consumer
+      app.kubernetes.io/name: ioarrdata-gps-consumer
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealdata-gps-consumer
+        app.kubernetes.io/name: ioarrdata-gps-consumer
         app.kubernetes.io/component: consumer
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 90
       securityContext:
@@ -44,73 +44,73 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-gps-consumer
+              app.kubernetes.io/name: ioarrdata-gps-consumer
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-gps-consumer
+              app.kubernetes.io/name: ioarrdata-gps-consumer
       containers:
         - name: consumer
-          image: "${IMAGE_DEALDATA_GPS}"
+          image: "${IMAGE_IOARRDATA_GPS}"
           imagePullPolicy: IfNotPresent
-          args: ["python", "manage.py", "consume_dealiot_kafka"]
+          args: ["python", "manage.py", "consume_ioarriot_kafka"]
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: RUN_MIGRATIONS
               value: "0"
             - name: RUN_COLLECTSTATIC
               value: "0"
-            - name: DEALDATA_CONSUMER_METRICS_BIND
+            - name: IOARRDATA_CONSUMER_METRICS_BIND
               value: "0.0.0.0"
-            - name: DEALDATA_CONSUMER_METRICS_PORT
+            - name: IOARRDATA_CONSUMER_METRICS_PORT
               value: "9100"
-            - name: DEALDATA_CONSUMER_STALE_AFTER_SECONDS
+            - name: IOARRDATA_CONSUMER_STALE_AFTER_SECONDS
               value: "30"
-            - name: DEALDATA_CONSUMER_DATABASE_CHECK_INTERVAL_SECONDS
+            - name: IOARRDATA_CONSUMER_DATABASE_CHECK_INTERVAL_SECONDS
               value: "15"
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-gps-django-secret-key
-            - name: DEALDATA_INGEST_TOKEN
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-gps-django-secret-key
+            - name: IOARRDATA_INGEST_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-ingest-token
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-ingest-token
             - name: DATABASE_HOST
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_GPS_DATABASE_HOST
+                  name: ioarr-runtime
+                  key: IOARRDATA_GPS_DATABASE_HOST
             - name: DATABASE_NAME
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_GPS_DATABASE_NAME
+                  name: ioarr-runtime
+                  key: IOARRDATA_GPS_DATABASE_NAME
             - name: DATABASE_USER
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_GPS_DATABASE_USER
+                  name: ioarr-runtime
+                  key: IOARRDATA_GPS_DATABASE_USER
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-gps-database-password
-            - name: DEALDATA_KAFKA_SASL_USERNAME
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-gps-database-password
+            - name: IOARRDATA_KAFKA_SASL_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: kafka-consumer-username
-            - name: DEALDATA_KAFKA_SASL_PASSWORD
+            - name: IOARRDATA_KAFKA_SASL_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: kafka-consumer-password
           ports:
             - name: metrics
@@ -148,14 +148,14 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt
@@ -167,11 +167,11 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dealdata-sensor-consumer
+  name: ioarrdata-sensor-consumer
   labels:
-    app.kubernetes.io/name: dealdata-sensor-consumer
+    app.kubernetes.io/name: ioarrdata-sensor-consumer
     app.kubernetes.io/component: consumer
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 600
@@ -182,20 +182,20 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-sensor-consumer
+      app.kubernetes.io/name: ioarrdata-sensor-consumer
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: dealdata-sensor-consumer
+        app.kubernetes.io/name: ioarrdata-sensor-consumer
         app.kubernetes.io/component: consumer
-        app.kubernetes.io/part-of: archideal
+        app.kubernetes.io/part-of: ioarr
       annotations:
-        archideal.io/release: "${RELEASE_ID}"
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 90
       securityContext:
@@ -210,73 +210,73 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-sensor-consumer
+              app.kubernetes.io/name: ioarrdata-sensor-consumer
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-sensor-consumer
+              app.kubernetes.io/name: ioarrdata-sensor-consumer
       containers:
         - name: consumer
-          image: "${IMAGE_DEALDATA_SENSOR}"
+          image: "${IMAGE_IOARRDATA_SENSOR}"
           imagePullPolicy: IfNotPresent
-          args: ["python", "manage.py", "consume_dealiot_kafka"]
+          args: ["python", "manage.py", "consume_ioarriot_kafka"]
           envFrom:
             - configMapRef:
-                name: archideal-runtime
+                name: ioarr-runtime
           env:
             - name: RUN_MIGRATIONS
               value: "0"
             - name: RUN_COLLECTSTATIC
               value: "0"
-            - name: DEALDATA_CONSUMER_METRICS_BIND
+            - name: IOARRDATA_CONSUMER_METRICS_BIND
               value: "0.0.0.0"
-            - name: DEALDATA_CONSUMER_METRICS_PORT
+            - name: IOARRDATA_CONSUMER_METRICS_PORT
               value: "9100"
-            - name: DEALDATA_CONSUMER_STALE_AFTER_SECONDS
+            - name: IOARRDATA_CONSUMER_STALE_AFTER_SECONDS
               value: "30"
-            - name: DEALDATA_CONSUMER_DATABASE_CHECK_INTERVAL_SECONDS
+            - name: IOARRDATA_CONSUMER_DATABASE_CHECK_INTERVAL_SECONDS
               value: "15"
             - name: DJANGO_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-sensor-django-secret-key
-            - name: DEALDATA_INGEST_TOKEN
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-sensor-django-secret-key
+            - name: IOARRDATA_INGEST_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-ingest-token
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-ingest-token
             - name: DATABASE_HOST
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_SENSOR_DATABASE_HOST
+                  name: ioarr-runtime
+                  key: IOARRDATA_SENSOR_DATABASE_HOST
             - name: DATABASE_NAME
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_SENSOR_DATABASE_NAME
+                  name: ioarr-runtime
+                  key: IOARRDATA_SENSOR_DATABASE_NAME
             - name: DATABASE_USER
               valueFrom:
                 configMapKeyRef:
-                  name: archideal-runtime
-                  key: DEALDATA_SENSOR_DATABASE_USER
+                  name: ioarr-runtime
+                  key: IOARRDATA_SENSOR_DATABASE_USER
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
-                  key: dealdata-sensor-database-password
-            - name: DEALDATA_KAFKA_SASL_USERNAME
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
+                  key: ioarrdata-sensor-database-password
+            - name: IOARRDATA_KAFKA_SASL_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: kafka-consumer-username
-            - name: DEALDATA_KAFKA_SASL_PASSWORD
+            - name: IOARRDATA_KAFKA_SASL_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: kafka-consumer-password
           ports:
             - name: metrics
@@ -314,14 +314,14 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: postgres-ca.crt
                 path: postgres-ca.crt

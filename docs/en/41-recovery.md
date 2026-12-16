@@ -1,6 +1,6 @@
 # Backup and recovery
 
-[ArchiDEAL](README.md) · [Français](../fr/41-recovery.md) · **English** · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
+[IoARR](README.md) · [Français](../fr/41-recovery.md) · **English** · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
 
 RPO limits tolerable data loss. RTO sets the target recovery time. Record times in UTC. These objectives apply to the Kubernetes platform.
 
@@ -25,7 +25,7 @@ flowchart TD
 
 1. Fence the original writer to avoid two active sites. Preserve copies, offsets, inventories and logs before any change.
 
-2. Restore in isolation. Compare stored IDs with replayed events. Check dynamic DEALHost routes, sessions and operator permissions separately.
+2. Restore in isolation. Compare stored IDs with replayed events. Check dynamic IoARRHost routes, sessions and operator permissions separately.
 
 3. Before reopening test a read and a controlled write. Document actual loss and duration. Practise restores monthly and regional recovery quarterly.
 
@@ -35,4 +35,4 @@ flowchart TD
 
 ---
 
-← [Settings, versions and commands](40-config.md) · [ArchiDEAL](README.md) · [Troubleshoot by symptom](42-troubleshooting.md) →
+← [Settings, versions and commands](40-config.md) · [IoARR](README.md) · [Troubleshoot by symptom](42-troubleshooting.md) →

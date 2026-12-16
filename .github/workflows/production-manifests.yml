@@ -71,7 +71,7 @@ jobs:
 
       - name: Install validation dependencies
         env:
-          GOBIN: /tmp/archideal-bin
+          GOBIN: /tmp/ioarr-bin
         run: |
           python -m pip install --disable-pip-version-check "PyYAML==6.0.3"
           mkdir -p "$GOBIN"
@@ -95,7 +95,7 @@ jobs:
           set -euo pipefail
           if python deploy/kubernetes/render.py \
             --values deploy/kubernetes/values.example.yaml \
-            --output /tmp/archideal-k8s-strict \
+            --output /tmp/ioarr-k8s-strict \
             --force; then
             echo "The production renderer accepted example digests or endpoints without --allow-example." >&2
             exit 1
@@ -105,10 +105,10 @@ jobs:
         run: |
           python deploy/kubernetes/render.py \
             --values deploy/kubernetes/values.example.yaml \
-            --output /tmp/archideal-k8s \
+            --output /tmp/ioarr-k8s \
             --allow-example \
             --force
-          kubectl kustomize /tmp/archideal-k8s/overlays/production > /tmp/archideal-production.yaml
+          kubectl kustomize /tmp/ioarr-k8s/overlays/production > /tmp/ioarr-production.yaml
 
       - name: Validate YAML and immutable image references
         run: |
@@ -120,7 +120,7 @@ jobs:
 
           import yaml
 
-          manifest = Path("/tmp/archideal-production.yaml")
+          manifest = Path("/tmp/ioarr-production.yaml")
           documents = [
               document
               for document in yaml.safe_load_all(manifest.read_text(encoding="utf-8"))
@@ -166,12 +166,12 @@ jobs:
             -strict \
             -summary \
             -ignore-missing-schemas \
-            /tmp/archideal-production.yaml
+            /tmp/ioarr-production.yaml
 
       - name: Upload rendered production manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: archideal-production-example-render-${{ github.sha }}
-          path: /tmp/archideal-production.yaml
+          name: ioarr-production-example-render-${{ github.sha }}
+          path: /tmp/ioarr-production.yaml
           if-no-files-found: error
           retention-days: 30

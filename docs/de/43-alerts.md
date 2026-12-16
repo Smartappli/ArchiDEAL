@@ -1,8 +1,8 @@
 # Auf die 25 Kubernetes-Alarme reagieren
 
-[ArchiDEAL](README.md) · [Français](../fr/43-alerts.md) · [English](../en/43-alerts.md) · **Deutsch** · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
+[IoARR](README.md) · [Français](../fr/43-alerts.md) · [English](../en/43-alerts.md) · **Deutsch** · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
 
-Die Namen sind Endungen der Regeln mit Präfix `ArchiDEAL` in `deploy/kubernetes/base/observability.yaml`. Erfassen Sie vor Eingriffen betroffene Dienste, Alarmbeginn, letzte funktionierende Version und jüngste Änderungen.
+Die Namen sind Endungen der Regeln mit Präfix `IoARR` in `deploy/kubernetes/base/observability.yaml`. Erfassen Sie vor Eingriffen betroffene Dienste, Alarmbeginn, letzte funktionierende Version und jüngste Änderungen.
 
 | Alarm | Erste Prüfung |
 | --- | --- |
@@ -25,4 +25,4 @@ Schließen Sie nach Funktionstest und Normalisierung der Kennzahlen. Erfassen Si
 
 ---
 
-← [Fehlersuche nach Symptom](42-troubleshooting.md) · [ArchiDEAL](README.md) · [ArchiDEAL](README.md) →
+← [Fehlersuche nach Symptom](42-troubleshooting.md) · [IoARR](README.md) · [IoARR](README.md) →

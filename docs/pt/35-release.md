@@ -1,6 +1,6 @@
 # Exercício 6 · Escolher um ponto de recuperação
 
-[ArchiDEAL](README.md) · [Français](../fr/35-release.md) · [English](../en/35-release.md) · [Deutsch](../de/35-release.md) · [Nederlands](../nl/35-release.md) · [Español](../es/35-release.md) · **Português**
+[IoARR](README.md) · [Français](../fr/35-release.md) · [English](../en/35-release.md) · [Deutsch](../de/35-release.md) · [Nederlands](../nl/35-release.md) · [Español](../es/35-release.md) · **Português**
 
 [Laboratório interativo](../index.html#pt/35-release)
 
@@ -38,4 +38,4 @@ Explique por que é preciso restaurar e verificar uma cópia recente antes de re
 
 ---
 
-← [Exercício 5 · Medir a atualidade dos dados](34-lag.md) · [ArchiDEAL](README.md) · [Parâmetros, versões e comandos](40-config.md) →
+← [Exercício 5 · Medir a atualidade dos dados](34-lag.md) · [IoARR](README.md) · [Parâmetros, versões e comandos](40-config.md) →

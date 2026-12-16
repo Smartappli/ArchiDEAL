@@ -1,4 +1,4 @@
-name: archideal
+name: ioarr
 
 services:
   kafka:
@@ -73,9 +73,9 @@ services:
       start_period: 60s
 
   mqtt-kafka-bridge:
-    image: archideal/mqtt-kafka-bridge:${ARCHIDEAL_IMAGE_TAG:-dev}
+    image: ioarr/mqtt-kafka-bridge:${IOARR_IMAGE_TAG:-dev}
     build:
-      context: ./components/DEALIoT
+      context: ./components/IoARRIoT
       dockerfile: mqtt-kafka-bridge/Dockerfile
     restart: unless-stopped
     depends_on:
@@ -86,7 +86,7 @@ services:
     environment:
       MQTT_HOST: vernemq
       MQTT_PORT: "1883"
-      MQTT_CLIENT_ID: archideal-mqtt-kafka-bridge
+      MQTT_CLIENT_ID: ioarr-mqtt-kafka-bridge
       MQTT_CLEAN_SESSION: "false"
       MQTT_USERNAME: admin
       MQTT_PASSWORD: ${VERNEMQ_ADMIN_PASSWORD:?set VERNEMQ_ADMIN_PASSWORD}
@@ -101,98 +101,98 @@ services:
       - event
       - api
     healthcheck:
-      test: ["CMD", "/usr/local/bin/dealiot-mqtt-kafka-bridge", "--healthcheck"]
+      test: ["CMD", "/usr/local/bin/ioarriot-mqtt-kafka-bridge", "--healthcheck"]
       interval: 10s
       timeout: 5s
       retries: 12
       start_period: 20s
 
-  dealiot-registry-db:
+  ioarriot-registry-db:
     image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: dealiot_registry
-      POSTGRES_USER: dealiot_registry
-      POSTGRES_PASSWORD: ${DEALIOT_REGISTRY_DATABASE_PASSWORD:?set DEALIOT_REGISTRY_DATABASE_PASSWORD}
+      POSTGRES_DB: ioarriot_registry
+      POSTGRES_USER: ioarriot_registry
+      POSTGRES_PASSWORD: ${IOARRIOT_REGISTRY_DATABASE_PASSWORD:?set IOARRIOT_REGISTRY_DATABASE_PASSWORD}
     volumes:
-      - dealiot-registry-db:/var/lib/postgresql
+      - ioarriot-registry-db:/var/lib/postgresql
     networks:
       - data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dealiot_registry -d dealiot_registry"]
+      test: ["CMD-SHELL", "pg_isready -U ioarriot_registry -d ioarriot_registry"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  dealdata-core-db:
+  ioarrdata-core-db:
     image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: dealdata_core
-      POSTGRES_USER: dealdata
+      POSTGRES_DB: ioarrdata_core
+      POSTGRES_USER: ioarrdata
       POSTGRES_PASSWORD: ${CORE_DATABASE_PASSWORD:?set CORE_DATABASE_PASSWORD}
     volumes:
-      - dealdata-core-db:/var/lib/postgresql
+      - ioarrdata-core-db:/var/lib/postgresql
     networks:
       - data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dealdata -d dealdata_core"]
+      test: ["CMD-SHELL", "pg_isready -U ioarrdata -d ioarrdata_core"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  dealdata-gps-db:
+  ioarrdata-gps-db:
     image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: dealdata_gps
-      POSTGRES_USER: dealdata
+      POSTGRES_DB: ioarrdata_gps
+      POSTGRES_USER: ioarrdata
       POSTGRES_PASSWORD: ${GPS_DATABASE_PASSWORD:?set GPS_DATABASE_PASSWORD}
     volumes:
-      - dealdata-gps-db:/var/lib/postgresql
+      - ioarrdata-gps-db:/var/lib/postgresql
     networks:
       - data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dealdata -d dealdata_gps"]
+      test: ["CMD-SHELL", "pg_isready -U ioarrdata -d ioarrdata_gps"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  dealdata-sensor-db:
+  ioarrdata-sensor-db:
     image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: dealdata_sensor
-      POSTGRES_USER: dealdata
+      POSTGRES_DB: ioarrdata_sensor
+      POSTGRES_USER: ioarrdata
       POSTGRES_PASSWORD: ${SENSOR_DATABASE_PASSWORD:?set SENSOR_DATABASE_PASSWORD}
     volumes:
-      - dealdata-sensor-db:/var/lib/postgresql
+      - ioarrdata-sensor-db:/var/lib/postgresql
     networks:
       - data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dealdata -d dealdata_sensor"]
+      test: ["CMD-SHELL", "pg_isready -U ioarrdata -d ioarrdata_sensor"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  dealdata-core:
-    image: archideal/dealdata-core:${ARCHIDEAL_IMAGE_TAG:-dev}
+  ioarrdata-core:
+    image: ioarr/ioarrdata-core:${IOARR_IMAGE_TAG:-dev}
     build:
-      context: ./components/DEALData
+      context: ./components/IoARRData
       dockerfile: core_layer/Dockerfile
     restart: unless-stopped
     environment:
       DJANGO_DEBUG: "true"
       DJANGO_SECRET_KEY: ${CORE_DJANGO_SECRET_KEY:?set CORE_DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,dealdata-core
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,ioarrdata-core
       DJANGO_SECURE_SSL_REDIRECT: "false"
       DATABASE_USE_POSTGRES: "true"
-      DATABASE_HOST: dealdata-core-db
-      DATABASE_NAME: dealdata_core
-      DATABASE_USER: dealdata
+      DATABASE_HOST: ioarrdata-core-db
+      DATABASE_NAME: ioarrdata_core
+      DATABASE_USER: ioarrdata
       DATABASE_PASSWORD: ${CORE_DATABASE_PASSWORD:?set CORE_DATABASE_PASSWORD}
     depends_on:
-      dealdata-core-db:
+      ioarrdata-core-db:
         condition: service_healthy
     networks:
       - data
@@ -203,25 +203,25 @@ services:
       timeout: 5s
       retries: 10
 
-  dealdata-gps:
-    image: archideal/dealdata-gps:${ARCHIDEAL_IMAGE_TAG:-dev}
+  ioarrdata-gps:
+    image: ioarr/ioarrdata-gps:${IOARR_IMAGE_TAG:-dev}
     build:
-      context: ./components/DEALData
+      context: ./components/IoARRData
       dockerfile: gps_layer/Dockerfile
     restart: unless-stopped
     environment:
       DJANGO_DEBUG: "true"
       DJANGO_SECRET_KEY: ${GPS_DJANGO_SECRET_KEY:?set GPS_DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,dealdata-gps
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,ioarrdata-gps
       DJANGO_SECURE_SSL_REDIRECT: "false"
-      DEALDATA_INGEST_TOKEN: ${DEALDATA_INGEST_TOKEN:?set DEALDATA_INGEST_TOKEN}
+      IOARRDATA_INGEST_TOKEN: ${IOARRDATA_INGEST_TOKEN:?set IOARRDATA_INGEST_TOKEN}
       DATABASE_USE_POSTGRES: "true"
-      DATABASE_HOST: dealdata-gps-db
-      DATABASE_NAME: dealdata_gps
-      DATABASE_USER: dealdata
+      DATABASE_HOST: ioarrdata-gps-db
+      DATABASE_NAME: ioarrdata_gps
+      DATABASE_USER: ioarrdata
       DATABASE_PASSWORD: ${GPS_DATABASE_PASSWORD:?set GPS_DATABASE_PASSWORD}
     depends_on:
-      dealdata-gps-db:
+      ioarrdata-gps-db:
         condition: service_healthy
     networks:
       - data
@@ -232,25 +232,25 @@ services:
       timeout: 5s
       retries: 10
 
-  dealdata-sensor:
-    image: archideal/dealdata-sensor:${ARCHIDEAL_IMAGE_TAG:-dev}
+  ioarrdata-sensor:
+    image: ioarr/ioarrdata-sensor:${IOARR_IMAGE_TAG:-dev}
     build:
-      context: ./components/DEALData
+      context: ./components/IoARRData
       dockerfile: sensor_layer/Dockerfile
     restart: unless-stopped
     environment:
       DJANGO_DEBUG: "true"
       DJANGO_SECRET_KEY: ${SENSOR_DJANGO_SECRET_KEY:?set SENSOR_DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,dealdata-sensor
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,ioarrdata-sensor
       DJANGO_SECURE_SSL_REDIRECT: "false"
-      DEALDATA_INGEST_TOKEN: ${DEALDATA_INGEST_TOKEN:?set DEALDATA_INGEST_TOKEN}
+      IOARRDATA_INGEST_TOKEN: ${IOARRDATA_INGEST_TOKEN:?set IOARRDATA_INGEST_TOKEN}
       DATABASE_USE_POSTGRES: "true"
-      DATABASE_HOST: dealdata-sensor-db
-      DATABASE_NAME: dealdata_sensor
-      DATABASE_USER: dealdata
+      DATABASE_HOST: ioarrdata-sensor-db
+      DATABASE_NAME: ioarrdata_sensor
+      DATABASE_USER: ioarrdata
       DATABASE_PASSWORD: ${SENSOR_DATABASE_PASSWORD:?set SENSOR_DATABASE_PASSWORD}
     depends_on:
-      dealdata-sensor-db:
+      ioarrdata-sensor-db:
         condition: service_healthy
     networks:
       - data
@@ -261,74 +261,74 @@ services:
       timeout: 5s
       retries: 10
 
-  dealdata-gps-consumer:
-    image: archideal/dealdata-gps:${ARCHIDEAL_IMAGE_TAG:-dev}
+  ioarrdata-gps-consumer:
+    image: ioarr/ioarrdata-gps:${IOARR_IMAGE_TAG:-dev}
     restart: unless-stopped
-    command: ["python", "manage.py", "consume_dealiot_kafka"]
+    command: ["python", "manage.py", "consume_ioarriot_kafka"]
     environment:
       DJANGO_DEBUG: "true"
       DJANGO_SECRET_KEY: ${GPS_DJANGO_SECRET_KEY:?set GPS_DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: dealdata-gps-consumer
+      DJANGO_ALLOWED_HOSTS: ioarrdata-gps-consumer
       DJANGO_SECURE_SSL_REDIRECT: "false"
-      DEALDATA_INGEST_TOKEN: ${DEALDATA_INGEST_TOKEN:?set DEALDATA_INGEST_TOKEN}
+      IOARRDATA_INGEST_TOKEN: ${IOARRDATA_INGEST_TOKEN:?set IOARRDATA_INGEST_TOKEN}
       DATABASE_USE_POSTGRES: "true"
-      DATABASE_HOST: dealdata-gps-db
-      DATABASE_NAME: dealdata_gps
-      DATABASE_USER: dealdata
+      DATABASE_HOST: ioarrdata-gps-db
+      DATABASE_NAME: ioarrdata_gps
+      DATABASE_USER: ioarrdata
       DATABASE_PASSWORD: ${GPS_DATABASE_PASSWORD:?set GPS_DATABASE_PASSWORD}
       RUN_MIGRATIONS: "0"
       RUN_COLLECTSTATIC: "0"
-      DEALDATA_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      DEALDATA_GPS_KAFKA_TOPIC: raw.gps
-      DEALDATA_GPS_KAFKA_GROUP_ID: archideal-dealdata-gps
-      DEALDATA_KAFKA_AUTO_OFFSET_RESET: earliest
-      DEALDATA_KAFKA_SECURITY_PROTOCOL: PLAINTEXT
+      IOARRDATA_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      IOARRDATA_GPS_KAFKA_TOPIC: raw.gps
+      IOARRDATA_GPS_KAFKA_GROUP_ID: ioarr-ioarrdata-gps
+      IOARRDATA_KAFKA_AUTO_OFFSET_RESET: earliest
+      IOARRDATA_KAFKA_SECURITY_PROTOCOL: PLAINTEXT
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      dealdata-gps:
+      ioarrdata-gps:
         condition: service_healthy
     networks:
       - data
       - event
 
-  dealdata-sensor-consumer:
-    image: archideal/dealdata-sensor:${ARCHIDEAL_IMAGE_TAG:-dev}
+  ioarrdata-sensor-consumer:
+    image: ioarr/ioarrdata-sensor:${IOARR_IMAGE_TAG:-dev}
     restart: unless-stopped
-    command: ["python", "manage.py", "consume_dealiot_kafka"]
+    command: ["python", "manage.py", "consume_ioarriot_kafka"]
     environment:
       DJANGO_DEBUG: "true"
       DJANGO_SECRET_KEY: ${SENSOR_DJANGO_SECRET_KEY:?set SENSOR_DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: dealdata-sensor-consumer
+      DJANGO_ALLOWED_HOSTS: ioarrdata-sensor-consumer
       DJANGO_SECURE_SSL_REDIRECT: "false"
-      DEALDATA_INGEST_TOKEN: ${DEALDATA_INGEST_TOKEN:?set DEALDATA_INGEST_TOKEN}
+      IOARRDATA_INGEST_TOKEN: ${IOARRDATA_INGEST_TOKEN:?set IOARRDATA_INGEST_TOKEN}
       DATABASE_USE_POSTGRES: "true"
-      DATABASE_HOST: dealdata-sensor-db
-      DATABASE_NAME: dealdata_sensor
-      DATABASE_USER: dealdata
+      DATABASE_HOST: ioarrdata-sensor-db
+      DATABASE_NAME: ioarrdata_sensor
+      DATABASE_USER: ioarrdata
       DATABASE_PASSWORD: ${SENSOR_DATABASE_PASSWORD:?set SENSOR_DATABASE_PASSWORD}
       RUN_MIGRATIONS: "0"
       RUN_COLLECTSTATIC: "0"
-      DEALDATA_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      DEALDATA_SENSOR_KAFKA_TOPIC: raw.sensor
-      DEALDATA_SENSOR_KAFKA_GROUP_ID: archideal-dealdata-sensor
-      DEALDATA_KAFKA_AUTO_OFFSET_RESET: earliest
-      DEALDATA_KAFKA_SECURITY_PROTOCOL: PLAINTEXT
+      IOARRDATA_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      IOARRDATA_SENSOR_KAFKA_TOPIC: raw.sensor
+      IOARRDATA_SENSOR_KAFKA_GROUP_ID: ioarr-ioarrdata-sensor
+      IOARRDATA_KAFKA_AUTO_OFFSET_RESET: earliest
+      IOARRDATA_KAFKA_SECURITY_PROTOCOL: PLAINTEXT
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      dealdata-sensor:
+      ioarrdata-sensor:
         condition: service_healthy
     networks:
       - data
       - event
 
-  dealhost-valkey:
+  ioarrhost-valkey:
     image: valkey/valkey:9.2.2-alpine
     restart: unless-stopped
     command: valkey-server --save 60 1 --loglevel warning
     volumes:
-      - dealhost-valkey:/data
+      - ioarrhost-valkey:/data
     networks:
       host:
         aliases: [valkey]
@@ -338,12 +338,12 @@ services:
       timeout: 3s
       retries: 10
 
-  dealhost-nats:
+  ioarrhost-nats:
     image: nats:2.15.4-alpine
     restart: unless-stopped
     command: ["-js", "-m", "8222"]
     volumes:
-      - dealhost-nats:/data
+      - ioarrhost-nats:/data
     networks:
       host:
         aliases: [nats]
@@ -353,37 +353,37 @@ services:
       timeout: 3s
       retries: 10
 
-  dealhost:
-    image: archideal/dealhost:${ARCHIDEAL_IMAGE_TAG:-dev}
+  ioarrhost:
+    image: ioarr/ioarrhost:${IOARR_IMAGE_TAG:-dev}
     build:
-      context: ./components/DEALHost
+      context: ./components/IoARRHost
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
-      DJANGO_SETTINGS_MODULE: dealhost.settings.dev
-      DJANGO_SECRET_KEY: ${DEALHOST_DJANGO_SECRET_KEY:?set DEALHOST_DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,dealhost,django-app
-      DEALHOST_DB_PATH: /data/db.sqlite3
-      DEALHOST_API_TOKENS: ${DEALHOST_API_TOKENS:?set DEALHOST_API_TOKENS}
-      DEALHOST_ADMIN_API_TOKENS: ${DEALHOST_ADMIN_API_TOKENS:?set DEALHOST_ADMIN_API_TOKENS}
+      DJANGO_SETTINGS_MODULE: ioarrhost.settings.dev
+      DJANGO_SECRET_KEY: ${IOARRHOST_DJANGO_SECRET_KEY:?set IOARRHOST_DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,ioarrhost,django-app
+      IOARRHOST_DB_PATH: /data/db.sqlite3
+      IOARRHOST_API_TOKENS: ${IOARRHOST_API_TOKENS:?set IOARRHOST_API_TOKENS}
+      IOARRHOST_ADMIN_API_TOKENS: ${IOARRHOST_ADMIN_API_TOKENS:?set IOARRHOST_ADMIN_API_TOKENS}
       APISIX_ADMIN_URL: http://apisix:9180
       APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY:?set APISIX_ADMIN_KEY}
-      APISIX_UPSTREAM_HOST: dealhost
+      APISIX_UPSTREAM_HOST: ioarrhost
       APISIX_UPSTREAM_PORT: "8000"
       VALKEY_URL: redis://valkey:6379/1
       NATS_URL: nats://nats:4222
       NATS_ENABLED: "false"
       GITHUB_OWNER: Smartappli
-      GITHUB_REPOSITORY: ArchiDEAL
-      GITHUB_ALLOWED_REPOSITORIES: Smartappli/ArchiDEAL
+      GITHUB_REPOSITORY: IoARR
+      GITHUB_ALLOWED_REPOSITORIES: Smartappli/IoARR
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-local-development-only}
     volumes:
-      - dealhost-data:/data
+      - ioarrhost-data:/data
     depends_on:
-      dealhost-valkey:
+      ioarrhost-valkey:
         condition: service_healthy
-      dealhost-nats:
+      ioarrhost-nats:
         condition: service_healthy
       apisix:
         condition: service_started
@@ -398,14 +398,14 @@ services:
       retries: 10
       start_period: 20s
 
-  dealiot:
-    image: archideal/dealiot-console:${ARCHIDEAL_IMAGE_TAG:-dev}
+  ioarriot:
+    image: ioarr/ioarriot-console:${IOARR_IMAGE_TAG:-dev}
     build:
-      context: ./components/DEALIoT
+      context: ./components/IoARRIoT
       dockerfile: management-console/Dockerfile
     restart: unless-stopped
     depends_on:
-      dealiot-registry-migrate:
+      ioarriot-registry-migrate:
         condition: service_completed_successfully
       mqtt-kafka-bridge:
         condition: service_healthy
@@ -417,12 +417,12 @@ services:
       MQTT_HOST: vernemq
       MQTT_PORT: "1883"
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      DEALIOT_REGISTRY_DATABASE_HOST: dealiot-registry-db
-      DEALIOT_REGISTRY_DATABASE_PORT: "5432"
-      DEALIOT_REGISTRY_DATABASE_NAME: dealiot_registry
-      DEALIOT_REGISTRY_DATABASE_USER: dealiot_registry
-      DEALIOT_REGISTRY_DATABASE_PASSWORD: ${DEALIOT_REGISTRY_DATABASE_PASSWORD:?set DEALIOT_REGISTRY_DATABASE_PASSWORD}
-      DEALIOT_REGISTRY_DATABASE_SSLMODE: disable
+      IOARRIOT_REGISTRY_DATABASE_HOST: ioarriot-registry-db
+      IOARRIOT_REGISTRY_DATABASE_PORT: "5432"
+      IOARRIOT_REGISTRY_DATABASE_NAME: ioarriot_registry
+      IOARRIOT_REGISTRY_DATABASE_USER: ioarriot_registry
+      IOARRIOT_REGISTRY_DATABASE_PASSWORD: ${IOARRIOT_REGISTRY_DATABASE_PASSWORD:?set IOARRIOT_REGISTRY_DATABASE_PASSWORD}
+      IOARRIOT_REGISTRY_DATABASE_SSLMODE: disable
     networks:
       - api
       - event
@@ -434,30 +434,30 @@ services:
       timeout: 5s
       retries: 10
 
-  dealiot-registry-migrate:
-    image: archideal/dealiot-console:${ARCHIDEAL_IMAGE_TAG:-dev}
+  ioarriot-registry-migrate:
+    image: ioarr/ioarriot-console:${IOARR_IMAGE_TAG:-dev}
     build:
-      context: ./components/DEALIoT
+      context: ./components/IoARRIoT
       dockerfile: management-console/Dockerfile
     restart: "no"
     command: ["python", "-m", "management_console.migrate"]
     environment:
-      DEALIOT_REGISTRY_DATABASE_HOST: dealiot-registry-db
-      DEALIOT_REGISTRY_DATABASE_PORT: "5432"
-      DEALIOT_REGISTRY_DATABASE_NAME: dealiot_registry
-      DEALIOT_REGISTRY_DATABASE_USER: dealiot_registry
-      DEALIOT_REGISTRY_DATABASE_PASSWORD: ${DEALIOT_REGISTRY_DATABASE_PASSWORD:?set DEALIOT_REGISTRY_DATABASE_PASSWORD}
-      DEALIOT_REGISTRY_DATABASE_SSLMODE: disable
+      IOARRIOT_REGISTRY_DATABASE_HOST: ioarriot-registry-db
+      IOARRIOT_REGISTRY_DATABASE_PORT: "5432"
+      IOARRIOT_REGISTRY_DATABASE_NAME: ioarriot_registry
+      IOARRIOT_REGISTRY_DATABASE_USER: ioarriot_registry
+      IOARRIOT_REGISTRY_DATABASE_PASSWORD: ${IOARRIOT_REGISTRY_DATABASE_PASSWORD:?set IOARRIOT_REGISTRY_DATABASE_PASSWORD}
+      IOARRIOT_REGISTRY_DATABASE_SSLMODE: disable
     depends_on:
-      dealiot-registry-db:
+      ioarriot-registry-db:
         condition: service_healthy
     networks:
       - data
 
-  dealinterface:
-    image: archideal/dealinterface:${ARCHIDEAL_IMAGE_TAG:-dev}
+  ioarrinterface:
+    image: ioarr/ioarrinterface:${IOARR_IMAGE_TAG:-dev}
     build:
-      context: ./components/DEALInterface
+      context: ./components/IoARRInterface
       dockerfile: Dockerfile
     restart: unless-stopped
     networks:
@@ -481,7 +481,7 @@ services:
       - host
 
   apisix:
-    image: archideal/apisix:${ARCHIDEAL_IMAGE_TAG:-dev}
+    image: ioarr/apisix:${IOARR_IMAGE_TAG:-dev}
     build:
       context: ./deploy/apisix-runtime
     restart: unless-stopped
@@ -493,7 +493,7 @@ services:
       apisix-etcd:
         condition: service_started
     ports:
-      - "127.0.0.1:${ARCHIDEAL_HTTP_PORT:-8080}:9080"
+      - "127.0.0.1:${IOARR_HTTP_PORT:-8080}:9080"
     networks:
       - edge
       - api
@@ -513,17 +513,17 @@ services:
     depends_on:
       apisix:
         condition: service_started
-      dealhost:
+      ioarrhost:
         condition: service_healthy
-      dealiot:
+      ioarriot:
         condition: service_healthy
-      dealdata-core:
+      ioarrdata-core:
         condition: service_healthy
-      dealdata-gps:
+      ioarrdata-gps:
         condition: service_healthy
-      dealdata-sensor:
+      ioarrdata-sensor:
         condition: service_healthy
-      dealinterface:
+      ioarrinterface:
         condition: service_healthy
     networks:
       - host
@@ -538,13 +538,13 @@ services:
 volumes:
   kafka-data:
   vernemq-data:
-  dealdata-core-db:
-  dealdata-gps-db:
-  dealdata-sensor-db:
-  dealiot-registry-db:
-  dealhost-valkey:
-  dealhost-nats:
-  dealhost-data:
+  ioarrdata-core-db:
+  ioarrdata-gps-db:
+  ioarrdata-sensor-db:
+  ioarriot-registry-db:
+  ioarrhost-valkey:
+  ioarrhost-nats:
+  ioarrhost-data:
   apisix-etcd:
 
 networks:

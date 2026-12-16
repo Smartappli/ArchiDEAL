@@ -1,6 +1,6 @@
 # Workshop · Onderzoek een stille camera
 
-[ArchiDEAL](README.md) · [Français](../fr/21-streaming.md) · [English](../en/21-streaming.md) · [Deutsch](../de/21-streaming.md) · **Nederlands** · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
+[IoARR](README.md) · [Français](../fr/21-streaming.md) · [English](../en/21-streaming.md) · [Deutsch](../de/21-streaming.md) · **Nederlands** · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
 
 **B · 60 min** — Sensoren werken, maar de camera levert geen bruikbare video. Onderscheid een contractfout van een opslagstoring.
 
@@ -30,4 +30,4 @@ Lever een tijdlijn en een te corrigeren metadatavoorbeeld in. Bewaar de afwijzin
 
 ---
 
-← [Workshop · Een veldstation opleveren](20-field.md) · [ArchiDEAL](README.md) · [Workshop · Beslissen over dienstherstel](22-recovery.md) →
+← [Workshop · Een veldstation opleveren](20-field.md) · [IoARR](README.md) · [Workshop · Beslissen over dienstherstel](22-recovery.md) →

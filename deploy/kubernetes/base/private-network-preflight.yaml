@@ -5,8 +5,8 @@ metadata:
   labels:
     app.kubernetes.io/name: private-network-preflight
     app.kubernetes.io/component: preflight
-    app.kubernetes.io/part-of: archideal
-    archideal.io/release: "${RELEASE_ID}"
+    app.kubernetes.io/part-of: ioarr
+    ioarr.io/release: "${RELEASE_ID}"
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 120
@@ -16,14 +16,14 @@ spec:
       labels:
         app.kubernetes.io/name: private-network-preflight
         app.kubernetes.io/component: preflight
-        app.kubernetes.io/part-of: archideal
-        archideal.io/release: "${RELEASE_ID}"
+        app.kubernetes.io/part-of: ioarr
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
       restartPolicy: Never
-      serviceAccountName: archideal-preflight
+      serviceAccountName: ioarr-preflight
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -53,10 +53,10 @@ spec:
               value: "${POSTGRES_DATA_HOST}"
             - name: POSTGRES_DATA_EGRESS_CIDR
               value: "${POSTGRES_DATA_EGRESS_CIDR}"
-            - name: POSTGRES_DEALIOT_REGISTRY_HOST
-              value: "${POSTGRES_DEALIOT_REGISTRY_HOST}"
-            - name: POSTGRES_DEALIOT_REGISTRY_EGRESS_CIDR
-              value: "${POSTGRES_DEALIOT_REGISTRY_EGRESS_CIDR}"
+            - name: POSTGRES_IOARRIOT_REGISTRY_HOST
+              value: "${POSTGRES_IOARRIOT_REGISTRY_HOST}"
+            - name: POSTGRES_IOARRIOT_REGISTRY_EGRESS_CIDR
+              value: "${POSTGRES_IOARRIOT_REGISTRY_EGRESS_CIDR}"
             - name: VALKEY_HOST
               value: "${VALKEY_HOST}"
             - name: VALKEY_EGRESS_CIDR

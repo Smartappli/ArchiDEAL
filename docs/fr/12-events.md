@@ -1,6 +1,6 @@
 # Publier une position et une température
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/12-events.md) · [Deutsch](../de/12-events.md) · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
+[IoARR](README.md) · **Français** · [English](../en/12-events.md) · [Deutsch](../de/12-events.md) · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
 
 **A · 20 min** — La pile compacte doit fonctionner. Vérifiez `.env` avant de le charger. Utilisez un poste de test privé, sans trace Bash `set -x`. Le client MQTT local utilise le mot de passe de démonstration.
 
@@ -39,7 +39,7 @@ flowchart TD
 
 ```bash
 check_lab() {
-  docker compose exec -T "dealdata-$1" python - \
+  docker compose exec -T "ioarrdata-$1" python - \
     --compose-event-layer "$1" --device-id "$id" < scripts/check-architecture.py
 }
 check_lab gps
@@ -61,4 +61,4 @@ Gardez `id`, `stamp` et `gps` intacts. Le contrôle doit retrouver une seule pos
 
 ---
 
-← [Enregistrer un appareil sans écraser une modification](11-registry.md) · [ArchiDEAL](README.md) · [Retrouver la version précédente d’un objet](13-rustfs.md) →
+← [Enregistrer un appareil sans écraser une modification](11-registry.md) · [IoARR](README.md) · [Retrouver la version précédente d’un objet](13-rustfs.md) →

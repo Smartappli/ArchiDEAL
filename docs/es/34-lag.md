@@ -1,6 +1,6 @@
 # Práctica 5 · Medir la frescura de datos
 
-[ArchiDEAL](README.md) · [Français](../fr/34-lag.md) · [English](../en/34-lag.md) · [Deutsch](../de/34-lag.md) · [Nederlands](../nl/34-lag.md) · **Español** · [Português](../pt/34-lag.md)
+[IoARR](README.md) · [Français](../fr/34-lag.md) · [English](../en/34-lag.md) · [Deutsch](../de/34-lag.md) · [Nederlands](../nl/34-lag.md) · **Español** · [Português](../pt/34-lag.md)
 
 [Laboratorio interactivo](../index.html#es/34-lag)
 
@@ -14,7 +14,7 @@ Calcula la antigüedad en segundos al insertar por primera vez.
 sequenceDiagram
     participant S as Estación
     participant K as Kafka
-    participant D as DEALData
+    participant D as IoARRData
     S->>K: Hora de medición
     K->>D: raw.sensor
     D->>D: Hora de primera inserción
@@ -42,4 +42,4 @@ Si el valor es negativo, revisa la hora de origen y el desfase del reloj antes d
 
 ---
 
-← [Práctica 4 · Calcular un presupuesto de errores](33-budget.md) · [ArchiDEAL](README.md) · [Práctica 6 · Elegir un punto de recuperación](35-release.md) →
+← [Práctica 4 · Calcular un presupuesto de errores](33-budget.md) · [IoARR](README.md) · [Práctica 6 · Elegir un punto de recuperación](35-release.md) →

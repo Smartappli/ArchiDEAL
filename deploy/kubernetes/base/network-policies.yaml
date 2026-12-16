@@ -3,7 +3,7 @@ kind: NetworkPolicy
 metadata:
   name: default-deny
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector: {}
   policyTypes:
@@ -15,7 +15,7 @@ kind: NetworkPolicy
 metadata:
   name: allow-dns-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector: {}
   policyTypes:
@@ -41,7 +41,7 @@ kind: NetworkPolicy
 metadata:
   name: oauth2-proxy-ingress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
@@ -66,7 +66,7 @@ kind: NetworkPolicy
 metadata:
   name: oauth2-proxy-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
@@ -99,7 +99,7 @@ kind: NetworkPolicy
 metadata:
   name: apisix-ingress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
@@ -121,7 +121,7 @@ spec:
                 operator: In
                 values:
                   - apisix-bootstrap
-                  - dealhost
+                  - ioarrhost
       ports:
         - protocol: TCP
           port: 9180
@@ -131,7 +131,7 @@ spec:
               kubernetes.io/metadata.name: "${MONITORING_NAMESPACE}"
           podSelector:
             matchLabels:
-              monitoring.archideal.io/scraper: "true"
+              monitoring.ioarr.io/scraper: "true"
       ports:
         - protocol: TCP
           port: 9091
@@ -141,7 +141,7 @@ kind: NetworkPolicy
 metadata:
   name: apisix-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
@@ -152,7 +152,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: dealhost
+              app.kubernetes.io/name: ioarrhost
       ports:
         - protocol: TCP
           port: 8000
@@ -162,29 +162,29 @@ spec:
               - key: app.kubernetes.io/name
                 operator: In
                 values:
-                  - dealinterface
-                  - dealiot-console
+                  - ioarrinterface
+                  - ioarriot-console
       ports:
         - protocol: TCP
           port: 8080
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-core
+              app.kubernetes.io/name: ioarrdata-core
       ports:
         - protocol: TCP
           port: 7000
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-gps
+              app.kubernetes.io/name: ioarrdata-gps
       ports:
         - protocol: TCP
           port: 7001
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: dealdata-sensor
+              app.kubernetes.io/name: ioarrdata-sensor
       ports:
         - protocol: TCP
           port: 7002
@@ -206,19 +206,19 @@ kind: NetworkPolicy
 metadata:
   name: backend-ingress-from-apisix
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
         values:
-          - dealinterface
-          - dealhost
-          - dealdata-core
-          - dealdata-gps
-          - dealdata-sensor
-          - dealiot-console
+          - ioarrinterface
+          - ioarrhost
+          - ioarrdata-core
+          - ioarrdata-gps
+          - ioarrdata-sensor
+          - ioarriot-console
   policyTypes:
     - Ingress
   ingress:
@@ -241,16 +241,16 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealhost-external-egress
+  name: ioarrhost-external-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
         values:
-          - dealhost
+          - ioarrhost
   policyTypes:
     - Egress
   egress:
@@ -282,20 +282,20 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealhost-runtime-controller-ingress
+  name: ioarrhost-runtime-controller-ingress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-runtime-controller
+      app.kubernetes.io/name: ioarrhost-runtime-controller
   policyTypes:
     - Ingress
   ingress:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: dealhost-runtime-worker
+              app.kubernetes.io/name: ioarrhost-runtime-worker
       ports:
         - protocol: TCP
           port: 8081
@@ -305,7 +305,7 @@ spec:
               kubernetes.io/metadata.name: "${MONITORING_NAMESPACE}"
           podSelector:
             matchLabels:
-              monitoring.archideal.io/scraper: "true"
+              monitoring.ioarr.io/scraper: "true"
       ports:
         - protocol: TCP
           port: 8081
@@ -313,20 +313,20 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealhost-runtime-controller-clients-egress
+  name: ioarrhost-runtime-controller-clients-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-runtime-worker
+      app.kubernetes.io/name: ioarrhost-runtime-worker
   policyTypes:
     - Egress
   egress:
     - to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: dealhost-runtime-controller
+              app.kubernetes.io/name: ioarrhost-runtime-controller
       ports:
         - protocol: TCP
           port: 8081
@@ -336,13 +336,13 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealhost-runtime-worker-egress
+  name: ioarrhost-runtime-worker-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-runtime-worker
+      app.kubernetes.io/name: ioarrhost-runtime-worker
   policyTypes:
     - Egress
   egress:
@@ -362,13 +362,13 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealhost-runtime-worker-ingress
+  name: ioarrhost-runtime-worker-ingress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-runtime-worker
+      app.kubernetes.io/name: ioarrhost-runtime-worker
   policyTypes:
     - Ingress
   ingress:
@@ -378,7 +378,7 @@ spec:
               kubernetes.io/metadata.name: "${MONITORING_NAMESPACE}"
           podSelector:
             matchLabels:
-              monitoring.archideal.io/scraper: "true"
+              monitoring.ioarr.io/scraper: "true"
       ports:
         - protocol: TCP
           port: 9102
@@ -386,13 +386,13 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealhost-runtime-controller-egress
+  name: ioarrhost-runtime-controller-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-runtime-controller
+      app.kubernetes.io/name: ioarrhost-runtime-controller
   policyTypes:
     - Egress
   egress:
@@ -406,13 +406,13 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealhost-migration-egress
+  name: ioarrhost-migration-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-migrate
+      app.kubernetes.io/name: ioarrhost-migrate
   policyTypes:
     - Egress
   egress:
@@ -426,18 +426,18 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealdata-api-egress
+  name: ioarrdata-api-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
         values:
-          - dealdata-core
-          - dealdata-gps
-          - dealdata-sensor
+          - ioarrdata-core
+          - ioarrdata-gps
+          - ioarrdata-sensor
   policyTypes:
     - Egress
   egress:
@@ -457,17 +457,17 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealdata-consumer-egress
+  name: ioarrdata-consumer-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
         values:
-          - dealdata-gps-consumer
-          - dealdata-sensor-consumer
+          - ioarrdata-gps-consumer
+          - ioarrdata-sensor-consumer
   policyTypes:
     - Egress
   egress:
@@ -487,18 +487,18 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealdata-migration-egress
+  name: ioarrdata-migration-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
         values:
-          - dealdata-core-migrate
-          - dealdata-gps-migrate
-          - dealdata-sensor-migrate
+          - ioarrdata-core-migrate
+          - ioarrdata-gps-migrate
+          - ioarrdata-sensor-migrate
   policyTypes:
     - Egress
   egress:
@@ -514,7 +514,7 @@ kind: NetworkPolicy
 metadata:
   name: kafka-preflight-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
@@ -532,19 +532,19 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealiot-console-egress
+  name: ioarriot-console-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: dealiot-console
+      app.kubernetes.io/name: ioarriot-console
   policyTypes:
     - Egress
   egress:
     - to:
         - ipBlock:
-            cidr: "${POSTGRES_DEALIOT_REGISTRY_EGRESS_CIDR}"
+            cidr: "${POSTGRES_IOARRIOT_REGISTRY_EGRESS_CIDR}"
       ports:
         - protocol: TCP
           port: 5432
@@ -570,19 +570,19 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealiot-registry-migration-egress
+  name: ioarriot-registry-migration-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: dealiot-registry-migrate
+      app.kubernetes.io/name: ioarriot-registry-migrate
   policyTypes:
     - Egress
   egress:
     - to:
         - ipBlock:
-            cidr: "${POSTGRES_DEALIOT_REGISTRY_EGRESS_CIDR}"
+            cidr: "${POSTGRES_IOARRIOT_REGISTRY_EGRESS_CIDR}"
       ports:
         - protocol: TCP
           port: 5432
@@ -592,7 +592,7 @@ kind: NetworkPolicy
 metadata:
   name: mqtt-kafka-bridge-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
@@ -618,7 +618,7 @@ kind: NetworkPolicy
 metadata:
   name: production-smoke-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
@@ -636,13 +636,13 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: dealhost-to-apisix-admin
+  name: ioarrhost-to-apisix-admin
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: dealhost
+      app.kubernetes.io/name: ioarrhost
   policyTypes:
     - Egress
   egress:
@@ -659,7 +659,7 @@ kind: NetworkPolicy
 metadata:
   name: apisix-bootstrap-egress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
@@ -680,7 +680,7 @@ kind: NetworkPolicy
 metadata:
   name: monitoring-identity-ingress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchLabels:
@@ -694,7 +694,7 @@ spec:
               kubernetes.io/metadata.name: "${MONITORING_NAMESPACE}"
           podSelector:
             matchLabels:
-              monitoring.archideal.io/scraper: "true"
+              monitoring.ioarr.io/scraper: "true"
       ports:
         - protocol: TCP
           port: 44180
@@ -702,18 +702,18 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: monitoring-dealdata-ingress
+  name: monitoring-ioarrdata-ingress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
         values:
-          - dealdata-core
-          - dealdata-gps
-          - dealdata-sensor
+          - ioarrdata-core
+          - ioarrdata-gps
+          - ioarrdata-sensor
   policyTypes:
     - Ingress
   ingress:
@@ -723,7 +723,7 @@ spec:
               kubernetes.io/metadata.name: "${MONITORING_NAMESPACE}"
           podSelector:
             matchLabels:
-              monitoring.archideal.io/scraper: "true"
+              monitoring.ioarr.io/scraper: "true"
       ports:
         - protocol: TCP
           port: 9101
@@ -733,7 +733,7 @@ kind: NetworkPolicy
 metadata:
   name: monitoring-ingestion-ingress
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   podSelector:
     matchExpressions:
@@ -741,8 +741,8 @@ spec:
         operator: In
         values:
           - mqtt-kafka-bridge
-          - dealdata-gps-consumer
-          - dealdata-sensor-consumer
+          - ioarrdata-gps-consumer
+          - ioarrdata-sensor-consumer
   policyTypes:
     - Ingress
   ingress:
@@ -752,7 +752,7 @@ spec:
               kubernetes.io/metadata.name: "${MONITORING_NAMESPACE}"
           podSelector:
             matchLabels:
-              monitoring.archideal.io/scraper: "true"
+              monitoring.ioarr.io/scraper: "true"
       ports:
         - protocol: TCP
           port: 8080

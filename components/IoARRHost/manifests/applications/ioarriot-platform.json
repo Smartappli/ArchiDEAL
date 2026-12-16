@@ -1,0 +1,18 @@
+{
+  "name": "IoARRIoT",
+  "slug": "ioarriot",
+  "description": "Plateforme IoT edge-to-cloud Smartappli exposee et suivie par IoARRHost.",
+  "module_slugs": [
+    "ioarriot-platform",
+    "mqtt-kafka-bridge",
+    "schema-registry-contracts",
+    "flink-runtime",
+    "beam-runtime",
+    "airflow-orchestration",
+    "wildfi-decoder",
+    "observability"
+  ],
+  "version": "0.1.0",
+  "version_notes": "IoARR monorepo hosting integration contract for IoARRIoT",
+  "enabled": true
+}

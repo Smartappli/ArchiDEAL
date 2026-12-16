@@ -43,12 +43,12 @@ def _stamp_job(job: dict, *, name: str, invocation_id: str) -> None:
         raise ValueError(f"generated Kubernetes Job name is invalid: {name!r}")
     labels = job["metadata"].setdefault("labels", {})
     pod_labels = job["spec"]["template"]["metadata"].setdefault("labels", {})
-    release = labels.get("archideal.io/release")
+    release = labels.get("ioarr.io/release")
     if not isinstance(release, str) or not release:
-        raise ValueError("one-shot Job has no archideal.io/release label")
-    labels["archideal.io/invocation"] = invocation_id
-    pod_labels["archideal.io/invocation"] = invocation_id
-    pod_labels["archideal.io/release"] = release
+        raise ValueError("one-shot Job has no ioarr.io/release label")
+    labels["ioarr.io/invocation"] = invocation_id
+    pod_labels["ioarr.io/invocation"] = invocation_id
+    pod_labels["ioarr.io/release"] = release
     job["metadata"]["name"] = name
 
 
@@ -108,7 +108,7 @@ def prepare_jobs(
     if synthetic is not None:
         synthetic_job = _load_job(synthetic, "production-smoke")
         synthetic_name = f"production-smoke-{invocation_id}"
-        device_id = f"archideal-smoke-{invocation_id}"
+        device_id = f"ioarr-smoke-{invocation_id}"
         _stamp_job(
             synthetic_job,
             name=synthetic_name,

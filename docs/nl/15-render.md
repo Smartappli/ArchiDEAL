@@ -1,6 +1,6 @@
 # Kubernetes onderzoeken zonder uitrol
 
-[ArchiDEAL](README.md) · [Français](../fr/15-render.md) · [English](../en/15-render.md) · [Deutsch](../de/15-render.md) · **Nederlands** · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
+[IoARR](README.md) · [Français](../fr/15-render.md) · [English](../en/15-render.md) · [Deutsch](../de/15-render.md) · **Nederlands** · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
 
 **C · 20 min** — Installeer Python, PyYAML, Make en `kubectl`. De uitvoer bevat voorbeelddomeinen en een testversie. Reserveer `build/production-example` voor deze oefening omdat de map wordt herschreven.
 
@@ -47,4 +47,4 @@ De aantallen horen bij het gecontroleerde voorbeeld. Verklaar afwijkingen aan de
 
 ---
 
-← [Volg een Flink-taak tot de opslag](14-stream.md) · [ArchiDEAL](README.md) · [Een gps-bron koppelen via HTTP](16-http.md) →
+← [Volg een Flink-taak tot de opslag](14-stream.md) · [IoARR](README.md) · [Een gps-bron koppelen via HTTP](16-http.md) →

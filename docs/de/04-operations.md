@@ -1,6 +1,6 @@
 # Überwachung vom Browser bis PostgreSQL
 
-[ArchiDEAL](README.md) · [Français](../fr/04-operations.md) · [English](../en/04-operations.md) · **Deutsch** · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · [Português](../pt/04-operations.md)
+[IoARR](README.md) · [Français](../fr/04-operations.md) · [English](../en/04-operations.md) · **Deutsch** · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · [Português](../pt/04-operations.md)
 
 ## Ziele über 30 Tage
 
@@ -29,12 +29,12 @@ flowchart TD
 
 1. `apisix_http_status` · Teilen Sie 5xx durch die Summe aus 2xx, 3xx und 5xx. Schnellalarm bei 7,2 % über 5 Min. und 1 Std., langsamer Verbrauch bei 0,75 % über 1 und 24 Std.
 
-2. `dealiot_bridge_received_total` / `dealiot_bridge_forwarded_total` · Vergleichen Sie beide Brückenzähler im selben Zeitraum. Prüfen Sie vor einem Neustart die Broker.
+2. `ioarriot_bridge_received_total` / `ioarriot_bridge_forwarded_total` · Vergleichen Sie beide Brückenzähler im selben Zeitraum. Prüfen Sie vor einem Neustart die Broker.
 
-3. `dealdata_consumer_event_age_seconds` · Prüfen Sie Quellzeit, Rückstand je Partition und Schreibfehler. Dokumentieren Sie UTC-Zeitraum, Version und erfolgreichen Abruf nach der Korrektur.
+3. `ioarrdata_consumer_event_age_seconds` · Prüfen Sie Quellzeit, Rückstand je Partition und Schreibfehler. Dokumentieren Sie UTC-Zeitraum, Version und erfolgreichen Abruf nach der Korrektur.
 
 [Übung 4 · Fehlerbudget berechnen](33-budget.md) · [Übung 5 · Aktualität messen](34-lag.md) · [Fehlersuche nach Symptom](42-troubleshooting.md)
 
 ---
 
-← [Zugriff, Routen und Isolation](03-access.md) · [ArchiDEAL](README.md) · [Produktionsfreigabe vorbereiten](05-production.md) →
+← [Zugriff, Routen und Isolation](03-access.md) · [IoARR](README.md) · [Produktionsfreigabe vorbereiten](05-production.md) →

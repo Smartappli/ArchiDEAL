@@ -1,11 +1,11 @@
 # Recuperar uma versão anterior de um objeto
 
-[ArchiDEAL](README.md) · [Français](../fr/13-rustfs.md) · [English](../en/13-rustfs.md) · [Deutsch](../de/13-rustfs.md) · [Nederlands](../nl/13-rustfs.md) · [Español](../es/13-rustfs.md) · **Português**
+[IoARR](README.md) · [Français](../fr/13-rustfs.md) · [English](../en/13-rustfs.md) · [Deutsch](../de/13-rustfs.md) · [Nederlands](../nl/13-rustfs.md) · [Español](../es/13-rustfs.md) · **Português**
 
 **B · 15 min** — Um processo substitui uma imagem derivada. Confirme que a versão anterior continua legível. Execute o teste autónomo na raiz com Bash, OpenSSL e Docker. Gera chaves e remove os volumes isolados no fim.
 
 ```bash
-cd components/DEALIoT
+cd components/IoARRIoT
 bash scripts/smoke-rustfs.sh
 ```
 
@@ -33,7 +33,7 @@ A chave é `media-derived/test.txt`. Em `scripts/smoke-rustfs.sh` localize o ide
 
 ## Inspecione os quatro nós
 
-Para volumes persistentes prepare o ficheiro local do passo 1 do tutorial de Flink. Execute os dois blocos no mesmo terminal em `components/DEALIoT`.
+Para volumes persistentes prepare o ficheiro local do passo 1 do tutorial de Flink. Execute os dois blocos no mesmo terminal em `components/IoARRIoT`.
 
 ```bash
 iot() { docker compose -f docker-compose.yml -f docker-compose.dev.yml "$@"; }
@@ -58,4 +58,4 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 
 ---
 
-← [Publicar uma posição e uma temperatura](12-events.md) · [ArchiDEAL](README.md) · [Acompanhar uma tarefa Flink até ao armazenamento](14-stream.md) →
+← [Publicar uma posição e uma temperatura](12-events.md) · [IoARR](README.md) · [Acompanhar uma tarefa Flink até ao armazenamento](14-stream.md) →

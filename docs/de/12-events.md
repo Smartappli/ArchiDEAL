@@ -1,6 +1,6 @@
 # Position und Temperatur senden
 
-[ArchiDEAL](README.md) · [Français](../fr/12-events.md) · [English](../en/12-events.md) · **Deutsch** · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
+[IoARR](README.md) · [Français](../fr/12-events.md) · [English](../en/12-events.md) · **Deutsch** · [Nederlands](../nl/12-events.md) · [Español](../es/12-events.md) · [Português](../pt/12-events.md)
 
 **A · 20 Min.** — Die kompakte Umgebung muss laufen. Prüfen Sie `.env` vor dem Einlesen. Arbeiten Sie auf einem privaten Testsystem ohne Bash-Tracing `set -x`. Der lokale MQTT-Client verwendet das Demo-Passwort.
 
@@ -39,7 +39,7 @@ flowchart TD
 
 ```bash
 check_lab() {
-  docker compose exec -T "dealdata-$1" python - \
+  docker compose exec -T "ioarrdata-$1" python - \
     --compose-event-layer "$1" --device-id "$id" < scripts/check-architecture.py
 }
 check_lab gps
@@ -61,4 +61,4 @@ Lassen Sie `id`, `stamp` und `gps` unverändert. Die Prüfung erwartet eine Posi
 
 ---
 
-← [Gerät ohne Änderungsverlust registrieren](11-registry.md) · [ArchiDEAL](README.md) · [Frühere Objektversion abrufen](13-rustfs.md) →
+← [Gerät ohne Änderungsverlust registrieren](11-registry.md) · [IoARR](README.md) · [Frühere Objektversion abrufen](13-rustfs.md) →

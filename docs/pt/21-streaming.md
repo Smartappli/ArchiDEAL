@@ -1,6 +1,6 @@
 # Workshop · Investigar uma câmara sem dados
 
-[ArchiDEAL](README.md) · [Français](../fr/21-streaming.md) · [English](../en/21-streaming.md) · [Deutsch](../de/21-streaming.md) · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · **Português**
+[IoARR](README.md) · [Français](../fr/21-streaming.md) · [English](../en/21-streaming.md) · [Deutsch](../de/21-streaming.md) · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · **Português**
 
 **B · 60 min** — Os sensores funcionam mas a câmara não produz vídeo útil. Distingam um erro de contrato de uma falha de armazenamento.
 
@@ -30,4 +30,4 @@ Entreguem uma cronologia e um exemplo de metadados para o produtor corrigir. Gua
 
 ---
 
-← [Workshop · Validar uma estação de campo](20-field.md) · [ArchiDEAL](README.md) · [Workshop · Decidir quando retomar o serviço](22-recovery.md) →
+← [Workshop · Validar uma estação de campo](20-field.md) · [IoARR](README.md) · [Workshop · Decidir quando retomar o serviço](22-recovery.md) →

@@ -1,6 +1,6 @@
 # Übung 1 · Wie viele Messwerte?
 
-[ArchiDEAL](README.md) · [Français](../fr/30-replay.md) · [English](../en/30-replay.md) · **Deutsch** · [Nederlands](../nl/30-replay.md) · [Español](../es/30-replay.md) · [Português](../pt/30-replay.md)
+[IoARR](README.md) · [Français](../fr/30-replay.md) · [English](../en/30-replay.md) · **Deutsch** · [Nederlands](../nl/30-replay.md) · [Español](../es/30-replay.md) · [Português](../pt/30-replay.md)
 
 [Interaktives Labor](../index.html#de/30-replay)
 
@@ -40,4 +40,4 @@ Wiederholen Sie das GPS-Ereignis unverändert. Erklären Sie, warum eine Zeitän
 
 ---
 
-← [Workshop · Wiederanlauf freigeben](22-recovery.md) · [ArchiDEAL](README.md) · [Übung 2 · Konflikt erkennen](31-revisions.md) →
+← [Workshop · Wiederanlauf freigeben](22-recovery.md) · [IoARR](README.md) · [Übung 2 · Konflikt erkennen](31-revisions.md) →

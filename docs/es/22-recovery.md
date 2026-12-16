@@ -1,6 +1,6 @@
 # Taller · Decidir cuándo reanudar el servicio
 
-[ArchiDEAL](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · **Español** · [Português](../pt/22-recovery.md)
+[IoARR](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · **Español** · [Português](../pt/22-recovery.md)
 
 **C · 60 min** — Simulación sin acceso al clúster. A las 10:00 UTC falla la región principal.
 
@@ -30,4 +30,4 @@ Documentad hora, desviaciones, controles pendientes, responsable y próxima revi
 
 ---
 
-← [Taller · Investigar una cámara sin datos](21-streaming.md) · [ArchiDEAL](README.md) · [Práctica 1 · ¿Cuántas mediciones?](30-replay.md) →
+← [Taller · Investigar una cámara sin datos](21-streaming.md) · [IoARR](README.md) · [Práctica 1 · ¿Cuántas mediciones?](30-replay.md) →

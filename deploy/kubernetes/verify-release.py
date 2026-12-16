@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a signed ArchiDEAL release and bind it to production values.
+"""Verify a signed IoARR release and bind it to production values.
 
 The renderer intentionally remains usable without network access. This verifier is the
 promotion gate: it validates the signed release record, every evidence hash and the
@@ -29,10 +29,10 @@ import render as renderer
 ROOT = Path(__file__).resolve().parent
 REPOSITORY_ROOT = ROOT.parents[1]
 DEFAULT_POLICY = ROOT / "supply-chain-policy.yaml"
-RELEASE_SCHEMA = "archideal.release/v2"
-POLICY_SCHEMA = "archideal.supply-chain-policy/v1"
-UPSTREAM_REVIEW_SCHEMA = "archideal.upstream-review/v2"
-REGISTRY_TAG_PROOF_SCHEMA = "archideal.registry-tag-proof/v1"
+RELEASE_SCHEMA = "ioarr.release/v2"
+POLICY_SCHEMA = "ioarr.supply-chain-policy/v1"
+UPSTREAM_REVIEW_SCHEMA = "ioarr.upstream-review/v2"
+REGISTRY_TAG_PROOF_SCHEMA = "ioarr.registry-tag-proof/v1"
 SCAN_POLICY = "trivy:HIGH,CRITICAL:no-unfixed-exception"
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 REVISION = re.compile(r"^[0-9a-f]{40}$")
@@ -157,16 +157,16 @@ def load_policy(path: Path) -> dict[str, Any]:
         "policy.release",
     )
     if release != {
-        "repository": "Smartappli/ArchiDEAL",
+        "repository": "Smartappli/IoARR",
         "workflowPath": ".github/workflows/release-images.yml",
         "workflowRef": "refs/heads/main",
         "certificateIssuer": "https://token.actions.githubusercontent.com",
         "certificateIdentity": (
-            "https://github.com/Smartappli/ArchiDEAL/.github/workflows/"
+            "https://github.com/Smartappli/IoARR/.github/workflows/"
             "release-images.yml@refs/heads/main"
         ),
     }:
-        fail("The release trust root differs from the reviewed ArchiDEAL main workflow.")
+        fail("The release trust root differs from the reviewed IoARR main workflow.")
     images = policy["images"]
     if not isinstance(images, dict) or set(images) != {
         key for key in renderer.REQUIRED if key.startswith("IMAGE_")
@@ -198,7 +198,7 @@ def load_policy(path: Path) -> dict[str, Any]:
             if (image["repository"], image["context"], image["dockerfile"]) != (
                 oauth2_base.REPOSITORY, oauth2_base.CONTEXT, oauth2_base.DOCKERFILE,
             ):
-                fail("OAuth2 Proxy must use the reviewed ArchiDEAL build and repository.")
+                fail("OAuth2 Proxy must use the reviewed IoARR build and repository.")
         component = image["component"]
         if (
             not isinstance(component, str)
@@ -364,7 +364,7 @@ def validate_upstream_runtime_output(
         if final_reference is not None and output.splitlines()[:3] != [
             f"image={final_reference}",
             "user=65532:65532",
-            f"oauth2-proxy v{release_version}-archideal (built with go{go_version})",
+            f"oauth2-proxy v{release_version}-ioarr (built with go{go_version})",
         ]:
             fail(f"{label} does not match the published digest, non-root user and Go build.")
         missing = [
@@ -927,7 +927,7 @@ def verify_cosign(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Fail-closed verification of an ArchiDEAL production release."
+        description="Fail-closed verification of an IoARR production release."
     )
     parser.add_argument("--values", required=True, type=Path)
     parser.add_argument("--manifest", required=True, type=Path)

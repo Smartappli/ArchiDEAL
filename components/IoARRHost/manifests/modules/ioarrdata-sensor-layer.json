@@ -1,0 +1,20 @@
+{
+  "name": "IoARRData Sensor Layer",
+  "slug": "ioarrdata-sensor-layer",
+  "image": "ghcr.io/smartappli/ioarrdata-sensor-layer:local-placeholder",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": "components/IoARRData/sensor_layer",
+  "deployment_target": "compose",
+  "public_path": "/ioarrdata/sensor",
+  "upstream_host": "ioarrdata-sensor",
+  "upstream_port": 7002,
+  "contract_topics": [
+    "sensors",
+    "sensor_data",
+    "sensor_observed_objects"
+  ],
+  "production_ready": false,
+  "enabled": true
+}

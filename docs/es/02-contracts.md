@@ -1,6 +1,6 @@
 # Identidad, validación y persistencia
 
-[ArchiDEAL](README.md) · [Français](../fr/02-contracts.md) · [English](../en/02-contracts.md) · [Deutsch](../de/02-contracts.md) · [Nederlands](../nl/02-contracts.md) · **Español** · [Português](../pt/02-contracts.md)
+[IoARR](README.md) · [Français](../fr/02-contracts.md) · [English](../en/02-contracts.md) · [Deutsch](../de/02-contracts.md) · [Nederlands](../nl/02-contracts.md) · **Español** · [Português](../pt/02-contracts.md)
 
 ## Identificadores y correlación
 
@@ -16,9 +16,9 @@
 ```mermaid
 sequenceDiagram
     participant M as MQTT
-    participant B as DEALIoT
+    participant B as IoARRIoT
     participant K as Kafka
-    participant C as DEALData
+    participant C as IoARRData
     M->>B: PUBLISH QoS 1
     B->>K: raw.gps / raw.sensor
     K-->>B: Confirmación de Kafka
@@ -28,12 +28,12 @@ sequenceDiagram
     C-->>K: Confirmación del offset
 ```
 
-El puente delimita `message_id` por dispositivo y tema. Una desconexión después de la confirmación de Kafka puede provocar otra entrega. DEALData comprueba primero `source + event_id` y después el hash del contenido normalizado. HTTP y Kafka comparten la lógica de escritura.
+El puente delimita `message_id` por dispositivo y tema. Una desconexión después de la confirmación de Kafka puede provocar otra entrega. IoARRData comprueba primero `source + event_id` y después el hash del contenido normalizado. HTTP y Kafka comparten la lógica de escritura.
 
 ## Diagnóstico por capa
 
-- `raw.gps` → `/dealdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
-- `raw.sensor` → `/dealdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
+- `raw.gps` → `/ioarrdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
+- `raw.sensor` → `/ioarrdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
 - `dlq.events` → `errors`, `mqtt_topic`, `device_id`
 
 En la cola de rechazos anota los campos ausentes y la versión del esquema. Reproduce el fallo con datos ficticios. Asigna un nuevo identificador a cada medición nueva. Al reenviar usa el mensaje original.
@@ -42,4 +42,4 @@ En la cola de rechazos anota los campos ausentes y la versión del esquema. Repr
 
 ---
 
-← [¿Qué recorrido sigue una lectura de temperatura?](01-architecture.md) · [ArchiDEAL](README.md) · [Acceso, rutas y aislamiento](03-access.md) →
+← [¿Qué recorrido sigue una lectura de temperatura?](01-architecture.md) · [IoARR](README.md) · [Acceso, rutas y aislamiento](03-access.md) →

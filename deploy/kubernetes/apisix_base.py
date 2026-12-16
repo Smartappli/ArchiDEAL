@@ -11,7 +11,7 @@ import yaml
 RUNTIME_REPOSITORY = "cgr.dev/chainguard/wolfi-base"
 DOCKERFILE = "./deploy/apisix-runtime/Dockerfile"
 CONTEXT = "./deploy/apisix-runtime"
-REPOSITORY = "ghcr.io/smartappli/archideal-apisix"
+REPOSITORY = "ghcr.io/smartappli/ioarr-apisix"
 VERSION_PREFIX = "https://github.com/apache/apisix/releases/tag/"
 
 

@@ -1,30 +1,30 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: dealhost-runtime-secret-catalog-reader
-  namespace: archideal
+  name: ioarrhost-runtime-secret-catalog-reader
+  namespace: ioarr
   labels:
-    app.kubernetes.io/name: dealhost-runtime-controller
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrhost-runtime-controller
+    app.kubernetes.io/part-of: ioarr
 rules:
   - apiGroups: [""]
     resources: ["configmaps"]
-    resourceNames: ["dealhost-runtime-secret-catalog"]
+    resourceNames: ["ioarrhost-runtime-secret-catalog"]
     verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: dealhost-runtime-secret-catalog-reader
-  namespace: archideal
+  name: ioarrhost-runtime-secret-catalog-reader
+  namespace: ioarr
   labels:
-    app.kubernetes.io/name: dealhost-runtime-controller
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrhost-runtime-controller
+    app.kubernetes.io/part-of: ioarr
 subjects:
   - kind: ServiceAccount
-    name: dealhost-runtime-controller
-    namespace: archideal
+    name: ioarrhost-runtime-controller
+    namespace: ioarr
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: dealhost-runtime-secret-catalog-reader
+  name: ioarrhost-runtime-secret-catalog-reader

@@ -1,6 +1,6 @@
 # Workshop · Decide when to resume service
 
-[ArchiDEAL](README.md) · [Français](../fr/22-recovery.md) · **English** · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
+[IoARR](README.md) · [Français](../fr/22-recovery.md) · **English** · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
 
 **C · 60 min** — Tabletop exercise without cluster access. At 10:00 UTC the primary region becomes unavailable.
 
@@ -30,4 +30,4 @@ Write a timestamped decision with gaps, missing checks, approver and next review
 
 ---
 
-← [Workshop · Investigate a silent camera](21-streaming.md) · [ArchiDEAL](README.md) · [Lab 1 · How many readings?](30-replay.md) →
+← [Workshop · Investigate a silent camera](21-streaming.md) · [IoARR](README.md) · [Lab 1 · How many readings?](30-replay.md) →

@@ -1,6 +1,6 @@
 # Lab 6 · Select a recovery point
 
-[ArchiDEAL](README.md) · [Français](../fr/35-release.md) · **English** · [Deutsch](../de/35-release.md) · [Nederlands](../nl/35-release.md) · [Español](../es/35-release.md) · [Português](../pt/35-release.md)
+[IoARR](README.md) · [Français](../fr/35-release.md) · **English** · [Deutsch](../de/35-release.md) · [Nederlands](../nl/35-release.md) · [Español](../es/35-release.md) · [Português](../pt/35-release.md)
 
 [Interactive lab](../index.html#en/35-release)
 
@@ -38,4 +38,4 @@ Explain why a recent copy still needs a restore and consistency check before wri
 
 ---
 
-← [Lab 5 · Measure freshness](34-lag.md) · [ArchiDEAL](README.md) · [Settings, versions and commands](40-config.md) →
+← [Lab 5 · Measure freshness](34-lag.md) · [IoARR](README.md) · [Settings, versions and commands](40-config.md) →

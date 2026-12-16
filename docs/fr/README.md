@@ -1,21 +1,23 @@
-# ArchiDEAL · Guide d’utilisation et de formation
+# IoARR · Guide d’utilisation et de formation
 
-[![Component CI](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml) [![Architecture Smoke](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml) [![Security](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml) [![Production manifests](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml) [![Release images](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml)
+**Internet of Animal Raising Research**
 
-[![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](../../compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](../../compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](../../deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](../../components/DEALIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](../../components/DEALIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](../../LICENSE)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-IoARR-006451)](https://smartappli.github.io/IoARR/fr/) [![Component CI](https://github.com/Smartappli/IoARR/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/components.yml) [![Architecture Smoke](https://github.com/Smartappli/IoARR/actions/workflows/architecture-smoke.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/architecture-smoke.yml) [![Security](https://github.com/Smartappli/IoARR/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/security.yml) [![Production manifests](https://github.com/Smartappli/IoARR/actions/workflows/production-manifests.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/production-manifests.yml) [![Release images](https://github.com/Smartappli/IoARR/actions/workflows/release-images.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/release-images.yml)
+
+[![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](../../compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](../../compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](../../deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](../../components/IoARRIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](../../components/IoARRIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](../../LICENSE)
 
 **Français** · [English](../en/README.md) · [Deutsch](../de/README.md) · [Nederlands](../nl/README.md) · [Español](../es/README.md) · [Português](../pt/README.md)
 
 [Laboratoire interactif](../index.html#fr/30-replay)
 
-ArchiDEAL relie des appareils MQTT à des services de données et à une interface web. Le fil conducteur de ce guide est une station fictive qui envoie une position GPS et une température. Suivez une mesure depuis le capteur jusqu’à sa lecture dans PostgreSQL.
+IoARR relie des appareils MQTT à des services de données et à une interface web. Le fil conducteur de ce guide est une station fictive qui envoie une position GPS et une température. Suivez une mesure depuis le capteur jusqu’à sa lecture dans PostgreSQL.
 
-[GitHub Actions](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml?query=branch%3Amain) · Pour lire ce guide hors ligne, ouvrez une exécution réussie, téléchargez `ArchiDEAL-handbook`, extrayez le ZIP et ouvrez `index.html`.
+[GitHub Actions](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain) · Pour lire ce guide hors ligne, ouvrez une exécution réussie, téléchargez `IoARR-handbook`, extrayez le ZIP et ouvrez `index.html`.
 
 ## Parcours conseillés
 
 - **Première utilisation** · Lisez le manuel d’architecture, lancez la pile compacte et enregistrez une station. Prévoyez du temps pour la première compilation des images.
-- **Intégration** · Publiez les deux mesures, vérifiez le rejeu, puis étudiez les erreurs de contrat dans DEALIoT.
+- **Intégration** · Publiez les deux mesures, vérifiez le rejeu, puis étudiez les erreurs de contrat dans IoARRIoT.
 - **Exploitation** · Préparez un rendu Kubernetes hors ligne, attribuez les alertes et réalisez l’atelier de reprise. Tous les exercices utilisent des données fictives.
 
 Les liens de langue en tête de chaque page ouvrent la même leçon. Copiez les blocs Bash dans un terminal ouvert à la racine du dépôt, sauf indication contraire. Les durées sont indicatives et excluent les téléchargements.
@@ -63,4 +65,4 @@ Les liens de langue en tête de chaque page ouvrent la même leçon. Copiez les 
 
 ## Sources techniques
 
-[DEALIoT](../../components/DEALIoT/README.md) · [DEALHost](../../components/DEALHost/README.md) · [DEALData](../../components/DEALData/README.md) · [DEALInterface](../../components/DEALInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)
+[IoARRIoT](../../components/IoARRIoT/README.md) · [IoARRHost](../../components/IoARRHost/README.md) · [IoARRData](../../components/IoARRData/README.md) · [IoARRInterface](../../components/IoARRInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)

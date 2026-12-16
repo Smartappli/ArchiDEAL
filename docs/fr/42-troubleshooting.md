@@ -1,6 +1,6 @@
 # Dépanner par symptôme
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
+[IoARR](README.md) · **Français** · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
 
 Commencez par l’environnement, le service, l’heure UTC et le premier message d’erreur. Retirez les secrets, cookies et données personnelles des extraits partagés.
 
@@ -29,4 +29,4 @@ Rejouez le scénario initial et comparez la même mesure avant et après correct
 
 ---
 
-← [Sauvegarde et reprise](41-recovery.md) · [ArchiDEAL](README.md) · [Réagir aux 25 alertes Kubernetes](43-alerts.md) →
+← [Sauvegarde et reprise](41-recovery.md) · [IoARR](README.md) · [Réagir aux 25 alertes Kubernetes](43-alerts.md) →

@@ -15,7 +15,7 @@ HEALTH_PATH = ROOT / "deploy/apisix/health.py"
 
 
 def load_health_module():
-    spec = importlib.util.spec_from_file_location("archideal_apisix_health", HEALTH_PATH)
+    spec = importlib.util.spec_from_file_location("ioarr_apisix_health", HEALTH_PATH)
     if spec is None or spec.loader is None:
         raise RuntimeError("could not load the APISIX health module")
     module = importlib.util.module_from_spec(spec)

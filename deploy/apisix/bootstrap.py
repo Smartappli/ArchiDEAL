@@ -1,4 +1,4 @@
-"""Install the idempotent ArchiDEAL routes through the APISIX Admin API."""
+"""Install the idempotent IoARR routes through the APISIX Admin API."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ ADMIN_URL = os.environ.get("APISIX_ADMIN_URL", "http://apisix:9180").rstrip("/")
 ADMIN_KEY = os.environ["APISIX_ADMIN_KEY"]
 ROUTES_FILE = Path(os.environ.get("APISIX_ROUTES_FILE", "/bootstrap/routes.json"))
 PLUGIN_METADATA_FILE = os.environ.get("APISIX_PLUGIN_METADATA_FILE", "").strip()
-MANAGED_ROUTE_PREFIX = "archideal-"
+MANAGED_ROUTE_PREFIX = "ioarr-"
 
 
 def request(path: str, *, method: str = "GET", payload: dict | None = None) -> int:
@@ -108,7 +108,7 @@ def installed_managed_route_ids() -> set[str]:
 
 
 def remove_stale_managed_routes(desired_route_ids: set[str]) -> None:
-    """Delete obsolete routes in the reserved ArchiDEAL bootstrap namespace."""
+    """Delete obsolete routes in the reserved IoARR bootstrap namespace."""
     for route_id in sorted(installed_managed_route_ids() - desired_route_ids):
         route_ref = quote(route_id, safe="")
         status = request(f"/apisix/admin/routes/{route_ref}", method="DELETE")

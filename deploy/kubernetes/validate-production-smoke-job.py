@@ -36,8 +36,8 @@ def validate_production_smoke_job(
     labels = metadata.get("labels", {})
     expected_labels = {
         "app.kubernetes.io/name": "production-smoke",
-        "archideal.io/release": expected_release,
-        "archideal.io/invocation": expected_invocation,
+        "ioarr.io/release": expected_release,
+        "ioarr.io/invocation": expected_invocation,
     }
     for name, value in expected_labels.items():
         if labels.get(name) != value:
@@ -45,7 +45,7 @@ def validate_production_smoke_job(
 
     pod_template = job.get("spec", {}).get("template", {})
     pod_labels = pod_template.get("metadata", {}).get("labels", {})
-    for name in ("archideal.io/release", "archideal.io/invocation"):
+    for name in ("ioarr.io/release", "ioarr.io/invocation"):
         if pod_labels.get(name) != expected_labels[name]:
             raise ValueError(f"smoke Pod template label {name} is not bound")
     pod_spec = pod_template.get("spec", {})
@@ -54,7 +54,7 @@ def validate_production_smoke_job(
         raise ValueError("smoke Job must contain exactly one container")
     container = containers[0]
     if container.get("name") != "publish" or container.get("image") != expected_image:
-        raise ValueError("smoke Job image does not match IMAGE_DEALIOT_CONSOLE")
+        raise ValueError("smoke Job image does not match IMAGE_IOARRIOT_CONSOLE")
     if pod_spec.get("initContainers") not in (None, []):
         raise ValueError("smoke Job must not inject additional init containers")
 

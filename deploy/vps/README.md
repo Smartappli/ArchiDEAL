@@ -2,7 +2,7 @@
 
 `scripts/update-vps.sh` met à jour le stack Compose racine depuis une branche Git configurée. Il
 est conçu pour un VPS mono-nœud d'intégration ou de démonstration. Compose reste explicitement
-hors du périmètre de production supporté : une production ArchiDEAL doit utiliser la promotion
+hors du périmètre de production supporté : une production IoARR doit utiliser la promotion
 Kubernetes signée décrite dans [`docs/deployment.md`](../../docs/deployment.md).
 
 ## Garanties du script
@@ -33,7 +33,7 @@ Debian/Ubuntu) est requis. Utilisez un compte de service non privilégié membre
 un dépôt qui lui appartient et une clé Git de déploiement en lecture seule. Pré-enregistrez la clé
 d'hôte SSH ; ne placez jamais de jeton dans l'URL du remote, cron ou les arguments du script.
 
-Le checkout doit être placé à l'avance sur `ARCHIDEAL_BRANCH` (`git switch main` avec la
+Le checkout doit être placé à l'avance sur `IOARR_BRANCH` (`git switch main` avec la
 configuration d'exemple). Cette contrainte permet d'identifier sans ambiguïté le commit réellement
 déployé et d'y revenir en cas d'échec.
 
@@ -42,13 +42,13 @@ déployé et d'y revenir en cas d'échec.
 Depuis un checkout propre appartenant au compte de service, l'installateur configure les
 répertoires, copie le fichier Compose secret, installe une copie root-owned stable de l'updater,
 exécute son `--dry-run` sous le compte cible puis installe une tâche système dédiée dans
-`/etc/cron.d/archideal-vps-auto-update`. Il ne modifie jamais la crontab du compte :
+`/etc/cron.d/ioarr-vps-auto-update`. Il ne modifie jamais la crontab du compte :
 
 ```bash
 sudo ./deploy/vps/install-auto-update.sh \
-  --user archideal \
-  --repo /srv/archideal \
-  --compose-env /srv/archideal/.env \
+  --user ioarr \
+  --repo /srv/ioarr \
+  --compose-env /srv/ioarr/.env \
   --branch main \
   --interval-minutes 10
 ```
@@ -61,7 +61,7 @@ différente, relisez-les puis ajoutez explicitement `--replace-config`. Pour rem
 ajoutez `--replace-compose-env --compose-env /chemin/vers/le/nouveau.env`. Le nouveau secret n'est
 installé qu'après la réussite du dry-run.
 
-La copie exécutée par cron se trouve dans `/usr/local/libexec/archideal/update-vps.sh`. Elle reste
+La copie exécutée par cron se trouve dans `/usr/local/libexec/ioarr/update-vps.sh`. Elle reste
 stable pendant que le checkout Git est avancé ou restauré.
 
 Si l'installation manuelle ci-dessous a déjà créé les répertoires au nom du compte de service,
@@ -69,8 +69,8 @@ transférez uniquement leur propriété et leur mode avant d'utiliser l'installa
 fichiers secrets qu'ils contiennent restent au compte de service en mode `0600`) :
 
 ```bash
-sudo chown root:archideal /etc/archideal /var/log/archideal /var/lib/archideal
-sudo chmod 0750 /etc/archideal /var/log/archideal /var/lib/archideal
+sudo chown root:ioarr /etc/ioarr /var/log/ioarr /var/lib/ioarr
+sudo chmod 0750 /etc/ioarr /var/log/ioarr /var/lib/ioarr
 ```
 
 Supprimez aussi toute ancienne ligne manuelle appelant `update-vps.sh` dans la crontab du compte
@@ -81,20 +81,20 @@ afin d'éviter deux planifications du même updater.
 Exemple, en adaptant l'utilisateur et les chemins :
 
 ```bash
-sudo install -d -m 0750 -o archideal -g archideal /etc/archideal
-sudo install -d -m 0750 -o archideal -g archideal /var/log/archideal
-sudo install -d -m 0750 -o archideal -g archideal /var/lib/archideal
-sudo install -m 0600 -o archideal -g archideal \
-  deploy/vps/update-vps.env.example /etc/archideal/update-vps.env
-sudo install -m 0600 -o archideal -g archideal \
-  .env /etc/archideal/compose.env
+sudo install -d -m 0750 -o ioarr -g ioarr /etc/ioarr
+sudo install -d -m 0750 -o ioarr -g ioarr /var/log/ioarr
+sudo install -d -m 0750 -o ioarr -g ioarr /var/lib/ioarr
+sudo install -m 0600 -o ioarr -g ioarr \
+  deploy/vps/update-vps.env.example /etc/ioarr/update-vps.env
+sudo install -m 0600 -o ioarr -g ioarr \
+  .env /etc/ioarr/compose.env
 ```
 
-Éditez `/etc/archideal/update-vps.env`, puis validez sans modifier Git, les images ou les conteneurs :
+Éditez `/etc/ioarr/update-vps.env`, puis validez sans modifier Git, les images ou les conteneurs :
 
 ```bash
-sudo -u archideal /srv/archideal/scripts/update-vps.sh \
-  --config /etc/archideal/update-vps.env --dry-run
+sudo -u ioarr /srv/ioarr/scripts/update-vps.sh \
+  --config /etc/ioarr/update-vps.env --dry-run
 ```
 
 Ce mode valide le checkout courant et résout l'identifiant de la cible distante, mais il ne peut
@@ -102,17 +102,17 @@ pas valider le contenu de cette cible sans la récupérer ni la checkout ; la va
 nouveau contenu reste donc la première étape bloquante d'une exécution réelle, avant le déploiement.
 
 L'appel crontab suivant vérifie la branche toutes les dix minutes. Le script écrit lui-même dans
-`ARCHIDEAL_LOG_FILE`; la redirection évite qu'une sortie complète soit envoyée par courriel :
+`IOARR_LOG_FILE`; la redirection évite qu'une sortie complète soit envoyée par courriel :
 
 ```cron
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-*/10 * * * * /srv/archideal/scripts/update-vps.sh --config /etc/archideal/update-vps.env >/dev/null 2>&1
+*/10 * * * * /srv/ioarr/scripts/update-vps.sh --config /etc/ioarr/update-vps.env >/dev/null 2>&1
 ```
 
-Installez cette entrée dans la crontab du même compte de service (`sudo crontab -u archideal -e`).
+Installez cette entrée dans la crontab du même compte de service (`sudo crontab -u ioarr -e`).
 Le fichier de configuration et le fichier Compose de secrets doivent lui appartenir et avoir le
-mode `0600`. Configurez une rotation de `/var/log/archideal/vps-update.log` avec `logrotate` selon
+mode `0600`. Configurez une rotation de `/var/log/ioarr/vps-update.log` avec `logrotate` selon
 la politique de rétention du serveur.
 
 ## Codes de retour et intervention

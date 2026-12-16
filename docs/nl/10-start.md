@@ -1,6 +1,6 @@
 # Eerste lokale sessie
 
-[ArchiDEAL](README.md) · [Français](../fr/10-start.md) · [English](../en/10-start.md) · [Deutsch](../de/10-start.md) · **Nederlands** · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
+[IoARR](README.md) · [Français](../fr/10-start.md) · [English](../en/10-start.md) · [Deutsch](../de/10-start.md) · **Nederlands** · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
 
 **A · 25 min** — Open de interface en toon aan dat een fictieve meting is opgeslagen. Werk in een privémap met een actieve Docker-engine.
 
@@ -20,8 +20,8 @@ make --version
 Hebt u de repository al, ga dan naar de hoofdmap en sla het klonen over. Noteer de commit-ID.
 
 ```bash
-git clone https://github.com/Smartappli/ArchiDEAL.git
-cd ArchiDEAL
+git clone https://github.com/Smartappli/IoARR.git
+cd IoARR
 git rev-parse --short HEAD
 ```
 
@@ -36,7 +36,7 @@ python -c 'import yaml; print(yaml.__version__)'
 
 ## 2. Start de diensten
 
-`bootstrap` genereert geheimen met OpenSSL en overschrijft `.env` niet. Controleer een bestaand bestand voordat u het in Bash laadt. Houd het buiten Git. Wijzig bij een bezette poort 8080 eerst `ARCHIDEAL_HTTP_PORT` en voer dan `make up` uit.
+`bootstrap` genereert geheimen met OpenSSL en overschrijft `.env` niet. Controleer een bestaand bestand voordat u het in Bash laadt. Houd het buiten Git. Wijzig bij een bezette poort 8080 eerst `IOARR_HTTP_PORT` en voer dan `make up` uit.
 
 ```bash
 test -f .env || make bootstrap
@@ -52,9 +52,9 @@ make ps
 set -a
 source .env
 set +a
-base="http://127.0.0.1:${ARCHIDEAL_HTTP_PORT}"
+base="http://127.0.0.1:${IOARR_HTTP_PORT}"
 python scripts/check-architecture.py --health-only
-curl -fsS "$base/dealiot/healthz"
+curl -fsS "$base/ioarriot/healthz"
 ```
 
 Open `http://127.0.0.1:8080/` met de gekozen poort. Herlaad de pagina met het netwerkpaneel open. Moduleaanroepen moeten dezelfde oorsprong gebruiken. Een zichtbare pagina bewijst nog niet dat metingen aankomen.
@@ -63,7 +63,7 @@ Open `http://127.0.0.1:8080/` met de gekozen poort. Herlaad de pagina met het ne
 make smoke
 ```
 
-Wacht op `ArchiDEAL end-to-end smoke test passed`. Noteer de identificatie `archideal-smoke-…`. Noteer bij problemen de eerste mislukte stap en de laatste logregels van de dienst.
+Wacht op `IoARR end-to-end smoke test passed`. Noteer de identificatie `ioarr-smoke-…`. Noteer bij problemen de eerste mislukte stap en de laatste logregels van de dienst.
 
 ```bash
 docker compose ps --all
@@ -81,4 +81,4 @@ make down
 
 ---
 
-← [De beheerconsole gebruiken](06-interface.md) · [ArchiDEAL](README.md) · [Een apparaat registreren zonder wijzigingen te verliezen](11-registry.md) →
+← [De beheerconsole gebruiken](06-interface.md) · [IoARR](README.md) · [Een apparaat registreren zonder wijzigingen te verliezen](11-registry.md) →

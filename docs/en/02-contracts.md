@@ -1,6 +1,6 @@
 # Identity, validation and storage
 
-[ArchiDEAL](README.md) · [Français](../fr/02-contracts.md) · **English** · [Deutsch](../de/02-contracts.md) · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
+[IoARR](README.md) · [Français](../fr/02-contracts.md) · **English** · [Deutsch](../de/02-contracts.md) · [Nederlands](../nl/02-contracts.md) · [Español](../es/02-contracts.md) · [Português](../pt/02-contracts.md)
 
 ## Identifiers and correlation
 
@@ -16,9 +16,9 @@
 ```mermaid
 sequenceDiagram
     participant M as MQTT
-    participant B as DEALIoT
+    participant B as IoARRIoT
     participant K as Kafka
-    participant C as DEALData
+    participant C as IoARRData
     M->>B: PUBLISH QoS 1
     B->>K: raw.gps / raw.sensor
     K-->>B: Kafka acknowledgement
@@ -28,12 +28,12 @@ sequenceDiagram
     C-->>K: Offset commit
 ```
 
-The bridge scopes `message_id` to a device and topic. A disconnect after Kafka acknowledgement can cause redelivery. DEALData checks `source + event_id` first, then the normalised payload hash. HTTP and Kafka share the write logic.
+The bridge scopes `message_id` to a device and topic. A disconnect after Kafka acknowledgement can cause redelivery. IoARRData checks `source + event_id` first, then the normalised payload hash. HTTP and Kafka share the write logic.
 
 ## Diagnose by layer
 
-- `raw.gps` → `/dealdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
-- `raw.sensor` → `/dealdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
+- `raw.gps` → `/ioarrdata/gps/api/wildfi/gps/` · `latitude`, `longitude`
+- `raw.sensor` → `/ioarrdata/sensor/api/wildfi/sensor/` · `sensor_type`, `value`, `unit`
 - `dlq.events` → `errors`, `mqtt_topic`, `device_id`
 
 In the dead-letter queue record missing fields and the schema version. Reproduce the problem with synthetic data. Assign a new source ID to a new measurement. For replay use the original message.
@@ -42,4 +42,4 @@ In the dead-letter queue record missing fields and the schema version. Reproduce
 
 ---
 
-← [Where does a temperature reading go?](01-architecture.md) · [ArchiDEAL](README.md) · [Access, routes and isolation](03-access.md) →
+← [Where does a temperature reading go?](01-architecture.md) · [IoARR](README.md) · [Access, routes and isolation](03-access.md) →

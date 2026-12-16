@@ -28,7 +28,7 @@ updates:
       prefix: "deps(compose)"
 
   - package-ecosystem: npm
-    directory: /components/DEALInterface
+    directory: /components/IoARRInterface
     schedule: *weekly
     open-pull-requests-limit: 3
     commit-message:
@@ -36,7 +36,7 @@ updates:
     groups: *dependency-groups
 
   - package-ecosystem: cargo
-    directory: /components/DEALIoT
+    directory: /components/IoARRIoT
     schedule: *weekly
     open-pull-requests-limit: 3
     commit-message:
@@ -44,7 +44,7 @@ updates:
     groups: *dependency-groups
 
   - package-ecosystem: pip
-    directory: /components/DEALHost
+    directory: /components/IoARRHost
     schedule: *weekly
     open-pull-requests-limit: 3
     commit-message:
@@ -52,7 +52,7 @@ updates:
     groups: *dependency-groups
 
   - package-ecosystem: pip
-    directory: /components/DEALData/core_layer
+    directory: /components/IoARRData/core_layer
     schedule: *weekly
     open-pull-requests-limit: 3
     commit-message:
@@ -60,7 +60,7 @@ updates:
     groups: *dependency-groups
 
   - package-ecosystem: pip
-    directory: /components/DEALData/gps_layer
+    directory: /components/IoARRData/gps_layer
     schedule: *weekly
     open-pull-requests-limit: 3
     commit-message:
@@ -68,7 +68,7 @@ updates:
     groups: *dependency-groups
 
   - package-ecosystem: pip
-    directory: /components/DEALData/sensor_layer
+    directory: /components/IoARRData/sensor_layer
     schedule: *weekly
     open-pull-requests-limit: 3
     commit-message:
@@ -76,7 +76,7 @@ updates:
     groups: *dependency-groups
 
   - package-ecosystem: pip
-    directory: /components/DEALIoT/orchestration
+    directory: /components/IoARRIoT/orchestration
     schedule: *weekly
     open-pull-requests-limit: 3
     commit-message:
@@ -84,7 +84,7 @@ updates:
     groups: *dependency-groups
 
   - package-ecosystem: pip
-    directory: /components/DEALIoT/beam
+    directory: /components/IoARRIoT/beam
     schedule: *weekly
     open-pull-requests-limit: 3
     commit-message:
@@ -92,49 +92,49 @@ updates:
     groups: *dependency-groups
 
   - package-ecosystem: docker
-    directory: /components/DEALIoT/mqtt-kafka-bridge
+    directory: /components/IoARRIoT/mqtt-kafka-bridge
     schedule: *weekly
     open-pull-requests-limit: 2
     commit-message:
       prefix: "deps(image-bridge)"
 
   - package-ecosystem: docker
-    directory: /components/DEALIoT/management-console
+    directory: /components/IoARRIoT/management-console
     schedule: *weekly
     open-pull-requests-limit: 2
     commit-message:
       prefix: "deps(image-console)"
 
   - package-ecosystem: docker
-    directory: /components/DEALData/core_layer
+    directory: /components/IoARRData/core_layer
     schedule: *weekly
     open-pull-requests-limit: 2
     commit-message:
       prefix: "deps(image-data-core)"
 
   - package-ecosystem: docker
-    directory: /components/DEALData/gps_layer
+    directory: /components/IoARRData/gps_layer
     schedule: *weekly
     open-pull-requests-limit: 2
     commit-message:
       prefix: "deps(image-data-gps)"
 
   - package-ecosystem: docker
-    directory: /components/DEALData/sensor_layer
+    directory: /components/IoARRData/sensor_layer
     schedule: *weekly
     open-pull-requests-limit: 2
     commit-message:
       prefix: "deps(image-data-sensor)"
 
   - package-ecosystem: docker
-    directory: /components/DEALHost
+    directory: /components/IoARRHost
     schedule: *weekly
     open-pull-requests-limit: 2
     commit-message:
       prefix: "deps(image-host)"
 
   - package-ecosystem: docker
-    directory: /components/DEALInterface
+    directory: /components/IoARRInterface
     schedule: *weekly
     open-pull-requests-limit: 2
     commit-message:

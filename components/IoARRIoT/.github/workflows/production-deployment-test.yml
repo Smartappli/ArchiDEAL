@@ -1,0 +1,212 @@
+name: Production Deployment Test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "deploy/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "mqtt-kafka-bridge/**"
+      - "ioarriot-event-contracts/**"
+      - "stream-normalizer/**"
+      - "wildfi-decoder-runner/**"
+      - "ioarriot_contracts/**"
+      - "flink/**"
+      - "orchestration/**"
+      - ".github/workflows/production-deployment-test.yml"
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  IOARRIOT_SMOKE_BRIDGE_IMAGE: ioarriot-mqtt-kafka-bridge:ci
+  IOARRIOT_MQTT_KAFKA_BRIDGE_IMAGE: ghcr.io/smartappli/ioarriot-mqtt-kafka-bridge:sha-${{ github.sha }}
+  IOARRIOT_STREAM_NORMALIZER_IMAGE: ghcr.io/smartappli/ioarriot-stream-normalizer:sha-${{ github.sha }}
+  IOARRIOT_MANAGEMENT_CONSOLE_IMAGE: ghcr.io/smartappli/ioarriot-management-console:sha-${{ github.sha }}
+  IOARRIOT_FLINK_PYFLINK_IMAGE: ghcr.io/smartappli/ioarriot-flink-pyflink:sha-${{ github.sha }}
+  IOARRIOT_ORCHESTRATION_IMAGE: ghcr.io/smartappli/ioarriot-orchestration:sha-${{ github.sha }}
+  KAFKA_BOOTSTRAP_SERVERS: kafka1.ci.internal:9092,kafka2.ci.internal:9092,kafka3.ci.internal:9092
+  KAFKA_SASL_USERNAME: ioarriot_ci
+  KAFKA_SASL_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-kafka-sasl
+  MQTT_HOST: mqtt.ci.internal
+  MQTT_USERNAME: ioarriot_ingestor
+  S3_ENDPOINT_URL: https://s3.ci.internal
+  OIDC_BASE_URL: https://identity.ci.internal
+  AWS_ACCESS_KEY_ID: ${{ github.run_id }}-${{ github.run_attempt }}-s3-access
+  AWS_SECRET_ACCESS_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-s3
+  AIRFLOW__CORE__FERNET_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-fernet
+  AIRFLOW__API__SECRET_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-airflow-api
+  AIRFLOW__API_AUTH__JWT_SECRET: ${{ github.run_id }}-${{ github.run_attempt }}-airflow-jwt
+  AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:${{ github.run_id }}-${{ github.run_attempt }}@postgres.example.net:5432/airflow
+  AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:${{ github.run_id }}-${{ github.run_attempt }}@postgres.example.net:5432/airflow
+  AIRFLOW__CELERY__BROKER_URL: redis://redis.example.net:6379/0
+  AIRFLOW_ADMIN_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-airflow-admin
+  FLINK_KUBERNETES_OPERATOR_VERSION: 1.15.0
+
+jobs:
+  swarm-deployment:
+    name: Docker Swarm Render & Smoke Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build bridge image for smoke deployment
+        run: docker build -t "${IOARRIOT_SMOKE_BRIDGE_IMAGE}" -f mqtt-kafka-bridge/Dockerfile .
+
+      - name: Render production Swarm stack
+        run: |
+          docker stack config -c deploy/swarm/ioarriot-stack.yml >/tmp/ioarriot-swarm-rendered.yml
+          if grep -E "ghcr.io/smartappli/.*:(latest|local-placeholder)|REPLACE_WITH" /tmp/ioarriot-swarm-rendered.yml; then
+            echo "Production Swarm stack must render immutable release images only." >&2
+            exit 1
+          fi
+
+      - name: Initialize Swarm
+        run: docker swarm init
+
+      - name: Deploy Swarm smoke stack
+        run: |
+          IOARRIOT_MQTT_KAFKA_BRIDGE_IMAGE="${IOARRIOT_SMOKE_BRIDGE_IMAGE}" \
+            docker stack deploy -c deploy/swarm/ioarriot-smoke-stack.yml ioarriot-smoke
+
+      - name: Wait for Swarm smoke service
+        run: |
+          set -euo pipefail
+          service_name="ioarriot-smoke_mqtt-kafka-bridge"
+          for _ in {1..60}; do
+            replicas="$(docker service ls --filter "name=${service_name}" --format '{{.Replicas}}' || true)"
+            docker service ps "${service_name}" || true
+            if [ "${replicas}" = "1/1" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker service logs "${service_name}" || true
+          exit 1
+
+      - name: Verify Swarm MQTT to Kafka flow
+        run: |
+          service_name="ioarriot-smoke_verifier"
+          for _ in {1..120}; do
+            state="$(docker service ps "${service_name}" --format '{{.CurrentState}}' | head -n1)"
+            docker service ps "${service_name}" || true
+            if [[ "${state}" == Complete* ]]; then
+              docker service logs "${service_name}"
+              exit 0
+            fi
+            if [[ "${state}" == Failed* || "${state}" == Rejected* ]]; then
+              docker service logs "${service_name}" || true
+              exit 1
+            fi
+            sleep 2
+          done
+          docker service logs "${service_name}" || true
+          exit 1
+
+      - name: Dump Swarm diagnostics on failure
+        if: failure()
+        run: |
+          docker stack services ioarriot-smoke || true
+          docker service logs ioarriot-smoke_mqtt-kafka-bridge || true
+
+      - name: Tear down Swarm smoke stack
+        if: always()
+        run: |
+          docker stack rm ioarriot-smoke || true
+          sleep 10
+          docker swarm leave --force || true
+
+  kubernetes-deployment:
+    name: Kubernetes Render & kind Smoke Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install kind
+        run: |
+          curl -fsSLo kind https://kind.sigs.k8s.io/dl/v0.31.0/kind-linux-amd64
+          chmod +x kind
+          sudo mv kind /usr/local/bin/kind
+          kind version
+
+      - name: Create kind cluster
+        run: kind create cluster --name ioarriot-ci
+
+      - name: Prepare Kubernetes namespaces for server dry-runs
+        run: |
+          kubectl create namespace ioarriot
+          kubectl create namespace ioarriot-smoke
+          kubectl create namespace flink-operator
+          kubectl label namespace flink-operator ioarriot.io/flink-operator=allowed
+
+      - name: Install Flink Kubernetes Operator CRDs
+        run: |
+          helm repo add flink-operator-repo \
+            "https://downloads.apache.org/flink/flink-kubernetes-operator-${FLINK_KUBERNETES_OPERATOR_VERSION}/"
+          helm upgrade --install flink-kubernetes-operator \
+            flink-operator-repo/flink-kubernetes-operator \
+            --version "${FLINK_KUBERNETES_OPERATOR_VERSION}" \
+            --namespace flink-operator \
+            --set webhook.create=false \
+            --set 'watchNamespaces={ioarriot}' \
+            --wait \
+            --timeout 5m
+
+      - name: Render Kubernetes production base
+        run: |
+          kubectl kustomize deploy/kubernetes/base >/tmp/ioarriot-kubernetes-rendered.yaml
+          kubectl apply --dry-run=server -f /tmp/ioarriot-kubernetes-rendered.yaml
+
+      - name: Render Kubernetes production overlay
+        run: |
+          sed -i "s/sha-REPLACE_WITH_RELEASE_SHA/sha-${GITHUB_SHA}/g" deploy/kubernetes/overlays/production/kustomization.yaml
+          sed -i "s|kafka-0.example.net:9092,kafka-1.example.net:9092,kafka-2.example.net:9092|${KAFKA_BOOTSTRAP_SERVERS}|g" deploy/kubernetes/overlays/production/runtime-config.production.example.env
+          sed -i "s|mqtt.example.net|${MQTT_HOST}|g" deploy/kubernetes/overlays/production/runtime-config.production.example.env
+          sed -i "s|https://s3.example.net|${S3_ENDPOINT_URL}|g" deploy/kubernetes/overlays/production/runtime-config.production.example.env
+          sed -i "s|https://s3.example.net|${S3_ENDPOINT_URL}|g" deploy/kubernetes/processing/flink-operator/flink-deployment.yaml
+          sed -i "s|https://identity.example.net|${OIDC_BASE_URL}|g" deploy/kubernetes/overlays/production/runtime-config.production.example.env
+          kubectl kustomize deploy/kubernetes/overlays/production >/tmp/ioarriot-kubernetes-production.yaml
+          if grep -E "ghcr.io/smartappli/.*:(latest|local-placeholder|sha-REPLACE_WITH_RELEASE_SHA)|example\\.net|SET_FROM_SECRET_MANAGER" /tmp/ioarriot-kubernetes-production.yaml; then
+            echo "Production overlay must not render mutable tags, placeholder tags, example endpoints, or example secrets." >&2
+            exit 1
+          fi
+          kubectl apply --dry-run=server -f /tmp/ioarriot-kubernetes-production.yaml
+
+      - name: Build and load bridge image
+        run: |
+          docker build -t "${IOARRIOT_SMOKE_BRIDGE_IMAGE}" -f mqtt-kafka-bridge/Dockerfile .
+          kind load docker-image "${IOARRIOT_SMOKE_BRIDGE_IMAGE}" --name ioarriot-ci
+
+      - name: Deploy Kubernetes smoke overlay
+        run: kubectl apply -k deploy/kubernetes/overlays/ci-smoke
+
+      - name: Wait for Kubernetes smoke rollout
+        run: kubectl -n ioarriot-smoke rollout status deployment/mqtt-kafka-bridge --timeout=180s
+
+      - name: Verify Kubernetes MQTT to Kafka flow
+        run: kubectl -n ioarriot-smoke wait --for=condition=complete job/bridge-flow-verifier --timeout=240s
+
+      - name: Dump Kubernetes diagnostics on failure
+        if: failure()
+        run: |
+          kubectl -n ioarriot-smoke get all || true
+          kubectl -n ioarriot-smoke describe deployment mqtt-kafka-bridge || true
+          kubectl -n ioarriot-smoke logs deploy/mqtt-kafka-bridge || true
+          kubectl -n ioarriot-smoke logs job/bridge-flow-verifier --all-containers || true
+
+      - name: Tear down kind cluster
+        if: always()
+        run: kind delete cluster --name ioarriot-ci || true

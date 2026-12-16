@@ -1,6 +1,6 @@
 # Exercício 2 · Diagnosticar um conflito
 
-[ArchiDEAL](README.md) · [Français](../fr/31-revisions.md) · [English](../en/31-revisions.md) · [Deutsch](../de/31-revisions.md) · [Nederlands](../nl/31-revisions.md) · [Español](../es/31-revisions.md) · **Português**
+[IoARR](README.md) · [Français](../fr/31-revisions.md) · [English](../en/31-revisions.md) · [Deutsch](../de/31-revisions.md) · [Nederlands](../nl/31-revisions.md) · [Español](../es/31-revisions.md) · **Português**
 
 [Laboratório interativo](../index.html#pt/31-revisions)
 
@@ -39,4 +39,4 @@ Redija um aviso. Proponha recarregar a ficha antes de combinar as alterações.
 
 ---
 
-← [Exercício 1 · Quantas medições?](30-replay.md) · [ArchiDEAL](README.md) · [Exercício 3 · Recuperar uma versão](32-storage.md) →
+← [Exercício 1 · Quantas medições?](30-replay.md) · [IoARR](README.md) · [Exercício 3 · Recuperar uma versão](32-storage.md) →

@@ -1,6 +1,6 @@
 # Workshop · Feldstation abnehmen
 
-[ArchiDEAL](README.md) · [Français](../fr/20-field.md) · [English](../en/20-field.md) · **Deutsch** · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
+[IoARR](README.md) · [Français](../fr/20-field.md) · [English](../en/20-field.md) · **Deutsch** · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
 
 **A · 60 Min.** — Ein Techniker installiert B17. Eine Analystin muss zwei Zustellungen einer Messung erkennen.
 
@@ -30,4 +30,4 @@ Geben Sie einen Vorher-Nachher-Vergleich mit drei Sendungen, zwei Messungen und 
 
 ---
 
-← [GPS-Quelle per HTTP anbinden](16-http.md) · [ArchiDEAL](README.md) · [Workshop · Stumme Kamera untersuchen](21-streaming.md) →
+← [GPS-Quelle per HTTP anbinden](16-http.md) · [IoARR](README.md) · [Workshop · Stumme Kamera untersuchen](21-streaming.md) →

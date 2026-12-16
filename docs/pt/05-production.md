@@ -1,6 +1,6 @@
 # Preparar uma decisão de entrada em serviço
 
-[ArchiDEAL](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · **Português**
+[IoARR](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · **Português**
 
 **C** · O Kubernetes destina-se aos operadores de uma organização. Requer pelo menos três zonas e serviços de dados externos de alta disponibilidade. Este guia não aprova nenhum ambiente real.
 
@@ -43,4 +43,4 @@ Bloqueie a entrada em serviço se faltarem provas, responsáveis por métricas, 
 
 ---
 
-← [Monitorizar do navegador ao PostgreSQL](04-operations.md) · [ArchiDEAL](README.md) · [Utilizar a consola de operação](06-interface.md) →
+← [Monitorizar do navegador ao PostgreSQL](04-operations.md) · [IoARR](README.md) · [Utilizar a consola de operação](06-interface.md) →

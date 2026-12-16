@@ -1,6 +1,6 @@
 # TP 4 · Calculer un budget d’erreurs
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/33-budget.md) · [Deutsch](../de/33-budget.md) · [Nederlands](../nl/33-budget.md) · [Español](../es/33-budget.md) · [Português](../pt/33-budget.md)
+[IoARR](README.md) · **Français** · [English](../en/33-budget.md) · [Deutsch](../de/33-budget.md) · [Nederlands](../nl/33-budget.md) · [Español](../es/33-budget.md) · [Português](../pt/33-budget.md)
 
 [Laboratoire interactif](../index.html#fr/33-budget)
 
@@ -38,4 +38,4 @@ Quel incident échappe à ce calcul ? Une panne de connexion OIDC peut bloquer 
 
 ---
 
-← [TP 3 · Restaurer une version](32-storage.md) · [ArchiDEAL](README.md) · [TP 5 · Mesurer la fraîcheur](34-lag.md) →
+← [TP 3 · Restaurer une version](32-storage.md) · [IoARR](README.md) · [TP 5 · Mesurer la fraîcheur](34-lag.md) →

@@ -1,6 +1,6 @@
 # TP 1 · Combien de relevés ?
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/30-replay.md) · [Deutsch](../de/30-replay.md) · [Nederlands](../nl/30-replay.md) · [Español](../es/30-replay.md) · [Português](../pt/30-replay.md)
+[IoARR](README.md) · **Français** · [English](../en/30-replay.md) · [Deutsch](../de/30-replay.md) · [Nederlands](../nl/30-replay.md) · [Español](../es/30-replay.md) · [Português](../pt/30-replay.md)
 
 [Laboratoire interactif](../index.html#fr/30-replay)
 
@@ -40,4 +40,4 @@ Rejouez le GPS du tutoriel sans reconstruire le message. Expliquez pourquoi modi
 
 ---
 
-← [Atelier · Décider de la reprise après une panne](22-recovery.md) · [ArchiDEAL](README.md) · [TP 2 · Diagnostiquer un conflit](31-revisions.md) →
+← [Atelier · Décider de la reprise après une panne](22-recovery.md) · [IoARR](README.md) · [TP 2 · Diagnostiquer un conflit](31-revisions.md) →

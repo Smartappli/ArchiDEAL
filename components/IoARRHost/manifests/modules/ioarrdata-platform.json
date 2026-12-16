@@ -1,0 +1,12 @@
+{
+  "name": "IoARRData Platform",
+  "slug": "ioarrdata-platform",
+  "image": "ghcr.io/smartappli/ioarrdata-core-layer:local-placeholder",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": "components/IoARRData",
+  "deployment_target": "compose",
+  "production_ready": false,
+  "enabled": true
+}

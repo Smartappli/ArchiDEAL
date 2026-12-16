@@ -1,6 +1,6 @@
 # Workshop · Wiederanlauf freigeben
 
-[ArchiDEAL](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · **Deutsch** · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
+[IoARR](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · **Deutsch** · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
 
 **C · 60 Min.** — Planspiel ohne Clusterzugriff. Um 10:00 UTC fällt die Hauptregion aus.
 
@@ -30,4 +30,4 @@ Dokumentieren Sie Zeitpunkt, Abweichungen, offene Prüfungen, Freigabeverantwort
 
 ---
 
-← [Workshop · Stumme Kamera untersuchen](21-streaming.md) · [ArchiDEAL](README.md) · [Übung 1 · Wie viele Messwerte?](30-replay.md) →
+← [Workshop · Stumme Kamera untersuchen](21-streaming.md) · [IoARR](README.md) · [Übung 1 · Wie viele Messwerte?](30-replay.md) →

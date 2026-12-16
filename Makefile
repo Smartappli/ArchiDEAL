@@ -43,13 +43,13 @@ down:
 	docker compose down --remove-orphans
 
 test-interface:
-	cd components/DEALInterface && npm ci && npm run typecheck && npm run test:unit && npm run test:integration && npm run build
+	cd components/IoARRInterface && npm ci && npm run typecheck && npm run test:unit && npm run test:integration && npm run build
 
 test-host:
-	cd components/DEALHost && DJANGO_SETTINGS_MODULE=dealhost.settings.test python manage.py test tests --verbosity 2
+	cd components/IoARRHost && DJANGO_SETTINGS_MODULE=ioarrhost.settings.test python manage.py test tests --verbosity 2
 
 test-iot:
-	cd components/DEALIoT && python -m unittest discover -s tests/unit -p 'test_*.py' -v
+	cd components/IoARRIoT && python -m unittest discover -s tests/unit -p 'test_*.py' -v
 
 production-example-validate:
 	python deploy/kubernetes/render.py --allow-example --force --values deploy/kubernetes/values.example.yaml --output build/production-example
@@ -69,14 +69,14 @@ production-verify:
 
 production-deploy:
 	test -n "$(KUBE_CONTEXT)" || (echo "Set KUBE_CONTEXT." >&2; exit 1)
-	test -n "$(ARCHIDEAL_BEARER_TOKEN_FILE)" || (echo "Set ARCHIDEAL_BEARER_TOKEN_FILE." >&2; exit 1)
+	test -n "$(IOARR_BEARER_TOKEN_FILE)" || (echo "Set IOARR_BEARER_TOKEN_FILE." >&2; exit 1)
 	test -n "$(PRODUCTION_RELEASE_MANIFEST)" || (echo "Set PRODUCTION_RELEASE_MANIFEST." >&2; exit 1)
 	test -n "$(PRODUCTION_RELEASE_BUNDLE)" || (echo "Set PRODUCTION_RELEASE_BUNDLE." >&2; exit 1)
 	test -n "$(PRODUCTION_RELEASE_EVIDENCE_DIR)" || (echo "Set PRODUCTION_RELEASE_EVIDENCE_DIR." >&2; exit 1)
 	deploy/kubernetes/deploy-production.sh \
 		--values "$(PRODUCTION_VALUES)" \
 		--context "$(KUBE_CONTEXT)" \
-		--smoke-token-file "$(ARCHIDEAL_BEARER_TOKEN_FILE)" \
+		--smoke-token-file "$(IOARR_BEARER_TOKEN_FILE)" \
 		--release-manifest "$(PRODUCTION_RELEASE_MANIFEST)" \
 		--release-bundle "$(PRODUCTION_RELEASE_BUNDLE)" \
 		--release-evidence-dir "$(PRODUCTION_RELEASE_EVIDENCE_DIR)" \
@@ -84,18 +84,18 @@ production-deploy:
 
 production-smoke:
 	test -n "$(KUBE_CONTEXT)" || (echo "Set KUBE_CONTEXT." >&2; exit 1)
-	test -n "$(ARCHIDEAL_BEARER_TOKEN_FILE)" || (echo "Set ARCHIDEAL_BEARER_TOKEN_FILE." >&2; exit 1)
-	test -n "$(ARCHIDEAL_INGEST_TOKEN_FILE)" || (echo "Set ARCHIDEAL_INGEST_TOKEN_FILE." >&2; exit 1)
+	test -n "$(IOARR_BEARER_TOKEN_FILE)" || (echo "Set IOARR_BEARER_TOKEN_FILE." >&2; exit 1)
+	test -n "$(IOARR_INGEST_TOKEN_FILE)" || (echo "Set IOARR_INGEST_TOKEN_FILE." >&2; exit 1)
 	deploy/kubernetes/smoke-production.sh \
 		--values "$(PRODUCTION_VALUES)" \
 		--context "$(KUBE_CONTEXT)" \
-		--smoke-token-file "$(ARCHIDEAL_BEARER_TOKEN_FILE)" \
-		--ingest-token-file "$(ARCHIDEAL_INGEST_TOKEN_FILE)" \
+		--smoke-token-file "$(IOARR_BEARER_TOKEN_FILE)" \
+		--ingest-token-file "$(IOARR_INGEST_TOKEN_FILE)" \
 		--timeout "$(PRODUCTION_SMOKE_TIMEOUT)"
 
 production-rollback:
 	test -n "$(KUBE_CONTEXT)" || (echo "Set KUBE_CONTEXT." >&2; exit 1)
-	test -n "$(ARCHIDEAL_BEARER_TOKEN_FILE)" || (echo "Set ARCHIDEAL_BEARER_TOKEN_FILE." >&2; exit 1)
+	test -n "$(IOARR_BEARER_TOKEN_FILE)" || (echo "Set IOARR_BEARER_TOKEN_FILE." >&2; exit 1)
 	test -n "$(ROLLBACK_VALUES)" || (echo "Set ROLLBACK_VALUES to the previous release values." >&2; exit 1)
 	test -n "$(ROLLBACK_RELEASE_MANIFEST)" || (echo "Set ROLLBACK_RELEASE_MANIFEST." >&2; exit 1)
 	test -n "$(ROLLBACK_RELEASE_BUNDLE)" || (echo "Set ROLLBACK_RELEASE_BUNDLE." >&2; exit 1)
@@ -104,7 +104,7 @@ production-rollback:
 	deploy/kubernetes/rollback-production.sh \
 		--values "$(ROLLBACK_VALUES)" \
 		--context "$(KUBE_CONTEXT)" \
-		--smoke-token-file "$(ARCHIDEAL_BEARER_TOKEN_FILE)" \
+		--smoke-token-file "$(IOARR_BEARER_TOKEN_FILE)" \
 		--release-manifest "$(ROLLBACK_RELEASE_MANIFEST)" \
 		--release-bundle "$(ROLLBACK_RELEASE_BUNDLE)" \
 		--release-evidence-dir "$(ROLLBACK_RELEASE_EVIDENCE_DIR)" \

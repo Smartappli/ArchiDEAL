@@ -1,6 +1,6 @@
 # Workshop · Validar uma estação de campo
 
-[ArchiDEAL](README.md) · [Français](../fr/20-field.md) · [English](../en/20-field.md) · [Deutsch](../de/20-field.md) · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · **Português**
+[IoARR](README.md) · [Français](../fr/20-field.md) · [English](../en/20-field.md) · [Deutsch](../de/20-field.md) · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · **Português**
 
 **A · 60 min** — Uma técnica instala B17. Um analista deve distinguir duas entregas da mesma medição.
 
@@ -30,4 +30,4 @@ Entreguem uma comparação com três publicações, duas medições e o conflito
 
 ---
 
-← [Integrar uma fonte GPS por HTTP](16-http.md) · [ArchiDEAL](README.md) · [Workshop · Investigar uma câmara sem dados](21-streaming.md) →
+← [Integrar uma fonte GPS por HTTP](16-http.md) · [IoARR](README.md) · [Workshop · Investigar uma câmara sem dados](21-streaming.md) →

@@ -17,7 +17,7 @@ set +a
 python scripts/check-architecture.py --health-only
 
 # Verify the patched XML parser is installed in the running NGINX image.
-docker compose exec -T dealinterface apk --no-network info --installed 'libexpat>=2.11.0-r0'
+docker compose exec -T ioarrinterface apk --no-network info --installed 'libexpat>=2.11.0-r0'
 
 # Check the image before its entrypoint runs, then the pair created in the running gateway.
 docker compose run --rm --no-deps -T --entrypoint sh apisix -ec '
@@ -37,7 +37,7 @@ docker compose exec -T apisix sh -ec '
 bridge_ready=false
 for _attempt in {1..60}; do
   if docker compose exec -T mqtt-kafka-bridge \
-    /usr/local/bin/dealiot-mqtt-kafka-bridge --healthcheck; then
+    /usr/local/bin/ioarriot-mqtt-kafka-bridge --healthcheck; then
     bridge_ready=true
     break
   fi
@@ -48,7 +48,7 @@ if [[ "$bridge_ready" != true ]]; then
   exit 1
 fi
 
-device_id="archideal-smoke-$(date +%s)"
+device_id="ioarr-smoke-$(date +%s)"
 timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 gps_message_id="$device_id-gps"
 sensor_message_id="$device_id-sensor"
@@ -72,7 +72,7 @@ publish() {
 verify_events() {
   local layer
   for layer in gps sensor; do
-    docker compose exec -T "dealdata-$layer" python - \
+    docker compose exec -T "ioarrdata-$layer" python - \
       --compose-event-layer "$layer" --device-id "$device_id" < scripts/check-architecture.py
   done
 }
@@ -82,8 +82,8 @@ publish "devices/$device_id/sensor" "$sensor_payload"
 verify_events
 
 # A source-provided stable message_id is scoped by the bridge to this device and
-# topic. Replaying the same source event must therefore remain idempotent in DEALData.
+# topic. Replaying the same source event must therefore remain idempotent in IoARRData.
 publish "devices/$device_id/gps" "$gps_payload"
 verify_events
 
-echo "ArchiDEAL end-to-end smoke test passed for $device_id."
+echo "IoARR end-to-end smoke test passed for $device_id."

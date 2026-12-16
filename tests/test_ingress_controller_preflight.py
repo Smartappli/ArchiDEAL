@@ -83,12 +83,12 @@ class IngressControllerPreflightTests(unittest.TestCase):
         arguments = [
             "--controller-class",
             "k8s.io/ingress-nginx",
-            "--ingress-class=archideal-public",
+            "--ingress-class=ioarr-public",
         ]
         self.assertEqual(
             self.validate(
                 [controller_pod("controller-0", "10.42.0.10", arguments=arguments)],
-                ingress_class="archideal-public",
+                ingress_class="ioarr-public",
             ),
             (1, 1),
         )

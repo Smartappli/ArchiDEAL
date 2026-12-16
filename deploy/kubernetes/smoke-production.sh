@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-namespace="archideal"
+namespace="ioarr"
 timeout="5m"
 values_file=""
 context=""
@@ -91,9 +91,9 @@ values_file="$(resolve_path "$values_file")"
 smoke_token_file="$(resolve_path "$smoke_token_file")"
 ingest_token_file="$(resolve_path "$ingest_token_file")"
 release_id="$(read_value RELEASE_ID)"
-runtime_secret_name="archideal-runtime-secrets-$release_id"
+runtime_secret_name="ioarr-runtime-secrets-$release_id"
 public_host="$(read_value PUBLIC_HOST)"
-expected_console_image="$(read_value IMAGE_DEALIOT_CONSOLE)"
+expected_console_image="$(read_value IMAGE_IOARRIOT_CONSOLE)"
 
 known_context="$(kubectl config get-contexts "$context" -o name 2>/dev/null || true)"
 if [[ "$known_context" != "$context" ]]; then
@@ -101,9 +101,9 @@ if [[ "$known_context" != "$context" ]]; then
   exit 2
 fi
 
-work_dir="$(mktemp -d -t archideal-production-smoke.XXXXXXXX)"
+work_dir="$(mktemp -d -t ioarr-production-smoke.XXXXXXXX)"
 cleanup() {
-  if [[ -n "$work_dir" && "$work_dir" == /tmp/archideal-production-smoke.* && \
+  if [[ -n "$work_dir" && "$work_dir" == /tmp/ioarr-production-smoke.* && \
         -d "$work_dir" ]]; then
     rm -rf -- "$work_dir"
   fi
@@ -128,11 +128,11 @@ synthetic_manifest="$rendered/overlays/production/synthetic-smoke.yaml"
 
 kubectl_ns=(kubectl --context "$context" --namespace "$namespace")
 if ! kubectl --context "$context" get "namespace/$namespace" >/dev/null; then
-  printf 'The ArchiDEAL production namespace is missing.\n' >&2
+  printf 'The IoARR production namespace is missing.\n' >&2
   exit 2
 fi
 if ! "${kubectl_ns[@]}" get \
-  serviceaccount/archideal-runtime \
+  serviceaccount/ioarr-runtime \
   "secret/$runtime_secret_name" \
   networkpolicy.networking.k8s.io/production-smoke-egress >/dev/null; then
   printf 'The deployed production smoke prerequisites are incomplete.\n' >&2
@@ -142,10 +142,10 @@ controllers_json="$work_dir/controllers.json"
 pods_json="$work_dir/pods.json"
 ingress_json="$work_dir/ingress.json"
 "${kubectl_ns[@]}" get deployments.apps,statefulsets.apps \
-  --selector='app.kubernetes.io/part-of=archideal' -o json >"$controllers_json"
+  --selector='app.kubernetes.io/part-of=ioarr' -o json >"$controllers_json"
 "${kubectl_ns[@]}" get pods \
-  --selector='app.kubernetes.io/part-of=archideal' -o json >"$pods_json"
-"${kubectl_ns[@]}" get ingress/archideal -o json >"$ingress_json"
+  --selector='app.kubernetes.io/part-of=ioarr' -o json >"$pods_json"
+"${kubectl_ns[@]}" get ingress/ioarr -o json >"$ingress_json"
 if ! python "$script_dir/validate-release-coherence.py" \
   --controllers "$controllers_json" \
   --pods "$pods_json" \
@@ -170,16 +170,16 @@ fi
 
 "${kubectl_ns[@]}" apply --dry-run=client -f "$synthetic_manifest" >/dev/null
 "${kubectl_ns[@]}" apply --server-side \
-  --field-manager=archideal-production-smoke --dry-run=server \
+  --field-manager=ioarr-production-smoke --dry-run=server \
   -f "$synthetic_manifest" >/dev/null
 "${kubectl_ns[@]}" apply --server-side \
-  --field-manager=archideal-production-smoke -f "$synthetic_manifest"
+  --field-manager=ioarr-production-smoke -f "$synthetic_manifest"
 if ! "${kubectl_ns[@]}" wait \
   --for=condition=complete "job/$production_smoke_job" --timeout="$timeout"; then
   "${kubectl_ns[@]}" logs \
     "job/$production_smoke_job" --all-containers=true >&2 || true
   "${kubectl_ns[@]}" get job,pod \
-    --selector="app.kubernetes.io/name=production-smoke,archideal.io/invocation=$invocation_id" \
+    --selector="app.kubernetes.io/name=production-smoke,ioarr.io/invocation=$invocation_id" \
     -o wide >&2 || true
   exit 1
 fi
@@ -191,15 +191,15 @@ python "$script_dir/validate-production-smoke-job.py" \
   --expected-invocation "$invocation_id" \
   --expected-image "$expected_console_image" >/dev/null
 
-ARCHIDEAL_BASE_URL="https://$public_host" \
-ARCHIDEAL_BEARER_TOKEN_FILE="$smoke_token_file" \
-ARCHIDEAL_INGEST_TOKEN_FILE="$ingest_token_file" \
+IOARR_BASE_URL="https://$public_host" \
+IOARR_BEARER_TOKEN_FILE="$smoke_token_file" \
+IOARR_INGEST_TOKEN_FILE="$ingest_token_file" \
   python "$script_dir/../../scripts/check-architecture.py" \
     --production \
     --exercise-api-ingest \
     --device-id "$smoke_device_id"
 python "$script_dir/../../scripts/check-device-registry.py" \
-  --base-url "https://$public_host/dealiot" \
+  --base-url "https://$public_host/ioarriot" \
   --bearer-token-file "$smoke_token_file" \
   --device-id "${smoke_device_id}-registry"
 printf 'Fresh production smoke %s passed for release %s.\n' \

@@ -61,7 +61,7 @@ class ReleaseCoherenceTests(unittest.TestCase):
                         "replicas": 2,
                         "template": {
                             "metadata": {
-                                "annotations": {"archideal.io/release": release}
+                                "annotations": {"ioarr.io/release": release}
                             },
                             "spec": copy.deepcopy(pod_spec),
                         },
@@ -75,7 +75,7 @@ class ReleaseCoherenceTests(unittest.TestCase):
                         "metadata": {
                             "name": f"{name}-{index}",
                             "labels": {"app.kubernetes.io/name": name},
-                            "annotations": {"archideal.io/release": release},
+                            "annotations": {"ioarr.io/release": release},
                         },
                         "spec": copy.deepcopy(pod_spec),
                         "status": {
@@ -106,7 +106,7 @@ class ReleaseCoherenceTests(unittest.TestCase):
     def test_mixed_controller_templates_are_rejected(self) -> None:
         controllers, pods = self.snapshots()
         controllers["items"][3]["spec"]["template"]["metadata"]["annotations"][
-            "archideal.io/release"
+            "ioarr.io/release"
         ] = "release-0"
 
         with self.assertRaisesRegex(ValueError, "mixed releases"):
@@ -115,7 +115,7 @@ class ReleaseCoherenceTests(unittest.TestCase):
     def test_ready_pod_from_previous_release_is_rejected(self) -> None:
         controllers, pods = self.snapshots()
         pods["items"][0]["metadata"]["annotations"][
-            "archideal.io/release"
+            "ioarr.io/release"
         ] = "release-0"
 
         with self.assertRaisesRegex(ValueError, "Ready pods from mixed releases"):
@@ -175,32 +175,32 @@ class ReleaseCoherenceTests(unittest.TestCase):
         ingress = {
             "kind": "Ingress",
             "metadata": {
-                "name": "archideal",
-                "labels": {"archideal.io/release": "release-1"},
+                "name": "ioarr",
+                "labels": {"ioarr.io/release": "release-1"},
                 "annotations": {
-                    "archideal.io/release": "release-1",
-                    "archideal.io/promotion-state": "succeeded",
-                    "archideal.io/promotion-release": "release-1",
-                    "archideal.io/active-release": "release-1",
+                    "ioarr.io/release": "release-1",
+                    "ioarr.io/promotion-state": "succeeded",
+                    "ioarr.io/promotion-release": "release-1",
+                    "ioarr.io/active-release": "release-1",
                 },
             },
             "spec": {
-                "rules": [{"host": "deal.example.org"}],
-                "tls": [{"hosts": ["deal.example.org"]}],
+                "rules": [{"host": "ioarr.example.org"}],
+                "tls": [{"hosts": ["ioarr.example.org"]}],
             },
         }
 
         self.module.validate_promoted_ingress(
             ingress,
             expected_release="release-1",
-            expected_host="deal.example.org",
+            expected_host="ioarr.example.org",
         )
-        ingress["metadata"]["annotations"]["archideal.io/promotion-state"] = "failed"
+        ingress["metadata"]["annotations"]["ioarr.io/promotion-state"] = "failed"
         with self.assertRaisesRegex(ValueError, "promotion-state"):
             self.module.validate_promoted_ingress(
                 ingress,
                 expected_release="release-1",
-                expected_host="deal.example.org",
+                expected_host="ioarr.example.org",
             )
 
 

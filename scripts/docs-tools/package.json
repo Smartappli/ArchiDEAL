@@ -1,5 +1,5 @@
 {
-  "name": "archideal-docs",
+  "name": "ioarr-docs",
   "private": true,
   "dependencies": {
     "markdown-it": "15.1.0",

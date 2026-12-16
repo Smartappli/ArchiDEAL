@@ -7,7 +7,7 @@ RUN tar -xzf /tmp/source.tar.gz --strip-components=1 \
  && git apply /tmp/go-dependencies.patch \
  && go mod download \
  && go mod verify \
- && go build -mod=readonly -trimpath -ldflags="-X github.com/oauth2-proxy/oauth2-proxy/v7/pkg/version.VERSION=v7.15.6-archideal" -o /out/oauth2-proxy .
+ && go build -mod=readonly -trimpath -ldflags="-X github.com/oauth2-proxy/oauth2-proxy/v7/pkg/version.VERSION=v7.15.6-ioarr" -o /out/oauth2-proxy .
 
 FROM quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
 COPY --from=build /out/oauth2-proxy /bin/oauth2-proxy

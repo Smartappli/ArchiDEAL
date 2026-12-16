@@ -1,6 +1,6 @@
 # Troubleshoot by symptom
 
-[ArchiDEAL](README.md) · [Français](../fr/42-troubleshooting.md) · **English** · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
+[IoARR](README.md) · [Français](../fr/42-troubleshooting.md) · **English** · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
 
 Start with environment, service, UTC time and first error. Redact secrets, cookies and personal data from shared excerpts.
 
@@ -29,4 +29,4 @@ Repeat the original scenario and compare the same reading before and after the f
 
 ---
 
-← [Backup and recovery](41-recovery.md) · [ArchiDEAL](README.md) · [Respond to the 25 Kubernetes alerts](43-alerts.md) →
+← [Backup and recovery](41-recovery.md) · [IoARR](README.md) · [Respond to the 25 Kubernetes alerts](43-alerts.md) →

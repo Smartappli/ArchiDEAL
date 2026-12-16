@@ -13,7 +13,7 @@ SCRIPT = ROOT / "deploy/kubernetes/prepare-rollouts.py"
 
 
 def load_module():
-    spec = importlib.util.spec_from_file_location("archideal_prepare_rollouts", SCRIPT)
+    spec = importlib.util.spec_from_file_location("ioarr_prepare_rollouts", SCRIPT)
     if spec is None or spec.loader is None:
         raise RuntimeError("could not load rollout preparation module")
     module = importlib.util.module_from_spec(spec)
@@ -40,7 +40,7 @@ spec:
   template:
     metadata:
       labels: {app: service-a}
-      annotations: {archideal.io/release: release-1}
+      annotations: {ioarr.io/release: release-1}
     spec: {containers: []}
 ---
 apiVersion: apps/v1
@@ -68,7 +68,7 @@ spec:
                 )
                 self.assertEqual(
                     document["spec"]["template"]["metadata"]["annotations"][
-                        "archideal.io/runtime-revision"
+                        "ioarr.io/runtime-revision"
                     ],
                     revision,
                 )

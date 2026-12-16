@@ -1,6 +1,6 @@
 # Superviser du navigateur à PostgreSQL
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/04-operations.md) · [Deutsch](../de/04-operations.md) · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · [Português](../pt/04-operations.md)
+[IoARR](README.md) · **Français** · [English](../en/04-operations.md) · [Deutsch](../de/04-operations.md) · [Nederlands](../nl/04-operations.md) · [Español](../es/04-operations.md) · [Português](../pt/04-operations.md)
 
 ## Objectifs sur 30 jours glissants
 
@@ -29,12 +29,12 @@ flowchart TD
 
 1. `apisix_http_status` · Calculez la proportion de 5xx parmi 2xx, 3xx et 5xx. Une alerte rapide exige 7,2 % sur 5 min et 1 h. Pour une dégradation lente, comparez 0,75 % sur 1 h et 24 h.
 
-2. `dealiot_bridge_received_total` / `dealiot_bridge_forwarded_total` · Comparez les variations sur la même période. Vérifiez la disponibilité des courtiers avant de relancer le pont.
+2. `ioarriot_bridge_received_total` / `ioarriot_bridge_forwarded_total` · Comparez les variations sur la même période. Vérifiez la disponibilité des courtiers avant de relancer le pont.
 
-3. `dealdata_consumer_event_age_seconds` · Contrôlez l’heure source, le retard par partition et les erreurs d’insertion. Archivez la plage UTC et l’identifiant du déploiement avec une lecture réussie après correction.
+3. `ioarrdata_consumer_event_age_seconds` · Contrôlez l’heure source, le retard par partition et les erreurs d’insertion. Archivez la plage UTC et l’identifiant du déploiement avec une lecture réussie après correction.
 
 [TP 4 · Calculer un budget d’erreurs](33-budget.md) · [TP 5 · Mesurer la fraîcheur](34-lag.md) · [Dépanner par symptôme](42-troubleshooting.md)
 
 ---
 
-← [Accès, routes et isolation](03-access.md) · [ArchiDEAL](README.md) · [Préparer une décision de mise en service](05-production.md) →
+← [Accès, routes et isolation](03-access.md) · [IoARR](README.md) · [Préparer une décision de mise en service](05-production.md) →

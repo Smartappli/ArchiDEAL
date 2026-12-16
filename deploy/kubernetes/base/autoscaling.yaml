@@ -3,7 +3,7 @@ kind: HorizontalPodAutoscaler
 metadata:
   name: oauth2-proxy
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
@@ -24,7 +24,7 @@ kind: HorizontalPodAutoscaler
 metadata:
   name: apisix
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
@@ -56,14 +56,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealinterface
+  name: ioarrinterface
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealinterface
+    name: ioarrinterface
   minReplicas: 2
   maxReplicas: 6
   metrics:
@@ -77,14 +77,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealhost
+  name: ioarrhost
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealhost
+    name: ioarrhost
   minReplicas: 3
   maxReplicas: 12
   behavior:
@@ -111,14 +111,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealhost-runtime-controller
+  name: ioarrhost-runtime-controller
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealhost-runtime-controller
+    name: ioarrhost-runtime-controller
   minReplicas: 2
   maxReplicas: 6
   metrics:
@@ -132,14 +132,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealhost-runtime-worker
+  name: ioarrhost-runtime-worker
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealhost-runtime-worker
+    name: ioarrhost-runtime-worker
   minReplicas: 2
   maxReplicas: 4
   behavior:
@@ -160,14 +160,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealdata-core
+  name: ioarrdata-core
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealdata-core
+    name: ioarrdata-core
   minReplicas: 2
   maxReplicas: 8
   metrics:
@@ -181,14 +181,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealdata-gps
+  name: ioarrdata-gps
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealdata-gps
+    name: ioarrdata-gps
   minReplicas: 2
   maxReplicas: 8
   metrics:
@@ -202,14 +202,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealdata-sensor
+  name: ioarrdata-sensor
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealdata-sensor
+    name: ioarrdata-sensor
   minReplicas: 2
   maxReplicas: 8
   metrics:
@@ -223,14 +223,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealiot-console
+  name: ioarriot-console
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealiot-console
+    name: ioarriot-console
   minReplicas: 2
   maxReplicas: 6
   metrics:
@@ -246,7 +246,7 @@ kind: HorizontalPodAutoscaler
 metadata:
   name: mqtt-kafka-bridge
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
@@ -278,14 +278,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealdata-gps-consumer
+  name: ioarrdata-gps-consumer
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealdata-gps-consumer
+    name: ioarrdata-gps-consumer
   minReplicas: 2
   maxReplicas: 3
   behavior:
@@ -306,14 +306,14 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: dealdata-sensor-consumer
+  name: ioarrdata-sensor-consumer
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: dealdata-sensor-consumer
+    name: ioarrdata-sensor-consumer
   minReplicas: 2
   maxReplicas: 3
   behavior:

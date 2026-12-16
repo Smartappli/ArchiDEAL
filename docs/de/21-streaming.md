@@ -1,6 +1,6 @@
 # Workshop · Stumme Kamera untersuchen
 
-[ArchiDEAL](README.md) · [Français](../fr/21-streaming.md) · [English](../en/21-streaming.md) · **Deutsch** · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
+[IoARR](README.md) · [Français](../fr/21-streaming.md) · [English](../en/21-streaming.md) · **Deutsch** · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
 
 **B · 60 Min.** — Sensoren funktionieren, doch eine Kamera liefert kein nutzbares Video. Unterscheiden Sie Vertragsfehler von Speicherausfällen.
 
@@ -30,4 +30,4 @@ Geben Sie eine Zeitleiste und ein zu korrigierendes Metadatenbeispiel ab. Bewahr
 
 ---
 
-← [Workshop · Feldstation abnehmen](20-field.md) · [ArchiDEAL](README.md) · [Workshop · Wiederanlauf freigeben](22-recovery.md) →
+← [Workshop · Feldstation abnehmen](20-field.md) · [IoARR](README.md) · [Workshop · Wiederanlauf freigeben](22-recovery.md) →

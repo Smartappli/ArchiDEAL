@@ -1,6 +1,6 @@
 # Practicum 5 · Actualiteit meten
 
-[ArchiDEAL](README.md) · [Français](../fr/34-lag.md) · [English](../en/34-lag.md) · [Deutsch](../de/34-lag.md) · **Nederlands** · [Español](../es/34-lag.md) · [Português](../pt/34-lag.md)
+[IoARR](README.md) · [Français](../fr/34-lag.md) · [English](../en/34-lag.md) · [Deutsch](../de/34-lag.md) · **Nederlands** · [Español](../es/34-lag.md) · [Português](../pt/34-lag.md)
 
 [Interactief lab](../index.html#nl/34-lag)
 
@@ -14,7 +14,7 @@ Bereken de leeftijd in seconden bij de eerste opslag.
 sequenceDiagram
     participant S as Station
     participant K as Kafka
-    participant D as DEALData
+    participant D as IoARRData
     S->>K: Meettijd
     K->>D: raw.sensor
     D->>D: Eerste opslag
@@ -42,4 +42,4 @@ Controleer bij negatieve leeftijden eerst tijdstempel en klokafwijking.
 
 ---
 
-← [Practicum 4 · Een foutbudget berekenen](33-budget.md) · [ArchiDEAL](README.md) · [Practicum 6 · Een herstelpunt kiezen](35-release.md) →
+← [Practicum 4 · Een foutbudget berekenen](33-budget.md) · [IoARR](README.md) · [Practicum 6 · Een herstelpunt kiezen](35-release.md) →

@@ -1,11 +1,11 @@
 # Frühere Objektversion abrufen
 
-[ArchiDEAL](README.md) · [Français](../fr/13-rustfs.md) · [English](../en/13-rustfs.md) · **Deutsch** · [Nederlands](../nl/13-rustfs.md) · [Español](../es/13-rustfs.md) · [Português](../pt/13-rustfs.md)
+[IoARR](README.md) · [Français](../fr/13-rustfs.md) · [English](../en/13-rustfs.md) · **Deutsch** · [Nederlands](../nl/13-rustfs.md) · [Español](../es/13-rustfs.md) · [Português](../pt/13-rustfs.md)
 
 **B · 15 Min.** — Ein Job ersetzt ein abgeleitetes Bild. Prüfen Sie die Lesbarkeit der vorherigen Version. Starten Sie den Test mit Bash, OpenSSL und Docker im Stammverzeichnis. Er erzeugt Schlüssel und entfernt seine isolierten Volumes beim Beenden.
 
 ```bash
-cd components/DEALIoT
+cd components/IoARRIoT
 bash scripts/smoke-rustfs.sh
 ```
 
@@ -33,7 +33,7 @@ Der Testschlüssel ist `media-derived/test.txt`. Suchen Sie in `scripts/smoke-ru
 
 ## Vier Knoten prüfen
 
-Für dauerhafte Volumes erstellen Sie die lokale Datei nach Schritt 1 der Flink-Anleitung. Führen Sie beide Blöcke in `components/DEALIoT` im selben Terminal aus.
+Für dauerhafte Volumes erstellen Sie die lokale Datei nach Schritt 1 der Flink-Anleitung. Führen Sie beide Blöcke in `components/IoARRIoT` im selben Terminal aus.
 
 ```bash
 iot() { docker compose -f docker-compose.yml -f docker-compose.dev.yml "$@"; }
@@ -58,4 +58,4 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 
 ---
 
-← [Position und Temperatur senden](12-events.md) · [ArchiDEAL](README.md) · [Einen Flink-Job bis zum Speicher verfolgen](14-stream.md) →
+← [Position und Temperatur senden](12-events.md) · [IoARR](README.md) · [Einen Flink-Job bis zum Speicher verfolgen](14-stream.md) →

@@ -9,7 +9,7 @@ from pathlib import Path
 PINS = Path(__file__).resolve().parents[1] / "deploy/kubernetes/upstream-images.json"
 UPSTREAM = "oauth2-proxy/oauth2-proxy"
 RELEASE = f"https://github.com/{UPSTREAM}/releases/tag/"
-MARKER = "<!-- archideal:official-oauth2-proxy -->"
+MARKER = "<!-- ioarr:official-oauth2-proxy -->"
 
 
 def version(tag):
@@ -41,7 +41,7 @@ def reconcile(pin, release, tickets, endpoint):
         return None  # Respect a maintainer's decision to close this version's review.
     body = (
         f"{MARKER}\nThe official publisher released [{latest}]({RELEASE}{latest}). "
-        f"ArchiDEAL currently pins {current} at `{pin['image']}`.\n\n"
+        f"IoARR currently pins {current} at `{pin['image']}`.\n\n"
         f"Review the release notes and resolve `quay.io/{UPSTREAM}:{latest}` to its digest. "
         "Open a pull request updating both `source_release` and `image` in "
         "`deploy/kubernetes/upstream-images.json`. Update the source commit, archive checksum, "

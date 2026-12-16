@@ -1,6 +1,6 @@
 # TP 2 · Diagnostiquer un conflit
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/31-revisions.md) · [Deutsch](../de/31-revisions.md) · [Nederlands](../nl/31-revisions.md) · [Español](../es/31-revisions.md) · [Português](../pt/31-revisions.md)
+[IoARR](README.md) · **Français** · [English](../en/31-revisions.md) · [Deutsch](../de/31-revisions.md) · [Nederlands](../nl/31-revisions.md) · [Español](../es/31-revisions.md) · [Português](../pt/31-revisions.md)
 
 [Laboratoire interactif](../index.html#fr/31-revisions)
 
@@ -39,4 +39,4 @@ Rédigez le message à afficher à l’autre opérateur. Proposez de relire la f
 
 ---
 
-← [TP 1 · Combien de relevés ?](30-replay.md) · [ArchiDEAL](README.md) · [TP 3 · Restaurer une version](32-storage.md) →
+← [TP 1 · Combien de relevés ?](30-replay.md) · [IoARR](README.md) · [TP 3 · Restaurer une version](32-storage.md) →

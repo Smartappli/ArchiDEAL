@@ -14,13 +14,13 @@ PRODUCTION_DOCKERFILES = (
     "deploy/apisix/Dockerfile",
     "deploy/apisix-runtime/Dockerfile",
     "deploy/oauth2-proxy/Dockerfile",
-    "components/DEALIoT/management-console/Dockerfile",
-    "components/DEALIoT/mqtt-kafka-bridge/Dockerfile",
-    "components/DEALHost/Dockerfile",
-    "components/DEALData/core_layer/Dockerfile",
-    "components/DEALData/gps_layer/Dockerfile",
-    "components/DEALData/sensor_layer/Dockerfile",
-    "components/DEALInterface/Dockerfile",
+    "components/IoARRIoT/management-console/Dockerfile",
+    "components/IoARRIoT/mqtt-kafka-bridge/Dockerfile",
+    "components/IoARRHost/Dockerfile",
+    "components/IoARRData/core_layer/Dockerfile",
+    "components/IoARRData/gps_layer/Dockerfile",
+    "components/IoARRData/sensor_layer/Dockerfile",
+    "components/IoARRInterface/Dockerfile",
 )
 
 
@@ -31,7 +31,7 @@ class ProductionImageContracts(unittest.TestCase):
             (policy_root / "supply-chain-policy.yaml").read_text(encoding="utf-8")
         )["images"]["IMAGE_APISIX"]
         validate_base = runpy.run_path(str(policy_root / "apisix_base.py"))["validate_base"]
-        self.assertEqual(image["repository"], "ghcr.io/smartappli/archideal-apisix")
+        self.assertEqual(image["repository"], "ghcr.io/smartappli/ioarr-apisix")
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory)
             dockerfile = checkout / image["dockerfile"]
@@ -64,11 +64,11 @@ class ProductionImageContracts(unittest.TestCase):
                         continue
                     self.assertRegex(image, PINNED_IMAGE)
 
-    def test_dealhost_installs_only_hash_locked_runtime_dependencies(self) -> None:
-        dockerfile = (ROOT / "components/DEALHost/Dockerfile").read_text(
+    def test_ioarrhost_installs_only_hash_locked_runtime_dependencies(self) -> None:
+        dockerfile = (ROOT / "components/IoARRHost/Dockerfile").read_text(
             encoding="utf-8"
         )
-        lock = (ROOT / "components/DEALHost/requirements.lock").read_text(
+        lock = (ROOT / "components/IoARRHost/requirements.lock").read_text(
             encoding="utf-8"
         )
 
@@ -80,7 +80,7 @@ class ProductionImageContracts(unittest.TestCase):
 
     def test_mqtt_bridge_runtime_avoids_unneeded_os_packages(self) -> None:
         manifest = tomllib.loads(
-            (ROOT / "components/DEALIoT/mqtt-kafka-bridge/Cargo.toml").read_text(
+            (ROOT / "components/IoARRIoT/mqtt-kafka-bridge/Cargo.toml").read_text(
                 encoding="utf-8"
             )
         )
@@ -100,10 +100,10 @@ class ProductionImageContracts(unittest.TestCase):
     def test_production_build_contexts_exclude_common_secret_files(self) -> None:
         contexts = (
             "deploy/apisix/.dockerignore",
-            "components/DEALIoT/.dockerignore",
-            "components/DEALHost/.dockerignore",
-            "components/DEALData/.dockerignore",
-            "components/DEALInterface/.dockerignore",
+            "components/IoARRIoT/.dockerignore",
+            "components/IoARRHost/.dockerignore",
+            "components/IoARRData/.dockerignore",
+            "components/IoARRInterface/.dockerignore",
         )
         for relative_path in contexts:
             with self.subTest(context=relative_path):
@@ -195,11 +195,11 @@ class ProductionImageContracts(unittest.TestCase):
             )
         )
         required_paths = {
-            "components/DEALIoT/.dockerignore",
-            "components/DEALIoT/Cargo.lock",
-            "components/DEALIoT/Cargo.toml",
-            "components/DEALIoT/management-console/**",
-            "components/DEALIoT/mqtt-kafka-bridge/**",
+            "components/IoARRIoT/.dockerignore",
+            "components/IoARRIoT/Cargo.lock",
+            "components/IoARRIoT/Cargo.toml",
+            "components/IoARRIoT/management-console/**",
+            "components/IoARRIoT/mqtt-kafka-bridge/**",
         }
         events = workflow.get("on", workflow.get(True))
         self.assertIsInstance(events, dict)

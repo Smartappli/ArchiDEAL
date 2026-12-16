@@ -1,6 +1,6 @@
 # Prepare a release decision
 
-[ArchiDEAL](README.md) · [Français](../fr/05-production.md) · **English** · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
+[IoARR](README.md) · [Français](../fr/05-production.md) · **English** · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · [Español](../es/05-production.md) · [Português](../pt/05-production.md)
 
 **C** · Kubernetes targets operators of one organisation. It requires at least three zones and highly available external data services. This guide grants no live environment approval.
 
@@ -43,4 +43,4 @@ Hold release if evidence is missing, a metric lacks an owner, a supplier excepti
 
 ---
 
-← [Monitor from browser to PostgreSQL](04-operations.md) · [ArchiDEAL](README.md) · [Use the operator console](06-interface.md) →
+← [Monitor from browser to PostgreSQL](04-operations.md) · [IoARR](README.md) · [Use the operator console](06-interface.md) →

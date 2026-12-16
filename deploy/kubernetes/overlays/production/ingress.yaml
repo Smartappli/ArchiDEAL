@@ -1,13 +1,13 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: archideal
+  name: ioarr
   labels:
-    app.kubernetes.io/name: archideal-edge
-    app.kubernetes.io/part-of: archideal
-    archideal.io/release: "${RELEASE_ID}"
+    app.kubernetes.io/name: ioarr-edge
+    app.kubernetes.io/part-of: ioarr
+    ioarr.io/release: "${RELEASE_ID}"
   annotations:
-    archideal.io/release: "${RELEASE_ID}"
+    ioarr.io/release: "${RELEASE_ID}"
     cert-manager.io/cluster-issuer: "${CLUSTER_ISSUER}"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"

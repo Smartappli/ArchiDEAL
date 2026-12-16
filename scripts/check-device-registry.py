@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the compact-stack DEALIoT registry through its public APISIX route."""
+"""Exercise the compact-stack IoARRIoT registry through its public APISIX route."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def json_request(
         parsed = json.loads(response_body) if response_body else {}
         if not isinstance(parsed, dict):
             raise RuntimeError(
-                "DEALIoT registry error response must be a JSON object"
+                "IoARRIoT registry error response must be a JSON object"
             ) from exc
         response_headers = dict(exc.headers.items()) if exc.headers else {}
         return exc.code, parsed, response_headers
@@ -62,7 +62,7 @@ def json_request(
 def require_device(payload: dict[str, object], device_id: str) -> dict[str, object]:
     device = payload.get("device")
     if not isinstance(device, dict) or device.get("device_id") != device_id:
-        raise RuntimeError("DEALIoT registry returned an unexpected device document")
+        raise RuntimeError("IoARRIoT registry returned an unexpected device document")
     return device
 
 
@@ -82,7 +82,7 @@ def check_registry(
         method="POST",
         payload={
             "device_id": device_id,
-            "display_name": "ArchiDEAL smoke device",
+            "display_name": "IoARR smoke device",
             "kind": "sensor",
             "status": "provisioning",
             "labels": {"purpose": "architecture-smoke"},
@@ -138,7 +138,7 @@ def check_registry(
     if (
         status != HTTPStatus.OK
         or detail.get("status") != "active"
-        or detail.get("display_name") != "ArchiDEAL smoke device"
+        or detail.get("display_name") != "IoARR smoke device"
         or detail_etag != updated_etag
     ):
         raise RuntimeError("device registry read-after-write validation failed")
@@ -165,17 +165,17 @@ def check_registry(
         raise RuntimeError("retired device remains exposed by the active registry API")
 
     print(
-        f"ok: DEALIoT registry protected stale writes and retired {device_id} "
+        f"ok: IoARRIoT registry protected stale writes and retired {device_id} "
         f"at revision {expected_retired_etag}"
     )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    http_port = os.getenv("ARCHIDEAL_HTTP_PORT", "8080")
+    http_port = os.getenv("IOARR_HTTP_PORT", "8080")
     parser.add_argument(
         "--base-url",
-        default=f"http://127.0.0.1:{http_port}/dealiot",
+        default=f"http://127.0.0.1:{http_port}/ioarriot",
     )
     parser.add_argument("--device-id", required=True)
     parser.add_argument(

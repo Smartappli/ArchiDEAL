@@ -1,6 +1,6 @@
 # Workshop · Accept a field station
 
-[ArchiDEAL](README.md) · [Français](../fr/20-field.md) · **English** · [Deutsch](../de/20-field.md) · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
+[IoARR](README.md) · [Français](../fr/20-field.md) · **English** · [Deutsch](../de/20-field.md) · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
 
 **A · 60 min** — A technician installs B17. An analyst must tell two deliveries of one measurement apart.
 
@@ -30,4 +30,4 @@ Submit a before/after table with three publishes, two readings and the 412 confl
 
 ---
 
-← [Integrate a GPS source over HTTP](16-http.md) · [ArchiDEAL](README.md) · [Workshop · Investigate a silent camera](21-streaming.md) →
+← [Integrate a GPS source over HTTP](16-http.md) · [IoARR](README.md) · [Workshop · Investigate a silent camera](21-streaming.md) →

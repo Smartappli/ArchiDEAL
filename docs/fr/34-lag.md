@@ -1,6 +1,6 @@
 # TP 5 · Mesurer la fraîcheur
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/34-lag.md) · [Deutsch](../de/34-lag.md) · [Nederlands](../nl/34-lag.md) · [Español](../es/34-lag.md) · [Português](../pt/34-lag.md)
+[IoARR](README.md) · **Français** · [English](../en/34-lag.md) · [Deutsch](../de/34-lag.md) · [Nederlands](../nl/34-lag.md) · [Español](../es/34-lag.md) · [Português](../pt/34-lag.md)
 
 [Laboratoire interactif](../index.html#fr/34-lag)
 
@@ -14,7 +14,7 @@ Calculez l’âge de chaque mesure à la première insertion, en secondes.
 sequenceDiagram
     participant S as Station
     participant K as Kafka
-    participant D as DEALData
+    participant D as IoARRData
     S->>K: Heure de mesure
     K->>D: raw.sensor
     D->>D: Heure de première insertion
@@ -42,4 +42,4 @@ Si l’âge devient négatif, vérifiez l’horodatage source et la dérive de l
 
 ---
 
-← [TP 4 · Calculer un budget d’erreurs](33-budget.md) · [ArchiDEAL](README.md) · [TP 6 · Choisir un point de reprise](35-release.md) →
+← [TP 4 · Calculer un budget d’erreurs](33-budget.md) · [IoARR](README.md) · [TP 6 · Choisir un point de reprise](35-release.md) →

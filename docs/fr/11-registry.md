@@ -1,6 +1,6 @@
 # Enregistrer un appareil sans écraser une modification
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/11-registry.md) · [Deutsch](../de/11-registry.md) · [Nederlands](../nl/11-registry.md) · [Español](../es/11-registry.md) · [Português](../pt/11-registry.md)
+[IoARR](README.md) · **Français** · [English](../en/11-registry.md) · [Deutsch](../de/11-registry.md) · [Nederlands](../nl/11-registry.md) · [Español](../es/11-registry.md) · [Português](../pt/11-registry.md)
 
 **A · 15 min** — Deux personnes ouvrent la fiche B17. L’une active l’appareil. L’autre tente de le renommer depuis la fiche initiale. Gardez le même terminal pour tout l’exercice.
 
@@ -25,8 +25,8 @@ sequenceDiagram
 set -a
 source .env
 set +a
-base="http://127.0.0.1:$ARCHIDEAL_HTTP_PORT"
-collection="$base/dealiot/api/devices"
+base="http://127.0.0.1:$IOARR_HTTP_PORT"
+collection="$base/ioarriot/api/devices"
 id="b17-reg-$(date +%s)"
 url="$collection/$id"
 body=$(printf '{"device_id":"%s","display_name":"B17","kind":"sensor","status":"provisioning","labels":{"purpose":"lab"}}' "$id")
@@ -68,4 +68,4 @@ python scripts/check-device-registry.py --device-id "$device"
 
 ---
 
-← [Première visite en local](10-start.md) · [ArchiDEAL](README.md) · [Publier une position et une température](12-events.md) →
+← [Première visite en local](10-start.md) · [IoARR](README.md) · [Publier une position et une température](12-events.md) →

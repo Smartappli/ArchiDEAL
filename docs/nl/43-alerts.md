@@ -1,8 +1,8 @@
 # Reageren op de 25 Kubernetes-meldingen
 
-[ArchiDEAL](README.md) · [Français](../fr/43-alerts.md) · [English](../en/43-alerts.md) · [Deutsch](../de/43-alerts.md) · **Nederlands** · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
+[IoARR](README.md) · [Français](../fr/43-alerts.md) · [English](../en/43-alerts.md) · [Deutsch](../de/43-alerts.md) · **Nederlands** · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
 
-De namen zijn achtervoegsels van de regels met voorvoegsel `ArchiDEAL` in `deploy/kubernetes/base/observability.yaml`. Noteer eerst betrokken diensten, begintijd, laatste gezonde versie en recente wijzigingen.
+De namen zijn achtervoegsels van de regels met voorvoegsel `IoARR` in `deploy/kubernetes/base/observability.yaml`. Noteer eerst betrokken diensten, begintijd, laatste gezonde versie en recente wijzigingen.
 
 | Melding | Eerste controle |
 | --- | --- |
@@ -25,4 +25,4 @@ Sluit na een functionele controle en normalisatie van de indicatoren. Noteer duu
 
 ---
 
-← [Problemen per symptoom oplossen](42-troubleshooting.md) · [ArchiDEAL](README.md) · [ArchiDEAL](README.md) →
+← [Problemen per symptoom oplossen](42-troubleshooting.md) · [IoARR](README.md) · [IoARR](README.md) →

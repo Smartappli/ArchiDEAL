@@ -4,7 +4,7 @@ metadata:
   name: oauth2-proxy
   labels:
     app.kubernetes.io/name: oauth2-proxy
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
@@ -17,7 +17,7 @@ metadata:
   name: apisix
   labels:
     app.kubernetes.io/name: apisix
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 2
   selector:
@@ -27,106 +27,106 @@ spec:
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealinterface
+  name: ioarrinterface
   labels:
-    app.kubernetes.io/name: dealinterface
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrinterface
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealinterface
+      app.kubernetes.io/name: ioarrinterface
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealhost
+  name: ioarrhost
   labels:
-    app.kubernetes.io/name: dealhost
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrhost
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 2
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealhost
+      app.kubernetes.io/name: ioarrhost
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealhost-runtime-controller
+  name: ioarrhost-runtime-controller
   labels:
-    app.kubernetes.io/name: dealhost-runtime-controller
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrhost-runtime-controller
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-runtime-controller
+      app.kubernetes.io/name: ioarrhost-runtime-controller
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealhost-runtime-worker
+  name: ioarrhost-runtime-worker
   labels:
-    app.kubernetes.io/name: dealhost-runtime-worker
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrhost-runtime-worker
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealhost-runtime-worker
+      app.kubernetes.io/name: ioarrhost-runtime-worker
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealdata-core
+  name: ioarrdata-core
   labels:
-    app.kubernetes.io/name: dealdata-core
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrdata-core
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-core
+      app.kubernetes.io/name: ioarrdata-core
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealdata-gps
+  name: ioarrdata-gps
   labels:
-    app.kubernetes.io/name: dealdata-gps
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrdata-gps
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-gps
+      app.kubernetes.io/name: ioarrdata-gps
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealdata-sensor
+  name: ioarrdata-sensor
   labels:
-    app.kubernetes.io/name: dealdata-sensor
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrdata-sensor
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-sensor
+      app.kubernetes.io/name: ioarrdata-sensor
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealiot-console
+  name: ioarriot-console
   labels:
-    app.kubernetes.io/name: dealiot-console
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarriot-console
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealiot-console
+      app.kubernetes.io/name: ioarriot-console
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
@@ -134,7 +134,7 @@ metadata:
   name: mqtt-kafka-bridge
   labels:
     app.kubernetes.io/name: mqtt-kafka-bridge
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 2
   selector:
@@ -144,25 +144,25 @@ spec:
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealdata-gps-consumer
+  name: ioarrdata-gps-consumer
   labels:
-    app.kubernetes.io/name: dealdata-gps-consumer
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrdata-gps-consumer
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-gps-consumer
+      app.kubernetes.io/name: ioarrdata-gps-consumer
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dealdata-sensor-consumer
+  name: ioarrdata-sensor-consumer
   labels:
-    app.kubernetes.io/name: dealdata-sensor-consumer
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrdata-sensor-consumer
+    app.kubernetes.io/part-of: ioarr
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: dealdata-sensor-consumer
+      app.kubernetes.io/name: ioarrdata-sensor-consumer

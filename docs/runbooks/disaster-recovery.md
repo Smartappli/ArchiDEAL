@@ -1,6 +1,6 @@
 # Disaster recovery runbook
 
-[ArchiDEAL](../README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
+[IoARR](../README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
 
 This runbook assumes the production topology defined in `deploy/kubernetes`: Kubernetes spans at
 least three zones, while PostgreSQL, Kafka, MQTT, Valkey and APISIX etcd are external HA services.
@@ -37,7 +37,7 @@ Maintain replicated and tested recovery paths for:
 | Scenario | Immediate action | Recovery path |
 | --- | --- | --- |
 | Kubernetes region unavailable | Stop DNS changes and confirm external state health | Build secondary cluster and run ordered promotion |
-| PostgreSQL corruption | Contain writes and preserve a pre-containment snapshot | Point-in-time restore metadata, data and the DEALIoT registry to one timestamp |
+| PostgreSQL corruption | Contain writes and preserve a pre-containment snapshot | Point-in-time restore metadata, data and the IoARRIoT registry to one timestamp |
 | Kafka loss or severe lag | Quarantine MQTT producers and record offsets | Promote replicated Kafka, restore ACLs/offsets, then resume consumers |
 | etcd loss | Keep public edge on the last healthy APISIX fleet | Restore snapshot to new three-node etcd and rerun route bootstrap |
 | OIDC or Valkey unavailable | Keep the edge fail closed | Restore identity/session dependencies; never enable an auth bypass |
@@ -58,12 +58,12 @@ Maintain replicated and tested recovery paths for:
 
    ```bash
    deploy/kubernetes/deploy-production.sh \
-     --values /secure/config/archideal-dr-values.yaml \
-     --context archideal-dr \
-     --smoke-token-file /secure/tokens/archideal-smoke.jwt \
-     --release-manifest /secure/releases/archideal-dr/release-manifest.json \
-     --release-bundle /secure/releases/archideal-dr/release-manifest.sigstore.json \
-     --release-evidence-dir /secure/releases/archideal-dr
+     --values /secure/config/ioarr-dr-values.yaml \
+     --context ioarr-dr \
+     --smoke-token-file /secure/tokens/ioarr-smoke.jwt \
+     --release-manifest /secure/releases/ioarr-dr/release-manifest.json \
+     --release-bundle /secure/releases/ioarr-dr/release-manifest.sigstore.json \
+     --release-evidence-dir /secure/releases/ioarr-dr
    ```
 
 6. The deployer waits for ExternalSecrets, the Kafka topic/ISR preflight, migrations, all
@@ -75,7 +75,7 @@ Maintain replicated and tested recovery paths for:
 8. Resume producers gradually. Confirm one test event reaches exactly one expected persistence
    record before removing quarantine or increasing traffic.
 
-If an ArchiDEAL Ingress already exists in the target cluster, the deployer stops unless
+If an IoARR Ingress already exists in the target cluster, the deployer stops unless
 `--approve-live-upgrade` is provided. That flag is an operator assertion that migrations follow the
 expand/contract pattern and remain compatible with the version currently serving traffic; it is
 not a technical bypass for a destructive migration.
@@ -84,17 +84,17 @@ not a technical bypass for a destructive migration.
 
 Do not route traffic to a release whose migration, rollout, bootstrap, certificate or smoke gate
 failed. From the first cluster mutation onward, the deployer's `EXIT` fence deletes
-`ingress/archideal`, waits for absence, preserves the original exit code and records these Namespace
+`ingress/ioarr`, waits for absence, preserves the original exit code and records these Namespace
 annotations:
 
-- `archideal.io/promotion-state=failed`;
-- `archideal.io/promotion-release=<failed target>`;
-- `archideal.io/active-release=none`;
-- `archideal.io/previous-release=<pre-mutation unanimous release>` when one was proven;
-- `archideal.io/promotion-invocation=<fresh attempt>`.
+- `ioarr.io/promotion-state=failed`;
+- `ioarr.io/promotion-release=<failed target>`;
+- `ioarr.io/active-release=none`;
+- `ioarr.io/previous-release=<pre-mutation unanimous release>` when one was proven;
+- `ioarr.io/promotion-invocation=<fresh attempt>`.
 
 If the command reports that Ingress deletion or verification failed, manually verify
-`kubectl --context CONTEXT -n archideal get ingress archideal` returns NotFound and remove upstream
+`kubectl --context CONTEXT -n ioarr get ingress ioarr` returns NotFound and remove upstream
 DNS/load-balancer routing before proceeding. Preserve the failed Job/Pod logs and Namespace
 annotations as incident evidence.
 
@@ -106,12 +106,12 @@ checkout. After an explicit expand/contract compatibility review, run:
 
 ```bash
 make -C /secure/releases/release-previous/source production-rollback \
-  KUBE_CONTEXT=archideal-production \
+  KUBE_CONTEXT=ioarr-production \
   ROLLBACK_VALUES=/secure/releases/release-previous/values.yaml \
   ROLLBACK_RELEASE_MANIFEST=/secure/releases/release-previous/release-manifest.json \
   ROLLBACK_RELEASE_BUNDLE=/secure/releases/release-previous/release-manifest.sigstore.json \
   ROLLBACK_RELEASE_EVIDENCE_DIR=/secure/releases/release-previous \
-  ARCHIDEAL_BEARER_TOKEN_FILE=/secure/tokens/archideal-smoke.jwt \
+  IOARR_BEARER_TOKEN_FILE=/secure/tokens/ioarr-smoke.jwt \
   APPROVE_SCHEMA_COMPATIBLE_ROLLBACK=1
 ```
 

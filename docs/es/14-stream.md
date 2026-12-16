@@ -1,15 +1,15 @@
 # Seguir un trabajo de Flink hasta el almacenamiento
 
-[ArchiDEAL](README.md) · [Français](../fr/14-stream.md) · [English](../en/14-stream.md) · [Deutsch](../de/14-stream.md) · [Nederlands](../nl/14-stream.md) · **Español** · [Português](../pt/14-stream.md)
+[IoARR](README.md) · [Français](../fr/14-stream.md) · [English](../en/14-stream.md) · [Deutsch](../de/14-stream.md) · [Nederlands](../nl/14-stream.md) · **Español** · [Português](../pt/14-stream.md)
 
 **B · 35 min** — Usa dos terminales, Docker Compose reciente, Python y GNU `timeout`. Detén el entorno compacto. Usa los puertos de desarrollo en un equipo de confianza.
 
 ## 1. Prepara los valores locales
 
-En una copia nueva el bloque crea `components/DEALIoT/.env` sin sobrescribir un archivo existente. Si ya existe, revisa las variables de `.env.example` y ejecuta solo la validación de Compose. La configuración cubre esta prueba específica.
+En una copia nueva el bloque crea `components/IoARRIoT/.env` sin sobrescribir un archivo existente. Si ya existe, revisa las variables de `.env.example` y ejecuta solo la validación de Compose. La configuración cubre esta prueba específica.
 
 ```bash
-cd components/DEALIoT
+cd components/IoARRIoT
 python - <<'PY'
 import base64, os, re, secrets
 from pathlib import Path
@@ -32,7 +32,7 @@ bash scripts/smoke-e2e.sh
 
 ```mermaid
 flowchart LR
-  D[MQTT] --> B[DEALIoT]
+  D[MQTT] --> B[IoARRIoT]
   B --> V{"¿Contrato válido?"}
   V --> K[raw.sensor] --> F[Flink 2.2.2]
   V --> L[dlq.events]
@@ -65,4 +65,4 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 
 ---
 
-← [Recuperar una versión anterior de un objeto](13-rustfs.md) · [ArchiDEAL](README.md) · [Inspeccionar Kubernetes sin desplegar](15-render.md) →
+← [Recuperar una versión anterior de un objeto](13-rustfs.md) · [IoARR](README.md) · [Inspeccionar Kubernetes sin desplegar](15-render.md) →

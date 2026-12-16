@@ -1,0 +1,209 @@
+services:
+  core-db:
+    image: postgres:19.0-alpine
+    environment:
+      POSTGRES_DB: ioarrdata_core
+      POSTGRES_USER: ioarrdata
+      POSTGRES_PASSWORD: ${CORE_DATABASE_PASSWORD:?set CORE_DATABASE_PASSWORD}
+    volumes:
+      - core-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ioarrdata -d ioarrdata_core"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  gps-db:
+    image: postgres:19.0-alpine
+    environment:
+      POSTGRES_DB: ioarrdata_gps
+      POSTGRES_USER: ioarrdata
+      POSTGRES_PASSWORD: ${GPS_DATABASE_PASSWORD:?set GPS_DATABASE_PASSWORD}
+    volumes:
+      - gps-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ioarrdata -d ioarrdata_gps"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sensor-db:
+    image: postgres:19.0-alpine
+    environment:
+      POSTGRES_DB: ioarrdata_sensor
+      POSTGRES_USER: ioarrdata
+      POSTGRES_PASSWORD: ${SENSOR_DATABASE_PASSWORD:?set SENSOR_DATABASE_PASSWORD}
+    volumes:
+      - sensor-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ioarrdata -d ioarrdata_sensor"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  core:
+    build:
+      context: .
+      dockerfile: core_layer/Dockerfile
+    environment:
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: ${CORE_DJANGO_SECRET_KEY:?set CORE_DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,core
+      DATABASE_USE_POSTGRES: "true"
+      DATABASE_HOST: core-db
+      DATABASE_NAME: ioarrdata_core
+      DATABASE_USER: ioarrdata
+      DATABASE_PASSWORD: ${CORE_DATABASE_PASSWORD:?set CORE_DATABASE_PASSWORD}
+    ports:
+      - "7000:7000"
+    depends_on:
+      core-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/health/ready/', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  gps:
+    build:
+      context: .
+      dockerfile: gps_layer/Dockerfile
+    environment:
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: ${GPS_DJANGO_SECRET_KEY:?set GPS_DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,gps
+      IOARRDATA_INGEST_TOKEN: ${IOARRDATA_INGEST_TOKEN:?set IOARRDATA_INGEST_TOKEN}
+      DATABASE_USE_POSTGRES: "true"
+      DATABASE_HOST: gps-db
+      DATABASE_NAME: ioarrdata_gps
+      DATABASE_USER: ioarrdata
+      DATABASE_PASSWORD: ${GPS_DATABASE_PASSWORD:?set GPS_DATABASE_PASSWORD}
+    ports:
+      - "7001:7001"
+    depends_on:
+      gps-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7001/health/ready/', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sensor:
+    build:
+      context: .
+      dockerfile: sensor_layer/Dockerfile
+    environment:
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: ${SENSOR_DJANGO_SECRET_KEY:?set SENSOR_DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,sensor
+      IOARRDATA_INGEST_TOKEN: ${IOARRDATA_INGEST_TOKEN:?set IOARRDATA_INGEST_TOKEN}
+      DATABASE_USE_POSTGRES: "true"
+      DATABASE_HOST: sensor-db
+      DATABASE_NAME: ioarrdata_sensor
+      DATABASE_USER: ioarrdata
+      DATABASE_PASSWORD: ${SENSOR_DATABASE_PASSWORD:?set SENSOR_DATABASE_PASSWORD}
+    ports:
+      - "7002:7002"
+    depends_on:
+      sensor-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7002/health/ready/', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  gps-ioarriot-consumer:
+    profiles: ["ioarriot"]
+    build:
+      context: .
+      dockerfile: gps_layer/Dockerfile
+    command: ["python", "manage.py", "consume_ioarriot_kafka"]
+    environment:
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: ${GPS_DJANGO_SECRET_KEY:?set GPS_DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,gps
+      DATABASE_USE_POSTGRES: "true"
+      DATABASE_HOST: gps-db
+      DATABASE_NAME: ioarrdata_gps
+      DATABASE_USER: ioarrdata
+      DATABASE_PASSWORD: ${GPS_DATABASE_PASSWORD:?set GPS_DATABASE_PASSWORD}
+      RUN_MIGRATIONS: "0"
+      RUN_COLLECTSTATIC: "0"
+      IOARRDATA_KAFKA_BOOTSTRAP_SERVERS: ${IOARRDATA_KAFKA_BOOTSTRAP_SERVERS:-kafka1:9092,kafka2:9092,kafka3:9092}
+      IOARRDATA_GPS_KAFKA_TOPIC: ${IOARRDATA_GPS_KAFKA_TOPIC:-raw.gps}
+      IOARRDATA_GPS_KAFKA_GROUP_ID: ${IOARRDATA_GPS_KAFKA_GROUP_ID:-ioarrdata-gps-ingest}
+      IOARRDATA_KAFKA_AUTO_OFFSET_RESET: ${IOARRDATA_KAFKA_AUTO_OFFSET_RESET:-earliest}
+      IOARRDATA_KAFKA_MAX_RECORDS: ${IOARRDATA_KAFKA_MAX_RECORDS:-100}
+      IOARRDATA_KAFKA_POLL_TIMEOUT_MS: ${IOARRDATA_KAFKA_POLL_TIMEOUT_MS:-1000}
+      IOARRDATA_KAFKA_SECURITY_PROTOCOL: ${IOARRDATA_KAFKA_SECURITY_PROTOCOL:-PLAINTEXT}
+      IOARRDATA_KAFKA_SASL_MECHANISM: ${IOARRDATA_KAFKA_SASL_MECHANISM:-SCRAM-SHA-512}
+      IOARRDATA_KAFKA_SASL_USERNAME: ${IOARRDATA_KAFKA_SASL_USERNAME:-}
+      IOARRDATA_KAFKA_SASL_PASSWORD: ${IOARRDATA_KAFKA_SASL_PASSWORD:-}
+      IOARRDATA_KAFKA_SSL_CAFILE: ${IOARRDATA_KAFKA_SSL_CAFILE:-}
+      IOARRDATA_KAFKA_SSL_CERTFILE: ${IOARRDATA_KAFKA_SSL_CERTFILE:-}
+      IOARRDATA_KAFKA_SSL_KEYFILE: ${IOARRDATA_KAFKA_SSL_KEYFILE:-}
+      IOARRDATA_KAFKA_SSL_CHECK_HOSTNAME: ${IOARRDATA_KAFKA_SSL_CHECK_HOSTNAME:-true}
+    depends_on:
+      gps:
+        condition: service_healthy
+
+  sensor-ioarriot-consumer:
+    profiles: ["ioarriot"]
+    build:
+      context: .
+      dockerfile: sensor_layer/Dockerfile
+    command: ["python", "manage.py", "consume_ioarriot_kafka"]
+    environment:
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: ${SENSOR_DJANGO_SECRET_KEY:?set SENSOR_DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,sensor
+      DATABASE_USE_POSTGRES: "true"
+      DATABASE_HOST: sensor-db
+      DATABASE_NAME: ioarrdata_sensor
+      DATABASE_USER: ioarrdata
+      DATABASE_PASSWORD: ${SENSOR_DATABASE_PASSWORD:?set SENSOR_DATABASE_PASSWORD}
+      RUN_MIGRATIONS: "0"
+      RUN_COLLECTSTATIC: "0"
+      IOARRDATA_KAFKA_BOOTSTRAP_SERVERS: ${IOARRDATA_KAFKA_BOOTSTRAP_SERVERS:-kafka1:9092,kafka2:9092,kafka3:9092}
+      IOARRDATA_SENSOR_KAFKA_TOPIC: ${IOARRDATA_SENSOR_KAFKA_TOPIC:-raw.sensor}
+      IOARRDATA_SENSOR_KAFKA_GROUP_ID: ${IOARRDATA_SENSOR_KAFKA_GROUP_ID:-ioarrdata-sensor-ingest}
+      IOARRDATA_KAFKA_AUTO_OFFSET_RESET: ${IOARRDATA_KAFKA_AUTO_OFFSET_RESET:-earliest}
+      IOARRDATA_KAFKA_MAX_RECORDS: ${IOARRDATA_KAFKA_MAX_RECORDS:-100}
+      IOARRDATA_KAFKA_POLL_TIMEOUT_MS: ${IOARRDATA_KAFKA_POLL_TIMEOUT_MS:-1000}
+      IOARRDATA_KAFKA_SECURITY_PROTOCOL: ${IOARRDATA_KAFKA_SECURITY_PROTOCOL:-PLAINTEXT}
+      IOARRDATA_KAFKA_SASL_MECHANISM: ${IOARRDATA_KAFKA_SASL_MECHANISM:-SCRAM-SHA-512}
+      IOARRDATA_KAFKA_SASL_USERNAME: ${IOARRDATA_KAFKA_SASL_USERNAME:-}
+      IOARRDATA_KAFKA_SASL_PASSWORD: ${IOARRDATA_KAFKA_SASL_PASSWORD:-}
+      IOARRDATA_KAFKA_SSL_CAFILE: ${IOARRDATA_KAFKA_SSL_CAFILE:-}
+      IOARRDATA_KAFKA_SSL_CERTFILE: ${IOARRDATA_KAFKA_SSL_CERTFILE:-}
+      IOARRDATA_KAFKA_SSL_KEYFILE: ${IOARRDATA_KAFKA_SSL_KEYFILE:-}
+      IOARRDATA_KAFKA_SSL_CHECK_HOSTNAME: ${IOARRDATA_KAFKA_SSL_CHECK_HOSTNAME:-true}
+    depends_on:
+      sensor:
+        condition: service_healthy
+
+volumes:
+  core-db-data:
+  gps-db-data:
+  sensor-db-data:

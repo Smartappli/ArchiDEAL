@@ -33,7 +33,7 @@ COPY --from=upstream --chown=636:636 /usr/local/apisix/ /usr/local/apisix/
 COPY --from=saml /saml.so /usr/local/apisix/deps/lib/lua/5.1/saml.so
 COPY --from=upstream /usr/bin/apisix /usr/bin/apisix
 COPY --from=upstream /docker-entrypoint.sh /docker-entrypoint.sh
-COPY --chmod=755 entrypoint.sh /usr/local/bin/archideal-apisix-entrypoint
+COPY --chmod=755 entrypoint.sh /usr/local/bin/ioarr-apisix-entrypoint
 ENV PATH="/usr/local/openresty/luajit/bin:/usr/local/openresty/nginx/sbin:/usr/local/openresty/bin:${PATH}"
 WORKDIR /usr/local/apisix
 USER 636:636
@@ -41,5 +41,5 @@ RUN apisix version && openssl version \
  && luajit -e 'assert(package.loadlib("/usr/local/apisix/deps/lib/lua/5.1/saml.so", "luaopen_saml"))'
 EXPOSE 9080 9443
 STOPSIGNAL SIGQUIT
-ENTRYPOINT ["/usr/local/bin/archideal-apisix-entrypoint"]
+ENTRYPOINT ["/usr/local/bin/ioarr-apisix-entrypoint"]
 CMD ["docker-start"]

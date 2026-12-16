@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: archideal-platform-contract
+  name: ioarr-platform-contract
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 data:
   contract.yaml: |
     version: 1
@@ -18,7 +18,7 @@ data:
       oidc_admin_requires_edge_admission_group: true
       auth_bypass_routes:
         - method: POST
-          path: /dealhost/api/gateway/github/webhook/
+          path: /ioarrhost/api/gateway/github/webhook/
           compensating_control: github-hmac-repository-event-delivery-validation
       tenancy: single-tenant-operator-only
       multi_tenant_public_exposure: unsupported_without_application_rbac
@@ -39,7 +39,7 @@ data:
         - raw.video2d.meta
         - raw.video3d.meta
         - dlq.events
-      extended_catalog: components/DEALIoT/deploy/kafka/topics.yaml
+      extended_catalog: components/IoARRIoT/deploy/kafka/topics.yaml
     mqtt:
       endpoint: "${MQTT_HOST}:8883"
       minimum_nodes: 3
@@ -50,10 +50,10 @@ data:
     postgresql:
       metadata_endpoint: "${POSTGRES_METADATA_HOST}:5432"
       data_endpoint: "${POSTGRES_DATA_HOST}:5432"
-      dealiot_registry_endpoint: "${POSTGRES_DEALIOT_REGISTRY_HOST}:5432"
-      dealiot_registry_database: dealiot_registry
-      dealiot_registry_runtime_role: dealiot_registry_app
-      dealiot_registry_migration_role: dealiot_registry_migrator
+      ioarriot_registry_endpoint: "${POSTGRES_IOARRIOT_REGISTRY_HOST}:5432"
+      ioarriot_registry_database: ioarriot_registry
+      ioarriot_registry_runtime_role: ioarriot_registry_app
+      ioarriot_registry_migration_role: ioarriot_registry_migrator
       transport: tls-verify-full
       synchronous_multi_az_standby: required
       point_in_time_recovery: required

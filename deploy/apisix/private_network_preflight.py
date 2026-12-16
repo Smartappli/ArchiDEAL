@@ -103,10 +103,10 @@ def configured_endpoints(
             "POSTGRES_DATA_EGRESS_CIDR",
         ),
         (
-            "PostgreSQL DEALIoT registry",
-            "POSTGRES_DEALIOT_REGISTRY_HOST",
+            "PostgreSQL IoARRIoT registry",
+            "POSTGRES_IOARRIOT_REGISTRY_HOST",
             5432,
-            "POSTGRES_DEALIOT_REGISTRY_EGRESS_CIDR",
+            "POSTGRES_IOARRIOT_REGISTRY_EGRESS_CIDR",
         ),
         ("Valkey", "VALKEY_HOST", 6380, "VALKEY_EGRESS_CIDR"),
     )

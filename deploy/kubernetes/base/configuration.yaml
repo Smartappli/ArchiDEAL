@@ -1,15 +1,15 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: archideal-runtime
+  name: ioarr-runtime
   labels:
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 data:
   PUBLIC_HOST: "${PUBLIC_HOST}"
   DJANGO_DEBUG: "false"
-  DJANGO_ALLOWED_HOSTS: "${PUBLIC_HOST},dealhost,dealdata-core,dealdata-gps,dealdata-sensor"
+  DJANGO_ALLOWED_HOSTS: "${PUBLIC_HOST},ioarrhost,ioarrdata-core,ioarrdata-gps,ioarrdata-sensor"
   DJANGO_CSRF_TRUSTED_ORIGINS: "https://${PUBLIC_HOST}"
-  DEALHOST_SCRIPT_NAME: /dealhost
+  IOARRHOST_SCRIPT_NAME: /ioarrhost
   DJANGO_SECURE_SSL_REDIRECT: "true"
   DJANGO_SECURE_HSTS_SECONDS: "31536000"
   DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS: "true"
@@ -17,44 +17,44 @@ data:
   DATABASE_USE_POSTGRES: "true"
   DATABASE_PORT: "5432"
   DATABASE_SSLMODE: verify-full
-  DATABASE_SSLROOTCERT: /var/run/archideal-ca/postgres-ca.crt
+  DATABASE_SSLROOTCERT: /var/run/ioarr-ca/postgres-ca.crt
   DATABASE_CONN_MAX_AGE: "60"
-  DEALHOST_DATABASE_ENGINE: postgresql
-  DEALHOST_DATABASE_HOST: "${POSTGRES_METADATA_HOST}"
-  DEALHOST_DATABASE_NAME: dealhost
-  DEALHOST_DATABASE_USER: dealhost
-  DEALHOST_DATABASE_PORT: "5432"
-  DEALHOST_DATABASE_SSLMODE: verify-full
-  DEALHOST_DATABASE_SSLROOTCERT: /var/run/archideal-ca/postgres-ca.crt
-  DEALHOST_DATABASE_CONN_MAX_AGE: "60"
-  DEALDATA_CORE_DATABASE_HOST: "${POSTGRES_DATA_HOST}"
-  DEALDATA_CORE_DATABASE_NAME: dealdata_core
-  DEALDATA_CORE_DATABASE_USER: dealdata_core
-  DEALDATA_GPS_DATABASE_HOST: "${POSTGRES_DATA_HOST}"
-  DEALDATA_GPS_DATABASE_NAME: dealdata_gps
-  DEALDATA_GPS_DATABASE_USER: dealdata_gps
-  DEALDATA_SENSOR_DATABASE_HOST: "${POSTGRES_DATA_HOST}"
-  DEALDATA_SENSOR_DATABASE_NAME: dealdata_sensor
-  DEALDATA_SENSOR_DATABASE_USER: dealdata_sensor
+  IOARRHOST_DATABASE_ENGINE: postgresql
+  IOARRHOST_DATABASE_HOST: "${POSTGRES_METADATA_HOST}"
+  IOARRHOST_DATABASE_NAME: ioarrhost
+  IOARRHOST_DATABASE_USER: ioarrhost
+  IOARRHOST_DATABASE_PORT: "5432"
+  IOARRHOST_DATABASE_SSLMODE: verify-full
+  IOARRHOST_DATABASE_SSLROOTCERT: /var/run/ioarr-ca/postgres-ca.crt
+  IOARRHOST_DATABASE_CONN_MAX_AGE: "60"
+  IOARRDATA_CORE_DATABASE_HOST: "${POSTGRES_DATA_HOST}"
+  IOARRDATA_CORE_DATABASE_NAME: ioarrdata_core
+  IOARRDATA_CORE_DATABASE_USER: ioarrdata_core
+  IOARRDATA_GPS_DATABASE_HOST: "${POSTGRES_DATA_HOST}"
+  IOARRDATA_GPS_DATABASE_NAME: ioarrdata_gps
+  IOARRDATA_GPS_DATABASE_USER: ioarrdata_gps
+  IOARRDATA_SENSOR_DATABASE_HOST: "${POSTGRES_DATA_HOST}"
+  IOARRDATA_SENSOR_DATABASE_NAME: ioarrdata_sensor
+  IOARRDATA_SENSOR_DATABASE_USER: ioarrdata_sensor
   KAFKA_BOOTSTRAP_SERVERS: "${KAFKA_BOOTSTRAP_SERVERS}"
   KAFKA_SECURITY_PROTOCOL: SASL_SSL
   KAFKA_SASL_MECHANISM: SCRAM-SHA-512
-  KAFKA_SSL_CAFILE: /var/run/archideal-ca/kafka-ca.crt
+  KAFKA_SSL_CAFILE: /var/run/ioarr-ca/kafka-ca.crt
   KAFKA_SSL_CHECK_HOSTNAME: "true"
-  DEALDATA_KAFKA_BOOTSTRAP_SERVERS: "${KAFKA_BOOTSTRAP_SERVERS}"
-  DEALDATA_KAFKA_SECURITY_PROTOCOL: SASL_SSL
-  DEALDATA_KAFKA_SASL_MECHANISM: SCRAM-SHA-512
-  DEALDATA_KAFKA_SSL_CAFILE: /var/run/archideal-ca/kafka-ca.crt
-  DEALDATA_KAFKA_SSL_CHECK_HOSTNAME: "true"
-  DEALDATA_KAFKA_AUTO_OFFSET_RESET: earliest
-  DEALDATA_GPS_KAFKA_TOPIC: raw.gps
-  DEALDATA_GPS_KAFKA_GROUP_ID: archideal-dealdata-gps-v1
-  DEALDATA_SENSOR_KAFKA_TOPIC: raw.sensor
-  DEALDATA_SENSOR_KAFKA_GROUP_ID: archideal-dealdata-sensor-v1
+  IOARRDATA_KAFKA_BOOTSTRAP_SERVERS: "${KAFKA_BOOTSTRAP_SERVERS}"
+  IOARRDATA_KAFKA_SECURITY_PROTOCOL: SASL_SSL
+  IOARRDATA_KAFKA_SASL_MECHANISM: SCRAM-SHA-512
+  IOARRDATA_KAFKA_SSL_CAFILE: /var/run/ioarr-ca/kafka-ca.crt
+  IOARRDATA_KAFKA_SSL_CHECK_HOSTNAME: "true"
+  IOARRDATA_KAFKA_AUTO_OFFSET_RESET: earliest
+  IOARRDATA_GPS_KAFKA_TOPIC: raw.gps
+  IOARRDATA_GPS_KAFKA_GROUP_ID: ioarr-ioarrdata-gps-v1
+  IOARRDATA_SENSOR_KAFKA_TOPIC: raw.sensor
+  IOARRDATA_SENSOR_KAFKA_GROUP_ID: ioarr-ioarrdata-sensor-v1
   MQTT_HOST: "${MQTT_HOST}"
   MQTT_PORT: "8883"
   MQTT_TLS_ENABLED: "true"
-  MQTT_TLS_CA_FILE: /var/run/archideal-ca/mqtt-ca.crt
+  MQTT_TLS_CA_FILE: /var/run/ioarr-ca/mqtt-ca.crt
   MQTT_TLS_INSECURE_SKIP_VERIFY: "false"
   MQTT_CLEAN_SESSION: "false"
   MQTT_TOPICS: "$share/ingestors/devices/#,$share/ingestors/wildfi/#"
@@ -68,55 +68,55 @@ data:
   MANAGEMENT_CONSOLE_OIDC_INTROSPECTION_URL: "${OIDC_INTROSPECTION_URL}"
   MANAGEMENT_CONSOLE_OIDC_ISSUER: "${OIDC_ISSUER_URL}"
   MANAGEMENT_CONSOLE_OIDC_AUDIENCE: "${OIDC_AUDIENCE}"
-  DEALHOST_OIDC_INTROSPECTION_URL: "${OIDC_INTROSPECTION_URL}"
-  DEALHOST_OIDC_ISSUER: "${OIDC_ISSUER_URL}"
-  DEALHOST_OIDC_AUDIENCE: "${OIDC_AUDIENCE}"
-  DEALHOST_OIDC_GROUPS_CLAIM: groups
-  DEALHOST_OIDC_READ_GROUPS: "${OIDC_ALLOWED_GROUP}"
-  DEALHOST_OIDC_ADMIN_GROUPS: "${OIDC_ADMIN_GROUP}"
-  DEALHOST_OIDC_TIMEOUT_SECONDS: "3"
-  DEALHOST_RUNTIME_ENABLED: "true"
-  DEALDATA_OIDC_INTROSPECTION_URL: "${OIDC_INTROSPECTION_URL}"
-  DEALDATA_OIDC_ISSUER: "${OIDC_ISSUER_URL}"
-  DEALDATA_OIDC_AUDIENCE: "${OIDC_AUDIENCE}"
-  DEALDATA_OIDC_GROUPS_CLAIM: groups
-  DEALDATA_OIDC_READ_GROUPS: "${OIDC_ALLOWED_GROUP}"
-  DEALDATA_OIDC_ADMIN_GROUPS: "${OIDC_ADMIN_GROUP}"
-  DEALDATA_OIDC_TIMEOUT_SECONDS: "3"
+  IOARRHOST_OIDC_INTROSPECTION_URL: "${OIDC_INTROSPECTION_URL}"
+  IOARRHOST_OIDC_ISSUER: "${OIDC_ISSUER_URL}"
+  IOARRHOST_OIDC_AUDIENCE: "${OIDC_AUDIENCE}"
+  IOARRHOST_OIDC_GROUPS_CLAIM: groups
+  IOARRHOST_OIDC_READ_GROUPS: "${OIDC_ALLOWED_GROUP}"
+  IOARRHOST_OIDC_ADMIN_GROUPS: "${OIDC_ADMIN_GROUP}"
+  IOARRHOST_OIDC_TIMEOUT_SECONDS: "3"
+  IOARRHOST_RUNTIME_ENABLED: "true"
+  IOARRDATA_OIDC_INTROSPECTION_URL: "${OIDC_INTROSPECTION_URL}"
+  IOARRDATA_OIDC_ISSUER: "${OIDC_ISSUER_URL}"
+  IOARRDATA_OIDC_AUDIENCE: "${OIDC_AUDIENCE}"
+  IOARRDATA_OIDC_GROUPS_CLAIM: groups
+  IOARRDATA_OIDC_READ_GROUPS: "${OIDC_ALLOWED_GROUP}"
+  IOARRDATA_OIDC_ADMIN_GROUPS: "${OIDC_ADMIN_GROUP}"
+  IOARRDATA_OIDC_TIMEOUT_SECONDS: "3"
   MANAGEMENT_CONSOLE_OIDC_READ_ROLES: "${OIDC_ALLOWED_GROUP}"
   MANAGEMENT_CONSOLE_OIDC_WRITE_ROLES: "${OIDC_ADMIN_GROUP}"
   MANAGEMENT_CONSOLE_OIDC_GROUPS_CLAIM: groups
-  DEALIOT_REGISTRY_DATABASE_HOST: "${POSTGRES_DEALIOT_REGISTRY_HOST}"
-  DEALIOT_REGISTRY_DATABASE_PORT: "5432"
-  DEALIOT_REGISTRY_DATABASE_NAME: dealiot_registry
-  DEALIOT_REGISTRY_DATABASE_USER: dealiot_registry_app
-  DEALIOT_REGISTRY_DATABASE_SSLMODE: verify-full
-  DEALIOT_REGISTRY_DATABASE_SSLROOTCERT: /var/run/archideal-ca/postgres-ca.crt
-  DEALIOT_REGISTRY_DATABASE_CONNECT_TIMEOUT: "3"
+  IOARRIOT_REGISTRY_DATABASE_HOST: "${POSTGRES_IOARRIOT_REGISTRY_HOST}"
+  IOARRIOT_REGISTRY_DATABASE_PORT: "5432"
+  IOARRIOT_REGISTRY_DATABASE_NAME: ioarriot_registry
+  IOARRIOT_REGISTRY_DATABASE_USER: ioarriot_registry_app
+  IOARRIOT_REGISTRY_DATABASE_SSLMODE: verify-full
+  IOARRIOT_REGISTRY_DATABASE_SSLROOTCERT: /var/run/ioarr-ca/postgres-ca.crt
+  IOARRIOT_REGISTRY_DATABASE_CONNECT_TIMEOUT: "3"
   APISIX_ADMIN_URL: http://apisix-admin:9180
-  APISIX_UPSTREAM_HOST: dealhost
+  APISIX_UPSTREAM_HOST: ioarrhost
   APISIX_UPSTREAM_PORT: "8000"
   APISIX_ROUTE_ALLOWED_UPSTREAM_HOSTS: >-
-    dealhost,dealiot,dealdata-core,dealdata-gps,dealdata-sensor
+    ioarrhost,ioarriot,ioarrdata-core,ioarrdata-gps,ioarrdata-sensor
   APISIX_ROUTE_ALLOWED_UPSTREAM_PORTS: "7000,7001,7002,8000,8080"
-  APISIX_ROUTE_ALLOWED_UPSTREAMS: "dealhost:8000,dealiot:8080,dealdata-core:7000,dealdata-gps:7001,dealdata-sensor:7002"
+  APISIX_ROUTE_ALLOWED_UPSTREAMS: "ioarrhost:8000,ioarriot:8080,ioarrdata-core:7000,ioarrdata-gps:7001,ioarrdata-sensor:7002"
   GITHUB_OWNER: Smartappli
-  GITHUB_REPOSITORY: ArchiDEAL
-  GITHUB_ALLOWED_REPOSITORIES: Smartappli/ArchiDEAL
+  GITHUB_REPOSITORY: IoARR
+  GITHUB_ALLOWED_REPOSITORIES: Smartappli/IoARR
   NATS_ENABLED: "false"
   SENTRY_ENVIRONMENT: production
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: dealhost-runtime-worker
+  name: ioarrhost-runtime-worker
   labels:
-    app.kubernetes.io/name: dealhost-runtime-worker
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrhost-runtime-worker
+    app.kubernetes.io/part-of: ioarr
 data:
-  DEALHOST_RUNTIME_CONTROLLER_URL: "https://dealhost-runtime-controller.archideal.svc.cluster.local:8443"
-  DEALHOST_RUNTIME_CONTROLLER_TIMEOUT_SECONDS: "15"
-  DEALHOST_RUNTIME_CONTROLLER_CA_FILE: /var/run/runtime-controller-ca/ca.crt
+  IOARRHOST_RUNTIME_CONTROLLER_URL: "https://ioarrhost-runtime-controller.ioarr.svc.cluster.local:8443"
+  IOARRHOST_RUNTIME_CONTROLLER_TIMEOUT_SECONDS: "15"
+  IOARRHOST_RUNTIME_CONTROLLER_CA_FILE: /var/run/runtime-controller-ca/ca.crt
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -124,7 +124,7 @@ metadata:
   name: apisix-production-config
   labels:
     app.kubernetes.io/name: apisix
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 data:
   config.yaml: |
     apisix:
@@ -134,7 +134,7 @@ data:
       enable_admin: true
       enable_control: true
       ssl:
-        ssl_trusted_certificate: /var/run/archideal-ca/etcd-ca.crt
+        ssl_trusted_certificate: /var/run/ioarr-ca/etcd-ca.crt
       control:
         ip: 127.0.0.1
         port: 9092
@@ -158,14 +158,14 @@ data:
           - "${ETCD_ENDPOINT_1}"
           - "${ETCD_ENDPOINT_2}"
           - "${ETCD_ENDPOINT_3}"
-        prefix: /archideal/apisix
+        prefix: /ioarr/apisix
         timeout: 30
         user: ${{ETCD_USERNAME}}
         password: ${{ETCD_PASSWORD}}
         tls:
           verify: true
-          cert: /var/run/archideal-ca/etcd-client.crt
-          key: /var/run/archideal-ca/etcd-client.key
+          cert: /var/run/ioarr-ca/etcd-client.crt
+          key: /var/run/ioarr-ca/etcd-client.key
           sni: "${ETCD_TLS_SERVER_NAME}"
 
     plugin_attr:
@@ -175,7 +175,7 @@ data:
           port: 9091
       opentelemetry:
         resource:
-          service.name: archideal-apisix
+          service.name: ioarr-apisix
         collector:
           address: ${{OTEL_COLLECTOR_HTTP_ENDPOINT}}
           request_timeout: 3
@@ -195,21 +195,21 @@ metadata:
   name: apisix-bootstrap
   labels:
     app.kubernetes.io/name: apisix-bootstrap
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 data:
   routes.json: |
     {
       "routes": [
         {
-          "id": "archideal-dealhost",
-          "uris": ["/dealhost", "/dealhost/*"],
+          "id": "ioarr-ioarrhost",
+          "uris": ["/ioarrhost", "/ioarrhost/*"],
           "priority": 100,
           "plugins": {
             "prometheus": {},
             "opentelemetry": {"sampler": {"name": "always_on"}},
             "proxy-rewrite": {
-              "regex_uri": ["^/dealhost/?(.*)$", "/$1"],
-              "host": "dealhost",
+              "regex_uri": ["^/ioarrhost/?(.*)$", "/$1"],
+              "host": "ioarrhost",
               "headers": {
                 "set": {
                   "Authorization": "Bearer $http_x_forwarded_access_token",
@@ -222,19 +222,19 @@ data:
           "upstream": {
             "type": "roundrobin",
             "pass_host": "node",
-            "nodes": {"dealhost:8000": 1}
+            "nodes": {"ioarrhost:8000": 1}
           }
         },
         {
-          "id": "archideal-dealiot",
-          "uris": ["/dealiot", "/dealiot/*"],
+          "id": "ioarr-ioarriot",
+          "uris": ["/ioarriot", "/ioarriot/*"],
           "priority": 100,
           "plugins": {
             "prometheus": {},
             "opentelemetry": {"sampler": {"name": "always_on"}},
             "proxy-rewrite": {
-              "regex_uri": ["^/dealiot/?(.*)$", "/$1"],
-              "host": "dealiot",
+              "regex_uri": ["^/ioarriot/?(.*)$", "/$1"],
+              "host": "ioarriot",
               "headers": {
                 "set": {
                   "Authorization": "Bearer $http_x_forwarded_access_token",
@@ -247,19 +247,19 @@ data:
           "upstream": {
             "type": "roundrobin",
             "pass_host": "node",
-            "nodes": {"dealiot:8080": 1}
+            "nodes": {"ioarriot:8080": 1}
           }
         },
         {
-          "id": "archideal-dealdata-core",
-          "uris": ["/dealdata/core", "/dealdata/core/*"],
+          "id": "ioarr-ioarrdata-core",
+          "uris": ["/ioarrdata/core", "/ioarrdata/core/*"],
           "priority": 100,
           "plugins": {
             "prometheus": {},
             "opentelemetry": {"sampler": {"name": "always_on"}},
             "proxy-rewrite": {
-              "regex_uri": ["^/dealdata/core/?(.*)$", "/$1"],
-              "host": "dealdata-core",
+              "regex_uri": ["^/ioarrdata/core/?(.*)$", "/$1"],
+              "host": "ioarrdata-core",
               "headers": {
                 "set": {
                   "Authorization": "Bearer $http_x_forwarded_access_token",
@@ -272,19 +272,19 @@ data:
           "upstream": {
             "type": "roundrobin",
             "pass_host": "node",
-            "nodes": {"dealdata-core:7000": 1}
+            "nodes": {"ioarrdata-core:7000": 1}
           }
         },
         {
-          "id": "archideal-dealdata-gps",
-          "uris": ["/dealdata/gps", "/dealdata/gps/*"],
+          "id": "ioarr-ioarrdata-gps",
+          "uris": ["/ioarrdata/gps", "/ioarrdata/gps/*"],
           "priority": 100,
           "plugins": {
             "prometheus": {},
             "opentelemetry": {"sampler": {"name": "always_on"}},
             "proxy-rewrite": {
-              "regex_uri": ["^/dealdata/gps/?(.*)$", "/$1"],
-              "host": "dealdata-gps",
+              "regex_uri": ["^/ioarrdata/gps/?(.*)$", "/$1"],
+              "host": "ioarrdata-gps",
               "headers": {
                 "set": {
                   "Authorization": "Bearer $http_x_forwarded_access_token",
@@ -297,19 +297,19 @@ data:
           "upstream": {
             "type": "roundrobin",
             "pass_host": "node",
-            "nodes": {"dealdata-gps:7001": 1}
+            "nodes": {"ioarrdata-gps:7001": 1}
           }
         },
         {
-          "id": "archideal-dealdata-sensor",
-          "uris": ["/dealdata/sensor", "/dealdata/sensor/*"],
+          "id": "ioarr-ioarrdata-sensor",
+          "uris": ["/ioarrdata/sensor", "/ioarrdata/sensor/*"],
           "priority": 100,
           "plugins": {
             "prometheus": {},
             "opentelemetry": {"sampler": {"name": "always_on"}},
             "proxy-rewrite": {
-              "regex_uri": ["^/dealdata/sensor/?(.*)$", "/$1"],
-              "host": "dealdata-sensor",
+              "regex_uri": ["^/ioarrdata/sensor/?(.*)$", "/$1"],
+              "host": "ioarrdata-sensor",
               "headers": {
                 "set": {
                   "Authorization": "Bearer $http_x_forwarded_access_token",
@@ -322,11 +322,11 @@ data:
           "upstream": {
             "type": "roundrobin",
             "pass_host": "node",
-            "nodes": {"dealdata-sensor:7002": 1}
+            "nodes": {"ioarrdata-sensor:7002": 1}
           }
         },
         {
-          "id": "archideal-interface",
+          "id": "ioarr-interface",
           "uris": ["/", "/*"],
           "priority": -100,
           "plugins": {
@@ -344,7 +344,7 @@ data:
           "upstream": {
             "type": "roundrobin",
             "pass_host": "node",
-            "nodes": {"dealinterface:8080": 1}
+            "nodes": {"ioarrinterface:8080": 1}
           }
         }
       ]

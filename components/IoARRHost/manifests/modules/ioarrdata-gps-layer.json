@@ -1,0 +1,20 @@
+{
+  "name": "IoARRData GPS Layer",
+  "slug": "ioarrdata-gps-layer",
+  "image": "ghcr.io/smartappli/ioarrdata-gps-layer:local-placeholder",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": "components/IoARRData/gps_layer",
+  "deployment_target": "compose",
+  "public_path": "/ioarrdata/gps",
+  "upstream_host": "ioarrdata-gps",
+  "upstream_port": 7001,
+  "contract_topics": [
+    "gps_sensors",
+    "gps_raw_data",
+    "processed_gps_data"
+  ],
+  "production_ready": false,
+  "enabled": true
+}

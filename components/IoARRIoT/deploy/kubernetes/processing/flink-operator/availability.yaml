@@ -1,0 +1,27 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ioarriot-streaming-taskmanager
+  labels:
+    app.kubernetes.io/name: flink-runtime
+    app.kubernetes.io/part-of: ioarriot
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: ioarriot-streaming
+      component: taskmanager
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ioarriot-streaming-jobmanager
+  labels:
+    app.kubernetes.io/name: flink-runtime
+    app.kubernetes.io/part-of: ioarriot
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: ioarriot-streaming
+      component: jobmanager

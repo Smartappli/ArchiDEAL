@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-namespace="archideal"
+namespace="ioarr"
 timeout="15m"
 values_file=""
 context=""
@@ -123,16 +123,16 @@ promotion_record="$(
 import json, sys
 annotations = json.load(sys.stdin).get("metadata", {}).get("annotations", {})
 print("|".join((
-    annotations.get("archideal.io/promotion-state", ""),
-    annotations.get("archideal.io/promotion-release", ""),
-    annotations.get("archideal.io/previous-release", ""),
+    annotations.get("ioarr.io/promotion-state", ""),
+    annotations.get("ioarr.io/promotion-release", ""),
+    annotations.get("ioarr.io/previous-release", ""),
 )))
 '
 )"
 IFS='|' read -r promotion_state failed_or_active_release recorded_previous \
   <<<"$promotion_record"
 if [[ "$promotion_state" != "failed" && "$promotion_state" != "succeeded" ]]; then
-  printf 'No completed or failed ArchiDEAL promotion record is available.\n' >&2
+  printf 'No completed or failed IoARR promotion record is available.\n' >&2
   exit 2
 fi
 if [[ "$recorded_previous" != "$target_release" ]]; then
@@ -142,7 +142,7 @@ if [[ "$recorded_previous" != "$target_release" ]]; then
 fi
 if [[ "$promotion_state" == "failed" ]] && \
    kubectl --context "$context" --namespace "$namespace" \
-     get ingress/archideal >/dev/null 2>&1; then
+     get ingress/ioarr >/dev/null 2>&1; then
   printf '%s\n' \
     'A failed promotion still has a public Ingress; fence it before rollback.' >&2
   exit 2

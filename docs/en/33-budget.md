@@ -1,6 +1,6 @@
 # Lab 4 · Calculate an error budget
 
-[ArchiDEAL](README.md) · [Français](../fr/33-budget.md) · **English** · [Deutsch](../de/33-budget.md) · [Nederlands](../nl/33-budget.md) · [Español](../es/33-budget.md) · [Português](../pt/33-budget.md)
+[IoARR](README.md) · [Français](../fr/33-budget.md) · **English** · [Deutsch](../de/33-budget.md) · [Nederlands](../nl/33-budget.md) · [Español](../es/33-budget.md) · [Português](../pt/33-budget.md)
 
 [Interactive lab](../index.html#en/33-budget)
 
@@ -38,4 +38,4 @@ Which outage is invisible here? An OIDC login failure can block requests before 
 
 ---
 
-← [Lab 3 · Restore a version](32-storage.md) · [ArchiDEAL](README.md) · [Lab 5 · Measure freshness](34-lag.md) →
+← [Lab 3 · Restore a version](32-storage.md) · [IoARR](README.md) · [Lab 5 · Measure freshness](34-lag.md) →

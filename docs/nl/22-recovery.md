@@ -1,6 +1,6 @@
 # Workshop · Beslissen over dienstherstel
 
-[ArchiDEAL](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · **Nederlands** · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
+[IoARR](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · **Nederlands** · [Español](../es/22-recovery.md) · [Português](../pt/22-recovery.md)
 
 **C · 60 min** — Simulatie zonder clustertoegang. Om 10.00 UTC valt de primaire regio uit.
 
@@ -30,4 +30,4 @@ Leg tijd, afwijkingen, open controles, verantwoordelijke en volgend overleg vast
 
 ---
 
-← [Workshop · Onderzoek een stille camera](21-streaming.md) · [ArchiDEAL](README.md) · [Practicum 1 · Hoeveel metingen?](30-replay.md) →
+← [Workshop · Onderzoek een stille camera](21-streaming.md) · [IoARR](README.md) · [Practicum 1 · Hoeveel metingen?](30-replay.md) →

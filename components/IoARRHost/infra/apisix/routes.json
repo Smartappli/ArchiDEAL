@@ -1,0 +1,92 @@
+{
+  "routes": [
+    {
+      "id": "module-core",
+      "uri": "/core/*",
+      "name": "module-core",
+      "upstream": {
+        "type": "roundrobin",
+        "nodes": {
+          "django-app:8000": 1
+        }
+      }
+    },
+    {
+      "id": "module-schema-registry-contracts",
+      "uri": "/ioarriot/apicurio/*",
+      "name": "module-schema-registry-contracts",
+      "upstream": {
+        "type": "roundrobin",
+        "nodes": {
+          "apicurio-registry:8080": 1
+        }
+      }
+    },
+    {
+      "id": "module-flink-runtime",
+      "uri": "/ioarriot/flink/*",
+      "name": "module-flink-runtime",
+      "upstream": {
+        "type": "roundrobin",
+        "nodes": {
+          "flink-jobmanager:8081": 1
+        }
+      }
+    },
+    {
+      "id": "module-airflow-orchestration",
+      "uri": "/ioarriot/airflow/*",
+      "name": "module-airflow-orchestration",
+      "upstream": {
+        "type": "roundrobin",
+        "nodes": {
+          "airflow-apiserver:8080": 1
+        }
+      }
+    },
+    {
+      "id": "module-observability",
+      "uri": "/ioarriot/prometheus/*",
+      "name": "module-observability",
+      "upstream": {
+        "type": "roundrobin",
+        "nodes": {
+          "prometheus:9090": 1
+        }
+      }
+    },
+    {
+      "id": "module-ioarrdata-core-layer",
+      "uri": "/ioarrdata/core/*",
+      "name": "module-ioarrdata-core-layer",
+      "upstream": {
+        "type": "roundrobin",
+        "nodes": {
+          "ioarrdata-core:7000": 1
+        }
+      }
+    },
+    {
+      "id": "module-ioarrdata-gps-layer",
+      "uri": "/ioarrdata/gps/*",
+      "name": "module-ioarrdata-gps-layer",
+      "upstream": {
+        "type": "roundrobin",
+        "nodes": {
+          "ioarrdata-gps:7001": 1
+        }
+      }
+    },
+    {
+      "id": "module-ioarrdata-sensor-layer",
+      "uri": "/ioarrdata/sensor/*",
+      "name": "module-ioarrdata-sensor-layer",
+      "upstream": {
+        "type": "roundrobin",
+        "nodes": {
+          "ioarrdata-sensor:7002": 1
+        }
+      }
+    }
+  ]
+}

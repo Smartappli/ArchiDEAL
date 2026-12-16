@@ -1,6 +1,6 @@
 # Workshop · Decidir quando retomar o serviço
 
-[ArchiDEAL](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · **Português**
+[IoARR](README.md) · [Français](../fr/22-recovery.md) · [English](../en/22-recovery.md) · [Deutsch](../de/22-recovery.md) · [Nederlands](../nl/22-recovery.md) · [Español](../es/22-recovery.md) · **Português**
 
 **C · 60 min** — Simulação sem acesso ao cluster. Às 10:00 UTC falha a região principal.
 
@@ -30,4 +30,4 @@ Documentem hora, desvios, verificações pendentes, responsável e próxima revi
 
 ---
 
-← [Workshop · Investigar uma câmara sem dados](21-streaming.md) · [ArchiDEAL](README.md) · [Exercício 1 · Quantas medições?](30-replay.md) →
+← [Workshop · Investigar uma câmara sem dados](21-streaming.md) · [IoARR](README.md) · [Exercício 1 · Quantas medições?](30-replay.md) →

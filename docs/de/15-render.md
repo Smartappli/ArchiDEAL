@@ -1,6 +1,6 @@
 # Kubernetes ohne Bereitstellung prüfen
 
-[ArchiDEAL](README.md) · [Français](../fr/15-render.md) · [English](../en/15-render.md) · **Deutsch** · [Nederlands](../nl/15-render.md) · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
+[IoARR](README.md) · [Français](../fr/15-render.md) · [English](../en/15-render.md) · **Deutsch** · [Nederlands](../nl/15-render.md) · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
 
 **C · 20 Min.** — Installieren Sie Python, PyYAML, Make und `kubectl`. Die Ausgabe verwendet Beispieldomänen und eine Testkennung. Reservieren Sie `build/production-example` für die Übung, da der Ordner neu geschrieben wird.
 
@@ -47,4 +47,4 @@ Diese Zahlen gelten für das geprüfte Beispiel. Erklären Sie Abweichungen anha
 
 ---
 
-← [Einen Flink-Job bis zum Speicher verfolgen](14-stream.md) · [ArchiDEAL](README.md) · [GPS-Quelle per HTTP anbinden](16-http.md) →
+← [Einen Flink-Job bis zum Speicher verfolgen](14-stream.md) · [IoARR](README.md) · [GPS-Quelle per HTTP anbinden](16-http.md) →

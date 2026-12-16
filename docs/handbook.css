@@ -23,10 +23,13 @@ table { width:100%; display:block; overflow-x:auto; border-collapse:collapse; fo
 td,th { text-align:start; vertical-align:top; border:1px solid #d6e0df; padding:.7em }
 th { background:#e3f2eb }
 hr { margin:2.5rem 0 1rem; border:0; border-top:1px solid #d6e0df }
-.welcome { width:min(48rem,92%); margin:12vh auto 0; box-shadow:0 12px 30px #12343d0b }
-.welcome h1 { margin-bottom:.3rem; font-size:clamp(2rem,7vw,4rem) }
-.welcome section { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:1rem; margin-top:2rem }
-.welcome a { display:flex; justify-content:space-between; padding:1rem; border:1px solid #d6e0df; border-radius:.6rem; font-weight:650; text-decoration:none }
+.welcome { width:min(52rem,92%); margin:clamp(1rem,9vh,6rem) auto; border-top:5px solid #00725b; box-shadow:0 12px 30px #12343d0b }
+.welcome h1 { margin-bottom:.3rem; font-size:clamp(2.4rem,7vw,4rem) }
+.welcome p { margin:0; font-size:clamp(1.05rem,3vw,1.35rem) }
+.welcome section { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:1rem; margin-top:2rem }
+.welcome section div { border:1px solid #c8ded9; border-radius:.6rem; background:#f6faf8 }
+.welcome a { display:flex; justify-content:space-between; padding:.75rem 1rem; border-radius:.6rem }
+.welcome a:first-child { font-size:1.15rem; font-weight:700; color:#12343d; border-bottom:1px solid #d6e0df; border-radius:.6rem .6rem 0 0; text-decoration:none }
 .welcome a:hover { background:#def0e9 }
 @media(max-width:780px) {
   nav { display:none }

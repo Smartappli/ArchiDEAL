@@ -1,6 +1,6 @@
 # Inspeccionar Kubernetes sin desplegar
 
-[ArchiDEAL](README.md) · [Français](../fr/15-render.md) · [English](../en/15-render.md) · [Deutsch](../de/15-render.md) · [Nederlands](../nl/15-render.md) · **Español** · [Português](../pt/15-render.md)
+[IoARR](README.md) · [Français](../fr/15-render.md) · [English](../en/15-render.md) · [Deutsch](../de/15-render.md) · [Nederlands](../nl/15-render.md) · **Español** · [Português](../pt/15-render.md)
 
 **C · 20 min** — Instala Python, PyYAML, Make y `kubectl`. El resultado usa dominios ficticios y una identidad de ejemplo. Reserva `build/production-example` para este ejercicio porque se vuelve a escribir su contenido.
 
@@ -47,4 +47,4 @@ Los recuentos corresponden al ejemplo verificado. Explica las diferencias a part
 
 ---
 
-← [Seguir un trabajo de Flink hasta el almacenamiento](14-stream.md) · [ArchiDEAL](README.md) · [Integrar una fuente GPS por HTTP](16-http.md) →
+← [Seguir un trabajo de Flink hasta el almacenamiento](14-stream.md) · [IoARR](README.md) · [Integrar una fuente GPS por HTTP](16-http.md) →

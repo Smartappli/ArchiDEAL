@@ -1,15 +1,15 @@
 # Einen Flink-Job bis zum Speicher verfolgen
 
-[ArchiDEAL](README.md) · [Français](../fr/14-stream.md) · [English](../en/14-stream.md) · **Deutsch** · [Nederlands](../nl/14-stream.md) · [Español](../es/14-stream.md) · [Português](../pt/14-stream.md)
+[IoARR](README.md) · [Français](../fr/14-stream.md) · [English](../en/14-stream.md) · **Deutsch** · [Nederlands](../nl/14-stream.md) · [Español](../es/14-stream.md) · [Português](../pt/14-stream.md)
 
 **B · 35 Min.** — Nutzen Sie zwei Terminals, aktuelles Docker Compose, Python und GNU `timeout`. Stoppen Sie die kompakte Umgebung. Verwenden Sie die Entwicklungsports nur auf einem vertrauenswürdigen Rechner.
 
 ## 1. Lokale Werte vorbereiten
 
-In einer neuen Arbeitskopie erzeugt der Block `components/DEALIoT/.env` ohne vorhandene Dateien zu überschreiben. Bei vorhandener Datei prüfen Sie die Variablen in `.env.example` und führen nur die Compose-Prüfung aus. Diese Konfiguration deckt den Testpfad ab.
+In einer neuen Arbeitskopie erzeugt der Block `components/IoARRIoT/.env` ohne vorhandene Dateien zu überschreiben. Bei vorhandener Datei prüfen Sie die Variablen in `.env.example` und führen nur die Compose-Prüfung aus. Diese Konfiguration deckt den Testpfad ab.
 
 ```bash
-cd components/DEALIoT
+cd components/IoARRIoT
 python - <<'PY'
 import base64, os, re, secrets
 from pathlib import Path
@@ -32,7 +32,7 @@ bash scripts/smoke-e2e.sh
 
 ```mermaid
 flowchart LR
-  D[MQTT] --> B[DEALIoT]
+  D[MQTT] --> B[IoARRIoT]
   B --> V{"Vertrag erfüllt?"}
   V --> K[raw.sensor] --> F[Flink 2.2.2]
   V --> L[dlq.events]
@@ -65,4 +65,4 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 
 ---
 
-← [Frühere Objektversion abrufen](13-rustfs.md) · [ArchiDEAL](README.md) · [Kubernetes ohne Bereitstellung prüfen](15-render.md) →
+← [Frühere Objektversion abrufen](13-rustfs.md) · [IoARR](README.md) · [Kubernetes ohne Bereitstellung prüfen](15-render.md) →

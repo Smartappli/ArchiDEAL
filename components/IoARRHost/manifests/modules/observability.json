@@ -1,0 +1,15 @@
+{
+  "name": "IoARRIoT Observability",
+  "slug": "observability",
+  "image": "prom/prometheus",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": "components/IoARRIoT/prometheus",
+  "deployment_target": "kubernetes",
+  "public_path": "/ioarriot/prometheus",
+  "upstream_host": "prometheus",
+  "upstream_port": 9090,
+  "production_ready": false,
+  "enabled": true
+}

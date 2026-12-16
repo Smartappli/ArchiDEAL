@@ -1,8 +1,8 @@
 # Respond to the 25 Kubernetes alerts
 
-[ArchiDEAL](README.md) · [Français](../fr/43-alerts.md) · **English** · [Deutsch](../de/43-alerts.md) · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
+[IoARR](README.md) · [Français](../fr/43-alerts.md) · **English** · [Deutsch](../de/43-alerts.md) · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
 
-Each name below is the suffix of an `ArchiDEAL` rule in `deploy/kubernetes/base/observability.yaml`. Before intervention record the affected service group, alert start time, last healthy release and recent changes.
+Each name below is the suffix of an `IoARR` rule in `deploy/kubernetes/base/observability.yaml`. Before intervention record the affected service group, alert start time, last healthy release and recent changes.
 
 | Alert | First check |
 | --- | --- |
@@ -25,4 +25,4 @@ Close after a functional check and a return to normal indicators. Record duratio
 
 ---
 
-← [Troubleshoot by symptom](42-troubleshooting.md) · [ArchiDEAL](README.md) · [ArchiDEAL](README.md) →
+← [Troubleshoot by symptom](42-troubleshooting.md) · [IoARR](README.md) · [IoARR](README.md) →

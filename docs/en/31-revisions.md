@@ -1,6 +1,6 @@
 # Lab 2 · Diagnose an edit conflict
 
-[ArchiDEAL](README.md) · [Français](../fr/31-revisions.md) · **English** · [Deutsch](../de/31-revisions.md) · [Nederlands](../nl/31-revisions.md) · [Español](../es/31-revisions.md) · [Português](../pt/31-revisions.md)
+[IoARR](README.md) · [Français](../fr/31-revisions.md) · **English** · [Deutsch](../de/31-revisions.md) · [Nederlands](../nl/31-revisions.md) · [Español](../es/31-revisions.md) · [Português](../pt/31-revisions.md)
 
 [Interactive lab](../index.html#en/31-revisions)
 
@@ -39,4 +39,4 @@ Write a message for the other operator. Offer to reload the record before mergin
 
 ---
 
-← [Lab 1 · How many readings?](30-replay.md) · [ArchiDEAL](README.md) · [Lab 3 · Restore a version](32-storage.md) →
+← [Lab 1 · How many readings?](30-replay.md) · [IoARR](README.md) · [Lab 3 · Restore a version](32-storage.md) →

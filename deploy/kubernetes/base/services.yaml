@@ -4,7 +4,7 @@ metadata:
   name: oauth2-proxy
   labels:
     app.kubernetes.io/name: oauth2-proxy
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
@@ -23,7 +23,7 @@ metadata:
   name: apisix
   labels:
     app.kubernetes.io/name: apisix
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
@@ -40,7 +40,7 @@ metadata:
   labels:
     app.kubernetes.io/name: apisix
     app.kubernetes.io/component: admin
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
@@ -57,7 +57,7 @@ metadata:
   labels:
     app.kubernetes.io/name: apisix
     app.kubernetes.io/component: metrics
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
@@ -70,14 +70,14 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: dealinterface
+  name: ioarrinterface
   labels:
-    app.kubernetes.io/name: dealinterface
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrinterface
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: dealinterface
+    app.kubernetes.io/name: ioarrinterface
   ports:
     - name: http
       port: 8080
@@ -86,14 +86,14 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: dealhost
+  name: ioarrhost
   labels:
-    app.kubernetes.io/name: dealhost
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrhost
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: dealhost
+    app.kubernetes.io/name: ioarrhost
   ports:
     - name: http
       port: 8000
@@ -102,15 +102,15 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: dealhost-runtime-controller
+  name: ioarrhost-runtime-controller
   labels:
-    app.kubernetes.io/name: dealhost-runtime-controller
+    app.kubernetes.io/name: ioarrhost-runtime-controller
     app.kubernetes.io/component: controller
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: dealhost-runtime-controller
+    app.kubernetes.io/name: ioarrhost-runtime-controller
   ports:
     - name: https
       port: 8443
@@ -119,16 +119,16 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: dealhost-runtime-worker
+  name: ioarrhost-runtime-worker
   labels:
-    app.kubernetes.io/name: dealhost-runtime-worker
+    app.kubernetes.io/name: ioarrhost-runtime-worker
     app.kubernetes.io/component: worker
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   publishNotReadyAddresses: true
   selector:
-    app.kubernetes.io/name: dealhost-runtime-worker
+    app.kubernetes.io/name: ioarrhost-runtime-worker
   ports:
     - name: metrics
       port: 9102
@@ -137,14 +137,14 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: dealdata-core
+  name: ioarrdata-core
   labels:
-    app.kubernetes.io/name: dealdata-core
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrdata-core
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: dealdata-core
+    app.kubernetes.io/name: ioarrdata-core
   ports:
     - name: http
       port: 7000
@@ -156,14 +156,14 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: dealdata-gps
+  name: ioarrdata-gps
   labels:
-    app.kubernetes.io/name: dealdata-gps
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrdata-gps
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: dealdata-gps
+    app.kubernetes.io/name: ioarrdata-gps
   ports:
     - name: http
       port: 7001
@@ -175,14 +175,14 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: dealdata-sensor
+  name: ioarrdata-sensor
   labels:
-    app.kubernetes.io/name: dealdata-sensor
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrdata-sensor
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: dealdata-sensor
+    app.kubernetes.io/name: ioarrdata-sensor
   ports:
     - name: http
       port: 7002
@@ -194,14 +194,14 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: dealiot
+  name: ioarriot
   labels:
-    app.kubernetes.io/name: dealiot-console
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarriot-console
+    app.kubernetes.io/part-of: ioarr
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: dealiot-console
+    app.kubernetes.io/name: ioarriot-console
   ports:
     - name: http
       port: 8080
@@ -213,7 +213,7 @@ metadata:
   name: mqtt-kafka-bridge
   labels:
     app.kubernetes.io/name: mqtt-kafka-bridge
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/part-of: ioarr
 spec:
   clusterIP: None
   publishNotReadyAddresses: true

@@ -17,12 +17,12 @@ const practice = {
       "Idioma"
     ],
     "kicker": [
-      "ArchiDEAL · Travaux pratiques",
-      "ArchiDEAL · Hands-on labs",
-      "ArchiDEAL · Übungen",
-      "ArchiDEAL · Practica",
-      "ArchiDEAL · Prácticas",
-      "ArchiDEAL · Exercícios"
+      "IoARR · Travaux pratiques",
+      "IoARR · Hands-on labs",
+      "IoARR · Übungen",
+      "IoARR · Practica",
+      "IoARR · Prácticas",
+      "IoARR · Exercícios"
     ],
     "title": [
       "Du capteur à la reprise de service",

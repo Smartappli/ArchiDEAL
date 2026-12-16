@@ -1,6 +1,6 @@
 # Examiner Kubernetes sans rien déployer
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/15-render.md) · [Deutsch](../de/15-render.md) · [Nederlands](../nl/15-render.md) · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
+[IoARR](README.md) · **Français** · [English](../en/15-render.md) · [Deutsch](../de/15-render.md) · [Nederlands](../nl/15-render.md) · [Español](../es/15-render.md) · [Português](../pt/15-render.md)
 
 **C · 20 min** — Installez Python, PyYAML, Make et `kubectl`. Le rendu utilise des domaines fictifs et une identité de version de démonstration. Réservez `build/production-example` à cet exercice car le rendu réécrit ce dossier.
 
@@ -47,4 +47,4 @@ Ces nombres décrivent l’exemple vérifié. Justifiez les écarts par le conte
 
 ---
 
-← [Suivre un traitement Flink jusqu’au stockage](14-stream.md) · [ArchiDEAL](README.md) · [Intégrer une source GPS par HTTP](16-http.md) →
+← [Suivre un traitement Flink jusqu’au stockage](14-stream.md) · [IoARR](README.md) · [Intégrer une source GPS par HTTP](16-http.md) →

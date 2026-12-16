@@ -1,6 +1,6 @@
 # Sicherung und Wiederherstellung
 
-[ArchiDEAL](README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · **Deutsch** · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
+[IoARR](README.md) · [Français](../fr/41-recovery.md) · [English](../en/41-recovery.md) · **Deutsch** · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
 
 RPO begrenzt den tolerierten Datenverlust. RTO legt die angestrebte Wiederherstellungszeit fest. Verwenden Sie UTC. Die Werte gelten für Kubernetes.
 
@@ -25,7 +25,7 @@ flowchart TD
 
 1. Isolieren Sie den ursprünglichen Schreiber, um zwei aktive Standorte zu vermeiden. Sichern Sie Kopien, Offsets, Inventare und Protokolle vor Änderungen.
 
-2. Stellen Sie isoliert wieder her. Vergleichen Sie gespeicherte IDs mit wiederholten Ereignissen. Prüfen Sie dynamische DEALHost-Routen, Sitzungen und Betriebsrechte getrennt.
+2. Stellen Sie isoliert wieder her. Vergleichen Sie gespeicherte IDs mit wiederholten Ereignissen. Prüfen Sie dynamische IoARRHost-Routen, Sitzungen und Betriebsrechte getrennt.
 
 3. Prüfen Sie vor der Freigabe Lesen und kontrolliertes Schreiben. Dokumentieren Sie Verlust und Dauer. Üben Sie monatlich die Wiederherstellung und vierteljährlich den Regionsausfall.
 
@@ -35,4 +35,4 @@ flowchart TD
 
 ---
 
-← [Einstellungen, Versionen und Befehle](40-config.md) · [ArchiDEAL](README.md) · [Fehlersuche nach Symptom](42-troubleshooting.md) →
+← [Einstellungen, Versionen und Befehle](40-config.md) · [IoARR](README.md) · [Fehlersuche nach Symptom](42-troubleshooting.md) →

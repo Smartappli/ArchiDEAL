@@ -44,7 +44,7 @@ class PrepareInvocationJobsTests(unittest.TestCase):
             synthetic.write_text(
                 SYNTHETIC.read_text(encoding="utf-8")
                 .replace("${RELEASE_ID}", "release-1")
-                .replace("${IMAGE_DEALIOT_CONSOLE}", "registry/image@sha256:" + "a" * 64)
+                .replace("${IMAGE_IOARRIOT_CONSOLE}", "registry/image@sha256:" + "a" * 64)
                 .replace("${MQTT_HOST}", "mqtt.example.org"),
                 encoding="utf-8",
             )
@@ -75,12 +75,12 @@ class PrepareInvocationJobsTests(unittest.TestCase):
             second_synthetic = yaml.safe_load(synthetic.read_text(encoding="utf-8"))
             for job in (second_bootstrap, second_synthetic):
                 self.assertEqual(
-                    job["metadata"]["labels"]["archideal.io/invocation"],
+                    job["metadata"]["labels"]["ioarr.io/invocation"],
                     second["invocation_id"],
                 )
                 self.assertEqual(
                     job["spec"]["template"]["metadata"]["labels"][
-                        "archideal.io/invocation"
+                        "ioarr.io/invocation"
                     ],
                     second["invocation_id"],
                 )
@@ -153,7 +153,7 @@ class PrepareInvocationJobsTests(unittest.TestCase):
                 job["spec"]["template"]["metadata"]["labels"],
             ):
                 self.assertEqual(
-                    labels["archideal.io/invocation"],
+                    labels["ioarr.io/invocation"],
                     second["invocation_id"],
                 )
 
@@ -188,12 +188,12 @@ class PrepareInvocationJobsTests(unittest.TestCase):
                 "kafka-preflight-20260718043500-ffffffffffff",
             )
             self.assertEqual(
-                job["metadata"]["labels"]["archideal.io/invocation"],
+                job["metadata"]["labels"]["ioarr.io/invocation"],
                 second["invocation_id"],
             )
             self.assertEqual(
                 job["spec"]["template"]["metadata"]["labels"][
-                    "archideal.io/invocation"
+                    "ioarr.io/invocation"
                 ],
                 second["invocation_id"],
             )

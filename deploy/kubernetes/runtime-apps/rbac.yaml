@@ -1,11 +1,11 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: dealhost-runtime-controller
-  namespace: archideal-runtime-apps
+  name: ioarrhost-runtime-controller
+  namespace: ioarr-runtime-apps
   labels:
-    app.kubernetes.io/name: dealhost-runtime-controller
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrhost-runtime-controller
+    app.kubernetes.io/part-of: ioarr
 rules:
   - apiGroups: ["apps"]
     resources: ["deployments"]
@@ -29,16 +29,16 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: dealhost-runtime-controller
-  namespace: archideal-runtime-apps
+  name: ioarrhost-runtime-controller
+  namespace: ioarr-runtime-apps
   labels:
-    app.kubernetes.io/name: dealhost-runtime-controller
-    app.kubernetes.io/part-of: archideal
+    app.kubernetes.io/name: ioarrhost-runtime-controller
+    app.kubernetes.io/part-of: ioarr
 subjects:
   - kind: ServiceAccount
-    name: dealhost-runtime-controller
-    namespace: archideal
+    name: ioarrhost-runtime-controller
+    namespace: ioarr
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: dealhost-runtime-controller
+  name: ioarrhost-runtime-controller

@@ -1,6 +1,6 @@
 # Atelier · Enquêter sur une caméra muette
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/21-streaming.md) · [Deutsch](../de/21-streaming.md) · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
+[IoARR](README.md) · **Français** · [English](../en/21-streaming.md) · [Deutsch](../de/21-streaming.md) · [Nederlands](../nl/21-streaming.md) · [Español](../es/21-streaming.md) · [Português](../pt/21-streaming.md)
 
 **B · 60 min** — Les capteurs répondent, mais une caméra ne produit aucune vidéo exploitable. Distinguez l’erreur de contrat d’une indisponibilité du stockage.
 
@@ -30,4 +30,4 @@ Livrez une chronologie et un exemple de métadonnées à corriger côté product
 
 ---
 
-← [Atelier · Réception d’une station de terrain](20-field.md) · [ArchiDEAL](README.md) · [Atelier · Décider de la reprise après une panne](22-recovery.md) →
+← [Atelier · Réception d’une station de terrain](20-field.md) · [IoARR](README.md) · [Atelier · Décider de la reprise après une panne](22-recovery.md) →

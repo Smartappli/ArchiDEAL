@@ -1,6 +1,6 @@
 # Primera sesión local
 
-[ArchiDEAL](README.md) · [Français](../fr/10-start.md) · [English](../en/10-start.md) · [Deutsch](../de/10-start.md) · [Nederlands](../nl/10-start.md) · **Español** · [Português](../pt/10-start.md)
+[IoARR](README.md) · [Français](../fr/10-start.md) · [English](../en/10-start.md) · [Deutsch](../de/10-start.md) · [Nederlands](../nl/10-start.md) · **Español** · [Português](../pt/10-start.md)
 
 **A · 25 min** — Abre la interfaz y demuestra que se guarda una medición ficticia. Trabaja en un directorio privado con Docker en ejecución.
 
@@ -20,8 +20,8 @@ make --version
 Si ya tienes el repositorio, ve a su raíz y omite la clonación. Anota el identificador del commit.
 
 ```bash
-git clone https://github.com/Smartappli/ArchiDEAL.git
-cd ArchiDEAL
+git clone https://github.com/Smartappli/IoARR.git
+cd IoARR
 git rev-parse --short HEAD
 ```
 
@@ -36,7 +36,7 @@ python -c 'import yaml; print(yaml.__version__)'
 
 ## 2. Inicia los servicios
 
-`bootstrap` genera secretos con OpenSSL y evita sobrescribir `.env`. Revisa cualquier archivo existente antes de cargarlo en Bash. Mantenlo fuera de Git. Si 8080 está ocupado, cambia `ARCHIDEAL_HTTP_PORT` antes de `make up`.
+`bootstrap` genera secretos con OpenSSL y evita sobrescribir `.env`. Revisa cualquier archivo existente antes de cargarlo en Bash. Mantenlo fuera de Git. Si 8080 está ocupado, cambia `IOARR_HTTP_PORT` antes de `make up`.
 
 ```bash
 test -f .env || make bootstrap
@@ -52,9 +52,9 @@ make ps
 set -a
 source .env
 set +a
-base="http://127.0.0.1:${ARCHIDEAL_HTTP_PORT}"
+base="http://127.0.0.1:${IOARR_HTTP_PORT}"
 python scripts/check-architecture.py --health-only
-curl -fsS "$base/dealiot/healthz"
+curl -fsS "$base/ioarriot/healthz"
 ```
 
 Abre `http://127.0.0.1:8080/` con el puerto elegido. Recarga con el panel Red abierto. Las peticiones a los módulos deben mantener el mismo origen. Ver la página aún no demuestra que lleguen las mediciones.
@@ -63,7 +63,7 @@ Abre `http://127.0.0.1:8080/` con el puerto elegido. Recarga con el panel Red ab
 make smoke
 ```
 
-Espera el mensaje `ArchiDEAL end-to-end smoke test passed`. Guarda el identificador `archideal-smoke-…`. Si falla, registra el primer paso fallido y las últimas líneas del servicio afectado.
+Espera el mensaje `IoARR end-to-end smoke test passed`. Guarda el identificador `ioarr-smoke-…`. Si falla, registra el primer paso fallido y las últimas líneas del servicio afectado.
 
 ```bash
 docker compose ps --all
@@ -81,4 +81,4 @@ make down
 
 ---
 
-← [Usar la consola del operador](06-interface.md) · [ArchiDEAL](README.md) · [Registrar un dispositivo sin perder cambios](11-registry.md) →
+← [Usar la consola del operador](06-interface.md) · [IoARR](README.md) · [Registrar un dispositivo sin perder cambios](11-registry.md) →

@@ -11,7 +11,7 @@ SOURCE = "https://github.com/oauth2-proxy/oauth2-proxy"
 UPSTREAM_IMAGE = "quay.io/oauth2-proxy/oauth2-proxy"
 CONTEXT = "./deploy/oauth2-proxy"
 DOCKERFILE = CONTEXT + "/Dockerfile"
-REPOSITORY = "ghcr.io/smartappli/archideal-oauth2-proxy"
+REPOSITORY = "ghcr.io/smartappli/ioarr-oauth2-proxy"
 
 
 @dataclass(frozen=True)

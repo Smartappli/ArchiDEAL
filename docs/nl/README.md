@@ -1,21 +1,23 @@
-# ArchiDEAL · Gebruikers- en opleidingsgids
+# IoARR · Gebruikers- en opleidingsgids
 
-[![Component CI](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml) [![Architecture Smoke](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/architecture-smoke.yml) [![Security](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/security.yml) [![Production manifests](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/production-manifests.yml) [![Release images](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml/badge.svg?branch=main)](https://github.com/Smartappli/ArchiDEAL/actions/workflows/release-images.yml)
+**Internet of Animal Raising Research**
 
-[![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](../../compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](../../compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](../../deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](../../components/DEALIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](../../components/DEALIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](../../LICENSE)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-IoARR-006451)](https://smartappli.github.io/IoARR/nl/) [![Component CI](https://github.com/Smartappli/IoARR/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/components.yml) [![Architecture Smoke](https://github.com/Smartappli/IoARR/actions/workflows/architecture-smoke.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/architecture-smoke.yml) [![Security](https://github.com/Smartappli/IoARR/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/security.yml) [![Production manifests](https://github.com/Smartappli/IoARR/actions/workflows/production-manifests.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/production-manifests.yml) [![Release images](https://github.com/Smartappli/IoARR/actions/workflows/release-images.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/release-images.yml)
+
+[![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](../../compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](../../compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](../../deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](../../components/IoARRIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](../../components/IoARRIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](../../LICENSE)
 
 [Français](../fr/README.md) · [English](../en/README.md) · [Deutsch](../de/README.md) · **Nederlands** · [Español](../es/README.md) · [Português](../pt/README.md)
 
 [Interactief lab](../index.html#nl/30-replay)
 
-ArchiDEAL koppelt MQTT-apparaten aan gegevensdiensten en een webinterface. In deze gids verstuurt een fictief meetstation een gps-positie en een temperatuur. Volg een meting van de sensor tot het uitlezen uit PostgreSQL.
+IoARR koppelt MQTT-apparaten aan gegevensdiensten en een webinterface. In deze gids verstuurt een fictief meetstation een gps-positie en een temperatuur. Volg een meting van de sensor tot het uitlezen uit PostgreSQL.
 
-[GitHub Actions](https://github.com/Smartappli/ArchiDEAL/actions/workflows/components.yml?query=branch%3Amain) · Kies voor offline lezen een geslaagde uitvoering, download `ArchiDEAL-handbook`, pak het ZIP-bestand uit en open `index.html`.
+[GitHub Actions](https://github.com/Smartappli/IoARR/actions/workflows/components.yml?query=branch%3Amain) · Kies voor offline lezen een geslaagde uitvoering, download `IoARR-handbook`, pak het ZIP-bestand uit en open `index.html`.
 
 ## Aanbevolen leertrajecten
 
 - **Eerste gebruik** · Lees het hoofdstuk over de architectuur, start de compacte omgeving en registreer een station. Reserveer extra tijd voor de eerste build.
-- **Integratie** · Publiceer beide metingen, controleer de herhaling en onderzoek contractfouten in DEALIoT.
+- **Integratie** · Publiceer beide metingen, controleer de herhaling en onderzoek contractfouten in IoARRIoT.
 - **Beheer** · Genereer lokaal Kubernetes-manifesten, wijs meldingen toe en voer de herstelworkshop uit. Alle oefeningen gebruiken fictieve gegevens.
 
 De taallinks bovenaan openen dezelfde les. Voer Bash-blokken uit in de hoofdmap van de repository, tenzij anders vermeld. Tijden zijn schattingen zonder downloads.
@@ -63,4 +65,4 @@ De taallinks bovenaan openen dezelfde les. Voer Bash-blokken uit in de hoofdmap 
 
 ## Technische bronnen
 
-[DEALIoT](../../components/DEALIoT/README.md) · [DEALHost](../../components/DEALHost/README.md) · [DEALData](../../components/DEALData/README.md) · [DEALInterface](../../components/DEALInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)
+[IoARRIoT](../../components/IoARRIoT/README.md) · [IoARRHost](../../components/IoARRHost/README.md) · [IoARRData](../../components/IoARRData/README.md) · [IoARRInterface](../../components/IoARRInterface/README.md) · [Kubernetes](../../deploy/kubernetes/README.md)

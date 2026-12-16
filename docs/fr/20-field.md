@@ -1,6 +1,6 @@
 # Atelier · Réception d’une station de terrain
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/20-field.md) · [Deutsch](../de/20-field.md) · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
+[IoARR](README.md) · **Français** · [English](../en/20-field.md) · [Deutsch](../de/20-field.md) · [Nederlands](../nl/20-field.md) · [Español](../es/20-field.md) · [Português](../pt/20-field.md)
 
 **A · 60 min** — Un technicien installe B17. Une analyste doit pouvoir distinguer deux livraisons d’une seule mesure.
 
@@ -30,4 +30,4 @@ Remettez un tableau avant/après avec trois publications, deux mesures et le con
 
 ---
 
-← [Intégrer une source GPS par HTTP](16-http.md) · [ArchiDEAL](README.md) · [Atelier · Enquêter sur une caméra muette](21-streaming.md) →
+← [Intégrer une source GPS par HTTP](16-http.md) · [IoARR](README.md) · [Atelier · Enquêter sur une caméra muette](21-streaming.md) →

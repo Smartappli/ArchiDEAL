@@ -1,8 +1,8 @@
 # Réagir aux 25 alertes Kubernetes
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/43-alerts.md) · [Deutsch](../de/43-alerts.md) · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
+[IoARR](README.md) · **Français** · [English](../en/43-alerts.md) · [Deutsch](../de/43-alerts.md) · [Nederlands](../nl/43-alerts.md) · [Español](../es/43-alerts.md) · [Português](../pt/43-alerts.md)
 
-Chaque nom ci-dessous reprend le suffixe de la règle `ArchiDEAL` dans `deploy/kubernetes/base/observability.yaml`. Avant toute intervention, consignez le groupe de services touché, le début de l’alerte, la dernière version saine et les changements récents.
+Chaque nom ci-dessous reprend le suffixe de la règle `IoARR` dans `deploy/kubernetes/base/observability.yaml`. Avant toute intervention, consignez le groupe de services touché, le début de l’alerte, la dernière version saine et les changements récents.
 
 | Alerte | Première vérification |
 | --- | --- |
@@ -25,4 +25,4 @@ Fermez l’incident après un test fonctionnel et le retour des indicateurs à l
 
 ---
 
-← [Dépanner par symptôme](42-troubleshooting.md) · [ArchiDEAL](README.md) · [ArchiDEAL](README.md) →
+← [Dépanner par symptôme](42-troubleshooting.md) · [IoARR](README.md) · [IoARR](README.md) →

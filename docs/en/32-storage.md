@@ -1,6 +1,6 @@
 # Lab 3 · Restore a version
 
-[ArchiDEAL](README.md) · [Français](../fr/32-storage.md) · **English** · [Deutsch](../de/32-storage.md) · [Nederlands](../nl/32-storage.md) · [Español](../es/32-storage.md) · [Português](../pt/32-storage.md)
+[IoARR](README.md) · [Français](../fr/32-storage.md) · **English** · [Deutsch](../de/32-storage.md) · [Nederlands](../nl/32-storage.md) · [Español](../es/32-storage.md) · [Português](../pt/32-storage.md)
 
 [Interactive lab](../index.html#en/32-storage)
 
@@ -39,4 +39,4 @@ Plan a restore to a separate key to examine V1 without replacing V3. Keep an ind
 
 ---
 
-← [Lab 2 · Diagnose an edit conflict](31-revisions.md) · [ArchiDEAL](README.md) · [Lab 4 · Calculate an error budget](33-budget.md) →
+← [Lab 2 · Diagnose an edit conflict](31-revisions.md) · [IoARR](README.md) · [Lab 4 · Calculate an error budget](33-budget.md) →

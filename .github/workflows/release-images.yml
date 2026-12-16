@@ -58,32 +58,32 @@ jobs:
             dockerfile: ./deploy/oauth2-proxy/Dockerfile
           - name: mqtt-kafka-bridge
             values_key: IMAGE_MQTT_KAFKA_BRIDGE
-            context: ./components/DEALIoT
-            dockerfile: ./components/DEALIoT/mqtt-kafka-bridge/Dockerfile
-          - name: dealdata-core
-            values_key: IMAGE_DEALDATA_CORE
-            context: ./components/DEALData
-            dockerfile: ./components/DEALData/core_layer/Dockerfile
-          - name: dealdata-gps
-            values_key: IMAGE_DEALDATA_GPS
-            context: ./components/DEALData
-            dockerfile: ./components/DEALData/gps_layer/Dockerfile
-          - name: dealdata-sensor
-            values_key: IMAGE_DEALDATA_SENSOR
-            context: ./components/DEALData
-            dockerfile: ./components/DEALData/sensor_layer/Dockerfile
-          - name: dealhost
-            values_key: IMAGE_DEALHOST
-            context: ./components/DEALHost
-            dockerfile: ./components/DEALHost/Dockerfile
-          - name: dealiot-console
-            values_key: IMAGE_DEALIOT_CONSOLE
-            context: ./components/DEALIoT
-            dockerfile: ./components/DEALIoT/management-console/Dockerfile
-          - name: dealinterface
-            values_key: IMAGE_DEALINTERFACE
-            context: ./components/DEALInterface
-            dockerfile: ./components/DEALInterface/Dockerfile
+            context: ./components/IoARRIoT
+            dockerfile: ./components/IoARRIoT/mqtt-kafka-bridge/Dockerfile
+          - name: ioarrdata-core
+            values_key: IMAGE_IOARRDATA_CORE
+            context: ./components/IoARRData
+            dockerfile: ./components/IoARRData/core_layer/Dockerfile
+          - name: ioarrdata-gps
+            values_key: IMAGE_IOARRDATA_GPS
+            context: ./components/IoARRData
+            dockerfile: ./components/IoARRData/gps_layer/Dockerfile
+          - name: ioarrdata-sensor
+            values_key: IMAGE_IOARRDATA_SENSOR
+            context: ./components/IoARRData
+            dockerfile: ./components/IoARRData/sensor_layer/Dockerfile
+          - name: ioarrhost
+            values_key: IMAGE_IOARRHOST
+            context: ./components/IoARRHost
+            dockerfile: ./components/IoARRHost/Dockerfile
+          - name: ioarriot-console
+            values_key: IMAGE_IOARRIOT_CONSOLE
+            context: ./components/IoARRIoT
+            dockerfile: ./components/IoARRIoT/management-console/Dockerfile
+          - name: ioarrinterface
+            values_key: IMAGE_IOARRINTERFACE
+            context: ./components/IoARRInterface
+            dockerfile: ./components/IoARRInterface/Dockerfile
           - name: apisix-bootstrap
             values_key: IMAGE_APISIX_BOOTSTRAP
             context: ./deploy/apisix
@@ -108,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          image="ghcr.io/${owner}/archideal-${{ matrix.name }}"
+          image="ghcr.io/${owner}/ioarr-${{ matrix.name }}"
           tag="sha-${GITHUB_SHA}-run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}"
           echo "image=${image}" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
@@ -199,7 +199,7 @@ jobs:
           output=runtime-output-oauth2-proxy.txt
           printf 'image=%s\nuser=65532:65532\n' "$IMAGE" > "$output"
           docker run --rm --platform linux/amd64 --user 65532:65532 "$IMAGE" --version >> "$output"
-          grep -Fx "oauth2-proxy $TAG-archideal (built with go$GO_VERSION)" "$output"
+          grep -Fx "oauth2-proxy $TAG-ioarr (built with go$GO_VERSION)" "$output"
           docker run --rm --platform linux/amd64 --user 65532:65532 "$IMAGE" --help >> "$output" 2>&1
           for flag in \
             provider oidc-issuer-url oidc-groups-claim oidc-extra-audience \
@@ -376,7 +376,7 @@ jobs:
               evidence: {
                 signature: {
                   issuer: "https://token.actions.githubusercontent.com",
-                  identity: "https://github.com/Smartappli/ArchiDEAL/.github/workflows/release-images.yml@refs/heads/main"
+                  identity: "https://github.com/Smartappli/IoARR/.github/workflows/release-images.yml@refs/heads/main"
                 },
                 attestations: ["cyclonedx", "slsaprovenance1"],
                 scanPolicy: "trivy:HIGH,CRITICAL:no-unfixed-exception",
@@ -481,7 +481,7 @@ jobs:
           release_id="r-${release_id_hash}"
           if [[ ! "$release_id" =~ ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$ ]] \
             || (( ${#release_id} > 39 )); then
-            printf 'Generated release ID is not a valid ArchiDEAL DNS label.\n' >&2
+            printf 'Generated release ID is not a valid IoARR DNS label.\n' >&2
             exit 1
           fi
           jq -s \
@@ -494,7 +494,7 @@ jobs:
             --arg event "$GITHUB_EVENT_NAME" \
             --arg policy_sha "$policy_sha" \
             '{
-              schemaVersion: "archideal.release/v2",
+              schemaVersion: "ioarr.release/v2",
               repository: $repository,
               revision: $revision,
               releaseId: $release_id,
@@ -535,7 +535,7 @@ jobs:
       - name: Upload signed release manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: archideal-release-${{ github.sha }}
+          name: ioarr-release-${{ github.sha }}
           path: |
             release-manifest.json
             release-manifest.sigstore.json
@@ -548,11 +548,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           short_sha="${GITHUB_SHA:0:12}"
-          release_tag="archideal-${short_sha}-run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}"
+          release_tag="ioarr-${short_sha}-run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}"
           gh release create "$release_tag" \
             release-manifest.json \
             release-manifest.sigstore.json \
             release-evidence.tar.gz \
             --target "$GITHUB_SHA" \
-            --title "ArchiDEAL ${short_sha} (run ${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT})" \
+            --title "IoARR ${short_sha} (run ${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT})" \
             --notes "Signed production evidence for commit ${GITHUB_SHA}. Promotion remains subject to cluster go-live gates."

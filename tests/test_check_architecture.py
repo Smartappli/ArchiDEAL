@@ -14,7 +14,7 @@ CHECK_PATH = ROOT / "scripts/check-architecture.py"
 
 
 def load_check_module():
-    spec = importlib.util.spec_from_file_location("archideal_check_architecture", CHECK_PATH)
+    spec = importlib.util.spec_from_file_location("ioarr_check_architecture", CHECK_PATH)
     if spec is None or spec.loader is None:
         raise RuntimeError("could not load the architecture check module")
     module = importlib.util.module_from_spec(spec)
@@ -27,10 +27,10 @@ class CheckArchitectureTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.check = load_check_module()
 
-    def test_health_checks_use_the_dealiot_vernemq_component_id(self) -> None:
+    def test_health_checks_use_the_ioarriot_vernemq_component_id(self) -> None:
         def fake_wait_for(url, _predicate, _description, timeout=120):
             del timeout
-            if url.endswith("/dealiot/api/health"):
+            if url.endswith("/ioarriot/api/health"):
                 return {
                     "checks": [
                         {"id": "kafka", "status": "healthy"},
@@ -40,7 +40,7 @@ class CheckArchitectureTests(unittest.TestCase):
             return {}
 
         with mock.patch.object(self.check, "wait_for", side_effect=fake_wait_for):
-            self.check.health_checks("http://archideal.test")
+            self.check.health_checks("http://ioarr.test")
 
     def test_bearer_token_is_loaded_from_a_file(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -48,7 +48,7 @@ class CheckArchitectureTests(unittest.TestCase):
             token_file.write_text("short-lived-token\n", encoding="utf-8")
             with mock.patch.dict(
                 os.environ,
-                {"ARCHIDEAL_BEARER_TOKEN_FILE": str(token_file)},
+                {"IOARR_BEARER_TOKEN_FILE": str(token_file)},
                 clear=False,
             ):
                 headers = self.check.request_headers()
@@ -56,7 +56,7 @@ class CheckArchitectureTests(unittest.TestCase):
         self.assertEqual(headers, {"Authorization": "Bearer short-lived-token"})
 
     def test_event_reader_does_not_forward_its_session_on_redirect(self) -> None:
-        url = "http://apisix:9080/dealdata/gps/api/wildfi/gps/"
+        url = "http://apisix:9080/ioarrdata/gps/api/wildfi/gps/"
         headers = {"Cookie": "sessionid=test-session"}
         redirect = self.check.HTTPResult(302, "", url, {"location": "https://identity.test/"})
         with mock.patch.object(self.check, "http_request", return_value=redirect) as request:
@@ -70,14 +70,14 @@ class CheckArchitectureTests(unittest.TestCase):
             token_file.write_text("write-only-token\n", encoding="utf-8")
             with mock.patch.dict(
                 os.environ,
-                {"ARCHIDEAL_INGEST_TOKEN_FILE": str(token_file)},
+                {"IOARR_INGEST_TOKEN_FILE": str(token_file)},
                 clear=False,
             ):
                 headers = self.check.ingest_headers()
 
         self.assertEqual(
             headers,
-            {"X-DEALDATA-INGEST-TOKEN": "write-only-token"},
+            {"X-IOARRDATA-INGEST-TOKEN": "write-only-token"},
         )
 
     def test_service_readiness_rejects_login_pages_and_unavailable_database(self) -> None:
@@ -91,7 +91,7 @@ class CheckArchitectureTests(unittest.TestCase):
         )
 
     def test_http_request_exposes_redirect_without_following_it(self) -> None:
-        url = "https://archideal.test/protected"
+        url = "https://ioarr.test/protected"
         redirect = self.check.HTTPError(
             url,
             302,
@@ -130,11 +130,11 @@ class CheckArchitectureTests(unittest.TestCase):
         )
 
     def test_production_auth_checks_cover_authenticated_and_anonymous_routes(self) -> None:
-        base_url = "https://archideal.test"
+        base_url = "https://ioarr.test"
         repositories_url = (
-            f"{base_url}/dealhost/api/gateway/github/repositories/"
+            f"{base_url}/ioarrhost/api/gateway/github/repositories/"
         )
-        webhook_url = f"{base_url}/dealhost/api/gateway/github/webhook/"
+        webhook_url = f"{base_url}/ioarrhost/api/gateway/github/webhook/"
         responses = [
             self.check.HTTPResult(
                 200,
@@ -175,8 +175,8 @@ class CheckArchitectureTests(unittest.TestCase):
         self.assertFalse(calls[2].kwargs["follow_redirects"])
 
     def test_production_auth_checks_reject_anonymous_success(self) -> None:
-        base_url = "https://archideal.test"
-        url = f"{base_url}/dealhost/api/gateway/github/repositories/"
+        base_url = "https://ioarr.test"
+        url = f"{base_url}/ioarrhost/api/gateway/github/repositories/"
         responses = [
             self.check.HTTPResult(200, {"repositories": []}, url, {}),
             self.check.HTTPResult(200, {"repositories": []}, url, {}),
@@ -190,15 +190,15 @@ class CheckArchitectureTests(unittest.TestCase):
             "http_request",
             side_effect=responses,
         ):
-            with self.assertRaisesRegex(RuntimeError, "anonymous DEALHost"):
+            with self.assertRaisesRegex(RuntimeError, "anonymous IoARRHost"):
                 self.check.production_auth_checks(base_url)
 
     def test_production_auth_checks_require_downstream_webhook_hmac_rejection(self) -> None:
-        base_url = "https://archideal.test"
+        base_url = "https://ioarr.test"
         repositories_url = (
-            f"{base_url}/dealhost/api/gateway/github/repositories/"
+            f"{base_url}/ioarrhost/api/gateway/github/repositories/"
         )
-        webhook_url = f"{base_url}/dealhost/api/gateway/github/webhook/"
+        webhook_url = f"{base_url}/ioarrhost/api/gateway/github/webhook/"
         responses = [
             self.check.HTTPResult(
                 200,
@@ -222,9 +222,9 @@ class CheckArchitectureTests(unittest.TestCase):
                 self.check.production_auth_checks(base_url)
 
     def test_api_ingest_creates_replays_and_queries_one_event_per_layer(self) -> None:
-        base_url = "https://archideal.test"
-        gps_url = f"{base_url}/dealdata/gps/api/ingest/wildfi/gps/"
-        sensor_url = f"{base_url}/dealdata/sensor/api/ingest/wildfi/sensor/"
+        base_url = "https://ioarr.test"
+        gps_url = f"{base_url}/ioarrdata/gps/api/ingest/wildfi/gps/"
+        sensor_url = f"{base_url}/ioarrdata/sensor/api/ingest/wildfi/sensor/"
         responses = [
             self.check.HTTPResult(201, {"duplicate": False}, gps_url, {}),
             self.check.HTTPResult(200, {"duplicate": True}, gps_url, {}),
@@ -238,7 +238,7 @@ class CheckArchitectureTests(unittest.TestCase):
         ), mock.patch.object(
             self.check,
             "ingest_headers",
-            return_value={"X-DEALDATA-INGEST-TOKEN": "opaque-ingest"},
+            return_value={"X-IOARRDATA-INGEST-TOKEN": "opaque-ingest"},
         ), mock.patch.object(
             self.check,
             "http_request",
@@ -265,7 +265,7 @@ class CheckArchitectureTests(unittest.TestCase):
                 call.kwargs["headers"],
                 {
                     "Authorization": "Bearer opaque",
-                    "X-DEALDATA-INGEST-TOKEN": "opaque-ingest",
+                    "X-IOARRDATA-INGEST-TOKEN": "opaque-ingest",
                 },
             )
         self.assertEqual(calls[0].kwargs["json_body"], calls[1].kwargs["json_body"])
@@ -286,8 +286,8 @@ class CheckArchitectureTests(unittest.TestCase):
         )
 
     def test_api_ingest_fails_if_the_first_event_is_reported_as_duplicate(self) -> None:
-        base_url = "https://archideal.test"
-        gps_url = f"{base_url}/dealdata/gps/api/ingest/wildfi/gps/"
+        base_url = "https://ioarr.test"
+        gps_url = f"{base_url}/ioarrdata/gps/api/ingest/wildfi/gps/"
         with mock.patch.object(
             self.check,
             "request_headers",
@@ -295,7 +295,7 @@ class CheckArchitectureTests(unittest.TestCase):
         ), mock.patch.object(
             self.check,
             "ingest_headers",
-            return_value={"X-DEALDATA-INGEST-TOKEN": "opaque"},
+            return_value={"X-IOARRDATA-INGEST-TOKEN": "opaque"},
         ), mock.patch.object(
             self.check,
             "http_request",
@@ -316,9 +316,9 @@ class CheckArchitectureTests(unittest.TestCase):
             bearer_file.write_text("opaque-bearer", encoding="utf-8")
             ingest_file.write_text("opaque-ingest", encoding="utf-8")
             environment = {
-                "ARCHIDEAL_BASE_URL": "https://archideal.test",
-                "ARCHIDEAL_BEARER_TOKEN_FILE": str(bearer_file),
-                "ARCHIDEAL_INGEST_TOKEN_FILE": str(ingest_file),
+                "IOARR_BASE_URL": "https://ioarr.test",
+                "IOARR_BEARER_TOKEN_FILE": str(bearer_file),
+                "IOARR_INGEST_TOKEN_FILE": str(ingest_file),
             }
             argv = [
                 "check-architecture.py",
@@ -341,17 +341,17 @@ class CheckArchitectureTests(unittest.TestCase):
             ) as ingest:
                 self.check.main()
 
-        health.assert_called_once_with("https://archideal.test")
-        auth.assert_called_once_with("https://archideal.test")
-        ingest.assert_called_once_with("https://archideal.test")
+        health.assert_called_once_with("https://ioarr.test")
+        auth.assert_called_once_with("https://ioarr.test")
+        ingest.assert_called_once_with("https://ioarr.test")
 
     def test_health_only_does_not_run_full_production_probes(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             bearer_file = Path(directory) / "bearer"
             bearer_file.write_text("opaque-bearer", encoding="utf-8")
             environment = {
-                "ARCHIDEAL_BASE_URL": "https://archideal.test",
-                "ARCHIDEAL_BEARER_TOKEN_FILE": str(bearer_file),
+                "IOARR_BASE_URL": "https://ioarr.test",
+                "IOARR_BEARER_TOKEN_FILE": str(bearer_file),
             }
             argv = ["check-architecture.py", "--production", "--health-only"]
             with mock.patch.dict(os.environ, environment, clear=False), mock.patch.object(
@@ -375,8 +375,8 @@ class CheckArchitectureTests(unittest.TestCase):
 
     def test_api_ingest_mode_requires_a_token_file_reference(self) -> None:
         environment = {
-            "ARCHIDEAL_BASE_URL": "http://127.0.0.1:8080",
-            "ARCHIDEAL_INGEST_TOKEN_FILE": "",
+            "IOARR_BASE_URL": "http://127.0.0.1:8080",
+            "IOARR_INGEST_TOKEN_FILE": "",
         }
         argv = ["check-architecture.py", "--exercise-api-ingest"]
         with mock.patch.dict(os.environ, environment, clear=False), mock.patch.object(

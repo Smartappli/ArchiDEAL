@@ -1,0 +1,12 @@
+{
+  "name": "IoARRInterface",
+  "slug": "ioarrinterface",
+  "image": "ghcr.io/smartappli/ioarrinterface:local-placeholder",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": "components/IoARRInterface",
+  "deployment_target": "compose",
+  "production_ready": false,
+  "enabled": true
+}

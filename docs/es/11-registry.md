@@ -1,6 +1,6 @@
 # Registrar un dispositivo sin perder cambios
 
-[ArchiDEAL](README.md) · [Français](../fr/11-registry.md) · [English](../en/11-registry.md) · [Deutsch](../de/11-registry.md) · [Nederlands](../nl/11-registry.md) · **Español** · [Português](../pt/11-registry.md)
+[IoARR](README.md) · [Français](../fr/11-registry.md) · [English](../en/11-registry.md) · [Deutsch](../de/11-registry.md) · [Nederlands](../nl/11-registry.md) · **Español** · [Português](../pt/11-registry.md)
 
 **A · 15 min** — Dos personas abren B17. Una activa el dispositivo. La otra intenta cambiar el nombre desde la ficha original. Usa la misma terminal durante el ejercicio.
 
@@ -25,8 +25,8 @@ sequenceDiagram
 set -a
 source .env
 set +a
-base="http://127.0.0.1:$ARCHIDEAL_HTTP_PORT"
-collection="$base/dealiot/api/devices"
+base="http://127.0.0.1:$IOARR_HTTP_PORT"
+collection="$base/ioarriot/api/devices"
 id="b17-reg-$(date +%s)"
 url="$collection/$id"
 body=$(printf '{"device_id":"%s","display_name":"B17","kind":"sensor","status":"provisioning","labels":{"purpose":"lab"}}' "$id")
@@ -68,4 +68,4 @@ python scripts/check-device-registry.py --device-id "$device"
 
 ---
 
-← [Primera sesión local](10-start.md) · [ArchiDEAL](README.md) · [Publicar una posición y una temperatura](12-events.md) →
+← [Primera sesión local](10-start.md) · [IoARR](README.md) · [Publicar una posición y una temperatura](12-events.md) →

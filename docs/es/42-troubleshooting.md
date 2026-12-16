@@ -1,6 +1,6 @@
 # Diagnóstico por síntoma
 
-[ArchiDEAL](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · **Español** · [Português](../pt/42-troubleshooting.md)
+[IoARR](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · [Deutsch](../de/42-troubleshooting.md) · [Nederlands](../nl/42-troubleshooting.md) · **Español** · [Português](../pt/42-troubleshooting.md)
 
 Empieza por entorno, servicio, hora UTC y primer error. Elimina secretos, cookies y datos personales de los fragmentos compartidos.
 
@@ -29,4 +29,4 @@ Repite el escenario y compara la misma medición antes y después. Guarda commit
 
 ---
 
-← [Copia y recuperación](41-recovery.md) · [ArchiDEAL](README.md) · [Responder a las 25 alertas de Kubernetes](43-alerts.md) →
+← [Copia y recuperación](41-recovery.md) · [IoARR](README.md) · [Responder a las 25 alertas de Kubernetes](43-alerts.md) →

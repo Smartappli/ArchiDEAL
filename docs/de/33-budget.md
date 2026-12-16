@@ -1,6 +1,6 @@
 # Übung 4 · Fehlerbudget berechnen
 
-[ArchiDEAL](README.md) · [Français](../fr/33-budget.md) · [English](../en/33-budget.md) · **Deutsch** · [Nederlands](../nl/33-budget.md) · [Español](../es/33-budget.md) · [Português](../pt/33-budget.md)
+[IoARR](README.md) · [Français](../fr/33-budget.md) · [English](../en/33-budget.md) · **Deutsch** · [Nederlands](../nl/33-budget.md) · [Español](../es/33-budget.md) · [Português](../pt/33-budget.md)
 
 [Interaktives Labor](../index.html#de/33-budget)
 
@@ -38,4 +38,4 @@ Was bleibt unsichtbar? OIDC kann Anfragen vor APISIX blockieren. Ergänzen Sie e
 
 ---
 
-← [Übung 3 · Version wiederherstellen](32-storage.md) · [ArchiDEAL](README.md) · [Übung 5 · Aktualität messen](34-lag.md) →
+← [Übung 3 · Version wiederherstellen](32-storage.md) · [IoARR](README.md) · [Übung 5 · Aktualität messen](34-lag.md) →

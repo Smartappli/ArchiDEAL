@@ -1,6 +1,6 @@
 # Sauvegarde et reprise
 
-[ArchiDEAL](README.md) · **Français** · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
+[IoARR](README.md) · **Français** · [English](../en/41-recovery.md) · [Deutsch](../de/41-recovery.md) · [Nederlands](../nl/41-recovery.md) · [Español](../es/41-recovery.md) · [Português](../pt/41-recovery.md)
 
 Le RPO mesure la perte de données admissible. Le RTO fixe la durée visée pour rétablir le service. Conservez les heures en UTC. Les valeurs suivantes sont les objectifs de la plateforme Kubernetes.
 
@@ -25,7 +25,7 @@ flowchart TD
 
 1. Isolez la source des écritures pour éviter deux sites actifs. Conservez les copies, positions, inventaires et journaux avant toute modification.
 
-2. Restaurez en environnement isolé. Comparez les identifiants persistés avec les événements rejoués. Contrôlez séparément les routes dynamiques DEALHost, les sessions et les droits des opérateurs.
+2. Restaurez en environnement isolé. Comparez les identifiants persistés avec les événements rejoués. Contrôlez séparément les routes dynamiques IoARRHost, les sessions et les droits des opérateurs.
 
 3. Avant de rouvrir, testez la lecture et une écriture contrôlée. Documentez la perte réelle et la durée. Répétez la restauration chaque mois et l’exercice régional chaque trimestre.
 
@@ -35,4 +35,4 @@ flowchart TD
 
 ---
 
-← [Paramètres, versions et commandes](40-config.md) · [ArchiDEAL](README.md) · [Dépanner par symptôme](42-troubleshooting.md) →
+← [Paramètres, versions et commandes](40-config.md) · [IoARR](README.md) · [Dépanner par symptôme](42-troubleshooting.md) →

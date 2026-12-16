@@ -1,6 +1,6 @@
 # First local session
 
-[ArchiDEAL](README.md) · [Français](../fr/10-start.md) · **English** · [Deutsch](../de/10-start.md) · [Nederlands](../nl/10-start.md) · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
+[IoARR](README.md) · [Français](../fr/10-start.md) · **English** · [Deutsch](../de/10-start.md) · [Nederlands](../nl/10-start.md) · [Español](../es/10-start.md) · [Português](../pt/10-start.md)
 
 **A · 25 min** — Open the interface and prove that a synthetic reading is stored. Use a private working directory with Docker running.
 
@@ -20,8 +20,8 @@ make --version
 If you already have the repository, start at its root and skip cloning. Record the commit ID in your notebook.
 
 ```bash
-git clone https://github.com/Smartappli/ArchiDEAL.git
-cd ArchiDEAL
+git clone https://github.com/Smartappli/IoARR.git
+cd IoARR
 git rev-parse --short HEAD
 ```
 
@@ -36,7 +36,7 @@ python -c 'import yaml; print(yaml.__version__)'
 
 ## 2. Start the services
 
-`bootstrap` generates secrets with OpenSSL and refuses to overwrite `.env`. Review any existing file before sourcing it in Bash. Keep it out of Git. If 8080 is busy, change `ARCHIDEAL_HTTP_PORT` before `make up`.
+`bootstrap` generates secrets with OpenSSL and refuses to overwrite `.env`. Review any existing file before sourcing it in Bash. Keep it out of Git. If 8080 is busy, change `IOARR_HTTP_PORT` before `make up`.
 
 ```bash
 test -f .env || make bootstrap
@@ -52,9 +52,9 @@ make ps
 set -a
 source .env
 set +a
-base="http://127.0.0.1:${ARCHIDEAL_HTTP_PORT}"
+base="http://127.0.0.1:${IOARR_HTTP_PORT}"
 python scripts/check-architecture.py --health-only
-curl -fsS "$base/dealiot/healthz"
+curl -fsS "$base/ioarriot/healthz"
 ```
 
 Open `http://127.0.0.1:8080/` with your chosen port. Reload the page with the browser Network panel open. Module requests should use the same origin. A visible page alone cannot prove that readings arrive.
@@ -63,7 +63,7 @@ Open `http://127.0.0.1:8080/` with your chosen port. Reload the page with the br
 make smoke
 ```
 
-Wait for `ArchiDEAL end-to-end smoke test passed`. Save the `archideal-smoke-…` identifier. On failure record the first failing step and the affected service’s latest log lines.
+Wait for `IoARR end-to-end smoke test passed`. Save the `ioarr-smoke-…` identifier. On failure record the first failing step and the affected service’s latest log lines.
 
 ```bash
 docker compose ps --all
@@ -81,4 +81,4 @@ make down
 
 ---
 
-← [Use the operator console](06-interface.md) · [ArchiDEAL](README.md) · [Register a device without losing an edit](11-registry.md) →
+← [Use the operator console](06-interface.md) · [IoARR](README.md) · [Register a device without losing an edit](11-registry.md) →

@@ -1,6 +1,6 @@
 # Fehlersuche nach Symptom
 
-[ArchiDEAL](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · **Deutsch** · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
+[IoARR](README.md) · [Français](../fr/42-troubleshooting.md) · [English](../en/42-troubleshooting.md) · **Deutsch** · [Nederlands](../nl/42-troubleshooting.md) · [Español](../es/42-troubleshooting.md) · [Português](../pt/42-troubleshooting.md)
 
 Beginnen Sie mit Umgebung, Dienst, UTC-Zeit und erstem Fehler. Entfernen Sie Geheimnisse, Cookies und persönliche Daten aus geteilten Auszügen.
 
@@ -29,4 +29,4 @@ Wiederholen Sie den ursprünglichen Fall und vergleichen Sie denselben Messwert 
 
 ---
 
-← [Sicherung und Wiederherstellung](41-recovery.md) · [ArchiDEAL](README.md) · [Auf die 25 Kubernetes-Alarme reagieren](43-alerts.md) →
+← [Sicherung und Wiederherstellung](41-recovery.md) · [IoARR](README.md) · [Auf die 25 Kubernetes-Alarme reagieren](43-alerts.md) →

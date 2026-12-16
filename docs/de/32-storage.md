@@ -1,6 +1,6 @@
 # Übung 3 · Version wiederherstellen
 
-[ArchiDEAL](README.md) · [Français](../fr/32-storage.md) · [English](../en/32-storage.md) · **Deutsch** · [Nederlands](../nl/32-storage.md) · [Español](../es/32-storage.md) · [Português](../pt/32-storage.md)
+[IoARR](README.md) · [Français](../fr/32-storage.md) · [English](../en/32-storage.md) · **Deutsch** · [Nederlands](../nl/32-storage.md) · [Español](../es/32-storage.md) · [Português](../pt/32-storage.md)
 
 [Interaktives Labor](../index.html#de/32-storage)
 
@@ -39,4 +39,4 @@ Stellen Sie V1 unter einem anderen Schlüssel bereit, um V3 zu erhalten. Bewahre
 
 ---
 
-← [Übung 2 · Konflikt erkennen](31-revisions.md) · [ArchiDEAL](README.md) · [Übung 4 · Fehlerbudget berechnen](33-budget.md) →
+← [Übung 2 · Konflikt erkennen](31-revisions.md) · [IoARR](README.md) · [Übung 4 · Fehlerbudget berechnen](33-budget.md) →

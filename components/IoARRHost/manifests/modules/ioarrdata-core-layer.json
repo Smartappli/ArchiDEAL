@@ -1,0 +1,20 @@
+{
+  "name": "IoARRData Core Layer",
+  "slug": "ioarrdata-core-layer",
+  "image": "ghcr.io/smartappli/ioarrdata-core-layer:local-placeholder",
+  "branch": "main",
+  "repository_owner": "Smartappli",
+  "repository_name": "IoARR",
+  "source_path": "components/IoARRData/core_layer",
+  "deployment_target": "compose",
+  "public_path": "/ioarrdata/core",
+  "upstream_host": "ioarrdata-core",
+  "upstream_port": 7000,
+  "contract_topics": [
+    "projects",
+    "observed_objects",
+    "experiments"
+  ],
+  "production_ready": false,
+  "enabled": true
+}

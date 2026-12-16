@@ -1,6 +1,6 @@
 # Preparar una decisión de puesta en servicio
 
-[ArchiDEAL](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · **Español** · [Português](../pt/05-production.md)
+[IoARR](README.md) · [Français](../fr/05-production.md) · [English](../en/05-production.md) · [Deutsch](../de/05-production.md) · [Nederlands](../nl/05-production.md) · **Español** · [Português](../pt/05-production.md)
 
 **C** · Kubernetes está destinado a operadores de una sola organización. Requiere al menos tres zonas y servicios de datos externos de alta disponibilidad. Esta guía no certifica ningún entorno real.
 
@@ -43,4 +43,4 @@ Bloquea la puesta en servicio si faltan pruebas, responsables de métricas, apro
 
 ---
 
-← [Supervisar del navegador a PostgreSQL](04-operations.md) · [ArchiDEAL](README.md) · [Usar la consola del operador](06-interface.md) →
+← [Supervisar del navegador a PostgreSQL](04-operations.md) · [IoARR](README.md) · [Usar la consola del operador](06-interface.md) →

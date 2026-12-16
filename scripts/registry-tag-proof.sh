@@ -20,7 +20,7 @@ jq -n \
   --arg immutable_reference "$IMAGE" \
   --slurpfile registry_manifest "$registry_manifest" \
   '{
-    schemaVersion: "archideal.registry-tag-proof/v1",
+    schemaVersion: "ioarr.registry-tag-proof/v1",
     component: $component,
     sourceRelease: $source_release,
     sourceTag: $source_tag,

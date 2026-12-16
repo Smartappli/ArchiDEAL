@@ -1,8 +1,8 @@
 # Production supply-chain contract
 
-[ArchiDEAL](README.md) · [Français](fr/05-production.md) · [English](en/05-production.md) · [Deutsch](de/05-production.md) · [Nederlands](nl/05-production.md) · [Español](es/05-production.md) · [Português](pt/05-production.md)
+[IoARR](README.md) · [Français](fr/05-production.md) · [English](en/05-production.md) · [Deutsch](de/05-production.md) · [Nederlands](nl/05-production.md) · [Español](es/05-production.md) · [Português](pt/05-production.md)
 
-ArchiDEAL builds and signs all ten images in the Kubernetes values file, including the APISIX
+IoARR builds and signs all ten images in the Kubernetes values file, including the APISIX
 gateway and OAuth2 Proxy. Production promotion verifies their immutable digests against one signed release.
 
 ## Trust root
@@ -19,7 +19,7 @@ key. Production verification permits only:
 
 - issuer `https://token.actions.githubusercontent.com`;
 - identity
-  `https://github.com/Smartappli/ArchiDEAL/.github/workflows/release-images.yml@refs/heads/main`.
+  `https://github.com/Smartappli/IoARR/.github/workflows/release-images.yml@refs/heads/main`.
 
 Cosign verification also requires the certificate's GitHub repository, ref, workflow SHA and
 trigger claims to equal the signed manifest; matching only the issuer is insufficient.
@@ -32,7 +32,7 @@ required checks.
 
 ### APISIX gateway
 
-ArchiDEAL builds `ghcr.io/smartappli/archideal-apisix` in two stages. The official
+IoARR builds `ghcr.io/smartappli/ioarr-apisix` in two stages. The official
 `apache/apisix:3.21.0-ubuntu` image supplies APISIX, OpenResty, Brotli and the launcher.
 The runtime uses `cgr.dev/chainguard/wolfi-base` with its own signed system packages,
 including libraries for YAML, TLS and XML. The build recompiles the API7 SAML module
@@ -50,12 +50,12 @@ Compose builds the same Dockerfile for the end-to-end gateway tests. The release
 the official tag against the base digest recorded in `deploy/kubernetes/supply-chain-policy.yaml`.
 It runs `apisix version` as UID/GID `636:636` on the **built image**, scans that digest and signs it
 along with its SBOM and provenance. The provenance records both image digests, the SAML
-archive checksum and the ArchiDEAL commit. When updating APISIX, review the Apache release, update the Dockerfile and policy together,
-and confirm that the rendered Kubernetes values use the signed **ArchiDEAL** digest.
+archive checksum and the IoARR commit. When updating APISIX, review the Apache release, update the Dockerfile and policy together,
+and confirm that the rendered Kubernetes values use the signed **IoARR** digest.
 
 ### OAuth2 Proxy
 
-ArchiDEAL builds `ghcr.io/smartappli/archideal-oauth2-proxy` from the official v7.15.6 source.
+IoARR builds `ghcr.io/smartappli/ioarr-oauth2-proxy` from the official v7.15.6 source.
 The workflow resolves the upstream Git tag to its commit and verifies the official runtime digest
 in `deploy/kubernetes/upstream-images.json`. The Dockerfile checks the source archive's SHA-256,
 applies `go-dependencies.patch` to the Go module files, verifies the downloaded modules and builds
@@ -114,11 +114,11 @@ immutable evidence archive when regulatory retention or disaster recovery requir
 Retrieve and inspect one release with GitHub CLI:
 
 ```bash
-tag=archideal-0123456789ab-run-123456789-attempt-1
+tag=ioarr-0123456789ab-run-123456789-attempt-1
 release_dir="/secure/releases/$tag"
 mkdir -p "$release_dir"
 gh release download "$tag" \
-  --repo Smartappli/ArchiDEAL \
+  --repo Smartappli/IoARR \
   --pattern release-evidence.tar.gz \
   --dir "$release_dir"
 tar -xzf "$release_dir/release-evidence.tar.gz" -C "$release_dir"
@@ -159,7 +159,7 @@ Run the gate independently:
 
 ```bash
 make production-verify \
-  PRODUCTION_VALUES=/secure/config/archideal-production-values.yaml \
+  PRODUCTION_VALUES=/secure/config/ioarr-production-values.yaml \
   PRODUCTION_RELEASE_MANIFEST="$release_dir/release-manifest.json" \
   PRODUCTION_RELEASE_BUNDLE="$release_dir/release-manifest.sigstore.json" \
   PRODUCTION_RELEASE_EVIDENCE_DIR="$release_dir"

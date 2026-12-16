@@ -5,8 +5,8 @@ metadata:
   labels:
     app.kubernetes.io/name: production-smoke
     app.kubernetes.io/component: synthetic-check
-    app.kubernetes.io/part-of: archideal
-    archideal.io/release: "${RELEASE_ID}"
+    app.kubernetes.io/part-of: ioarr
+    ioarr.io/release: "${RELEASE_ID}"
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 120
@@ -16,14 +16,14 @@ spec:
       labels:
         app.kubernetes.io/name: production-smoke
         app.kubernetes.io/component: synthetic-check
-        app.kubernetes.io/part-of: archideal
-        archideal.io/release: "${RELEASE_ID}"
+        app.kubernetes.io/part-of: ioarr
+        ioarr.io/release: "${RELEASE_ID}"
     spec:
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
       restartPolicy: Never
-      serviceAccountName: archideal-runtime
+      serviceAccountName: ioarr-runtime
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: publish
-          image: "${IMAGE_DEALIOT_CONSOLE}"
+          image: "${IMAGE_IOARRIOT_CONSOLE}"
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "management_console.synthetic_publish"]
           env:
@@ -42,18 +42,18 @@ spec:
             - name: MQTT_PORT
               value: "8883"
             - name: MQTT_CA_FILE
-              value: /var/run/archideal-ca/mqtt-ca.crt
+              value: /var/run/ioarr-ca/mqtt-ca.crt
             - name: SMOKE_DEVICE_ID
-              value: "archideal-smoke-${RELEASE_ID}"
+              value: "ioarr-smoke-${RELEASE_ID}"
             - name: MQTT_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: mqtt-smoke-username
             - name: MQTT_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: archideal-runtime-secrets-${RELEASE_ID}
+                  name: ioarr-runtime-secrets-${RELEASE_ID}
                   key: mqtt-smoke-password
           resources:
             requests:
@@ -70,12 +70,12 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: mqtt-ca
-              mountPath: /var/run/archideal-ca
+              mountPath: /var/run/ioarr-ca
               readOnly: true
       volumes:
         - name: mqtt-ca
           secret:
-            secretName: archideal-runtime-secrets-${RELEASE_ID}
+            secretName: ioarr-runtime-secrets-${RELEASE_ID}
             items:
               - key: mqtt-ca.crt
                 path: mqtt-ca.crt

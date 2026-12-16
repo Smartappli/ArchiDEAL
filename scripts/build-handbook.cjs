@@ -8,12 +8,17 @@ const path = require("node:path");
 const {createRequire} = require("node:module");
 const root = path.resolve(__dirname, "..");
 const docs = path.join(root, "docs");
-const output = path.join(root, "build", "ArchiDEAL");
+const output = path.join(root, "build", "IoARR");
 const tools = createRequire(path.join(__dirname, "docs-tools", "package.json"));
 const {chromium} = tools("playwright-core");
 const md = tools("markdown-it")({html: false});
 const escape = md.utils.escapeHtml;
 const languages = {fr:"Français", en:"English", de:"Deutsch", nl:"Nederlands", es:"Español", pt:"Português"};
+const labLabels = {
+  fr:"TP interactifs", en:"Interactive labs", de:"Interaktive Übungen",
+  nl:"Interactieve practica", es:"Prácticas interactivas", pt:"Exercícios interativos"
+};
+const htmlName = file => file.replace(/(^|\/)README\.md$/, "$1index.md").replace(/\.md$/, ".html");
 const read = file => fs.readFileSync(path.join(docs, file), "utf8").replaceAll("\r\n", "\n");
 const write = (file, text) => fs.writeFileSync(path.join(output, file), text);
 const page = (lang, title, body, prefix) => `<!doctype html>
@@ -21,7 +26,7 @@ const page = (lang, title, body, prefix) => `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escape(title)} · ArchiDEAL</title>
+  <title>${escape(title)} · IoARR</title>
   <link rel="stylesheet" href="${prefix}handbook.css">
 </head>
 <body>${body}</body>
@@ -32,9 +37,9 @@ async function renderLanguage(browser, lang) {
   const pages = fs.readdirSync(path.join(docs, lang)).filter(file => file.endsWith(".md"));
   const contents = pages.map(file => {
     const source = read(path.join(lang, file)).replace(/^\[!\[.*$/gm, "");
-    return {source, title: source.split("\n")[0].slice(2), name: file.replace(/\.md$/, ".html")};
+    return {source, title: source.split("\n")[0].slice(2), name: htmlName(file)};
   });
-  const links = contents.filter(item => item.name !== "README.html").map(item =>
+  const links = contents.filter(item => item.name !== "index.html").map(item =>
     `<a href="${item.name}">${escape(item.title)}</a>`).join("\n");
   for (const {source, title, name} of contents) {
     const tokens = md.parse(source, {});
@@ -55,18 +60,18 @@ async function renderLanguage(browser, lang) {
         if (child.type !== "link_open") continue;
         const href = child.attrGet("href");
         if (href.startsWith("../../")) {
-          child.attrSet("href", "https://github.com/Smartappli/ArchiDEAL/blob/main/" + href.slice(6));
+          child.attrSet("href", "https://github.com/Smartappli/IoARR/blob/main/" + href.slice(6));
         } else if (href.startsWith("../index.html#")) {
           child.attrSet("href", href.replace("index.html", "lab.html"));
-        } else if (href.endsWith(".md")) {
-          child.attrSet("href", href.replace(/\.md$/, ".html"));
+        } else if (href.endsWith(".md") && !href.includes("://")) {
+          child.attrSet("href", htmlName(href));
         }
       }
     }
     const html = md.renderer.render(tokens, md.options, {});
     const menu = links.replace('href="' + name + '"', 'aria-current="page" href="' + name + '"');
     write(lang + "/" + name, page(lang, title, `
-<header><a href="../index.html">ArchiDEAL</a><a href="README.html">${languages[lang]}</a></header>
+<header><a href="../index.html">IoARR</a><a href="index.html">${languages[lang]}</a></header>
 <div class="layout"><nav>${menu}</nav><main>${html}</main></div>`, "../"));
   }
   console.log(lang, contents.length, "pages");
@@ -93,12 +98,16 @@ async function build() {
   }
   for (const file of ["lab.js","lab-data.js","lab.css","handbook.css"]) write(file, read(file));
   write("lab.html", read("index.html").replace("<body>", '<body data-guide-extension=".html">')
-                                    .replaceAll("fr/README.md","fr/README.html"));
+                                    .replaceAll("fr/README.md","fr/index.html")
+                                    .replace('href="README.md"', 'href="index.html"'));
   const languagesHtml = Object.entries(languages).map(([code, language]) =>
-    `<a lang="${code}" href="${code}/README.html">${language} <span>→</span></a>`).join("\n");
-  write("index.html", page("fr", "ArchiDEAL", `
-    <main class="welcome"><h1>ArchiDEAL</h1>
-    <p>DEALIoT · DEALData · DEALHost · DEALInterface</p>
+    `<div lang="${code}">
+      <a lang="${code}" href="${code}/index.html">${language} <span aria-hidden="true">→</span></a>
+      <a href="lab.html#${code}/30-replay">${labLabels[code]}</a>
+    </div>`).join("\n");
+  write("index.html", page("en", "Internet of Animal Raising Research", `
+    <main class="welcome"><h1>IoARR</h1>
+    <p>Internet of Animal Raising Research</p>
     <section>${languagesHtml}</section></main>`, ""));
 }
 

@@ -1,0 +1,15 @@
+[run]
+branch = True
+relative_files = True
+source =
+    apps
+    ioarrhost
+
+[report]
+fail_under = 80
+show_missing = True
+skip_covered = True
+omit =
+    tests/*
+    */migrations/*
+    manage.py

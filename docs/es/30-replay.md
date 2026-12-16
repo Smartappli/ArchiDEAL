@@ -1,6 +1,6 @@
 # Práctica 1 · ¿Cuántas mediciones?
 
-[ArchiDEAL](README.md) · [Français](../fr/30-replay.md) · [English](../en/30-replay.md) · [Deutsch](../de/30-replay.md) · [Nederlands](../nl/30-replay.md) · **Español** · [Português](../pt/30-replay.md)
+[IoARR](README.md) · [Français](../fr/30-replay.md) · [English](../en/30-replay.md) · [Deutsch](../de/30-replay.md) · [Nederlands](../nl/30-replay.md) · **Español** · [Português](../pt/30-replay.md)
 
 [Laboratorio interactivo](../index.html#es/30-replay)
 
@@ -40,4 +40,4 @@ Reenvía el evento GPS sin reconstruirlo. Explica por qué cambiar solo la hora 
 
 ---
 
-← [Taller · Decidir cuándo reanudar el servicio](22-recovery.md) · [ArchiDEAL](README.md) · [Práctica 2 · Diagnosticar un conflicto](31-revisions.md) →
+← [Taller · Decidir cuándo reanudar el servicio](22-recovery.md) · [IoARR](README.md) · [Práctica 2 · Diagnosticar un conflicto](31-revisions.md) →
