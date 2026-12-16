@@ -183,8 +183,6 @@ spec:
         - protocol: TCP
           port: 6379
         - protocol: TCP
-          port: 8333
-        - protocol: TCP
           port: 8883
         - protocol: TCP
           port: 9092

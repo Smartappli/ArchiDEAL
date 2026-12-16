@@ -222,10 +222,11 @@ wait_for_core_event_flow_services() {
   wait_for_compose_service kafka3 healthy
   wait_for_compose_service kafka-init completed
   wait_for_compose_service vernemq1 healthy
-  wait_for_compose_service seaweedfs-pg-init completed
-  wait_for_compose_service seaweedfs-filer healthy
-  wait_for_compose_service seaweedfs-s3 healthy
-  wait_for_compose_service seaweedfs-init completed
+  local node
+  for node in rustfs1 rustfs2 rustfs3 rustfs4 rustfs; do
+    wait_for_compose_service "$node" healthy
+  done
+  wait_for_compose_service rustfs-init completed
   wait_for_compose_service apicurio-registry running
   wait_for_compose_service apicurio-init completed
   wait_for_compose_service mqtt-kafka-bridge running
@@ -309,7 +310,7 @@ dump_smoke_diagnostics() {
   compose_with_timeout "$SMOKE_DIAGNOSTIC_TIMEOUT_SECONDS" logs --no-color --tail="$SMOKE_DIAGNOSTIC_LOG_TAIL" \
     flink-jobmanager flink-taskmanager-1 flink-taskmanager-2 \
     mqtt-kafka-bridge apicurio-registry apicurio-init kafka1 kafka2 kafka3 \
-    seaweedfs-filer seaweedfs-s3 seaweedfs-init seaweedfs-pg-init >&2 || true
+    rustfs1 rustfs2 rustfs3 rustfs4 rustfs rustfs-init >&2 || true
 }
 
 wait_for_flink_job_running() {

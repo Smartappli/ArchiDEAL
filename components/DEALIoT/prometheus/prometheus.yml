@@ -36,18 +36,11 @@ scrape_configs:
           - flink-taskmanager-1:9250
           - flink-taskmanager-2:9250
 
-  - job_name: seaweedfs
+  - job_name: rustfs
     metrics_path: /metrics
     static_configs:
       - targets:
-          - seaweedfs-master1:9327
-          - seaweedfs-master2:9327
-          - seaweedfs-master3:9327
-          - seaweedfs-volume1:9327
-          - seaweedfs-volume2:9327
-          - seaweedfs-volume3:9327
-          - seaweedfs-filer:9327
-          - seaweedfs-s3:9327
+          - rustfs:8405
 
   - job_name: postgres-rw
     static_configs:

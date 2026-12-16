@@ -22,7 +22,7 @@ x-prod-resources-medium: &prod-resources-medium
         memory: 3g
 
 services:
-  seaweedfs-edge:
+  rustfs-edge:
     logging: *prod-logging
     ports:
       - "80:80"

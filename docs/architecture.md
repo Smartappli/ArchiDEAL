@@ -56,7 +56,7 @@ never committed.
 The root stack includes the IoT ingress path, Kafka and the management console, not the full
 high-availability DEALIoT topology. The original full Compose, Kubernetes and Swarm assets remain in
 `components/DEALIoT`. They cover multi-broker Kafka, clustered MQTT, Flink, Beam, Airflow, Apicurio,
-SeaweedFS and observability, and require their own production capacity and secrets review.
+RustFS and observability, and require their own production capacity and secrets review.
 
 The compact stack is the mandatory cross-component integration gate. Production uses the separate
 root Kubernetes baseline in `deploy/kubernetes`; it does not inherit the development brokers,

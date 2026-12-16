@@ -50,8 +50,8 @@ jobs:
       AIRFLOW_DB_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-airflow-db
       VERNEMQ_ADMIN_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-vernemq-admin
       VERNEMQ_DISTRIBUTED_COOKIE: ${{ github.run_id }}-${{ github.run_attempt }}-vernemq-cookie
-      SEAWEEDFS_S3_ACCESS_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-s3-access
-      SEAWEEDFS_S3_SECRET_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-seaweedfs-s3
+      RUSTFS_ACCESS_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-s3-access
+      RUSTFS_SECRET_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-rustfs
       GRAFANA_ADMIN_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-grafana-admin
       ACME_EMAIL: "ci@example.com"
       STORAGE_BASE_DOMAIN: "local.test"

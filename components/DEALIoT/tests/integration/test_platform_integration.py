@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 from pathlib import Path
 
@@ -7,26 +8,25 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class PlatformIntegrationTests(unittest.TestCase):
-    def test_seaweed_cluster_services_are_defined(self) -> None:
-        compose_text = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-        services = [
-            "seaweedfs-master1",
-            "seaweedfs-master2",
-            "seaweedfs-master3",
-            "seaweedfs-volume1",
-            "seaweedfs-volume2",
-            "seaweedfs-volume3",
-            "seaweedfs-filer",
-            "seaweedfs-s3",
-        ]
+    def test_rustfs_proxy_routes_match_the_edge_and_monitoring(self) -> None:
+        proxy = (REPO_ROOT / "haproxy" / "rustfs.cfg").read_text(encoding="utf-8")
+        caddy = (REPO_ROOT / "caddy" / "Caddyfile").read_text(encoding="utf-8")
+        prometheus = (REPO_ROOT / "prometheus" / "prometheus.yml").read_text(encoding="utf-8")
+        self.assertIn("reverse_proxy rustfs:9000", caddy)
+        self.assertIn("bind :9000", proxy)
+        self.assertIn("rustfs:8405", prometheus)
+        self.assertIn("bind :8405", proxy)
 
-        for service in services:
-            self.assertIn(f"  {service}:", compose_text, f"Missing SeaweedFS service: {service}")
-
-    def test_seaweed_s3_depends_on_filer(self) -> None:
-        compose_text = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-        self.assertIn("  seaweedfs-s3:", compose_text)
-        self.assertIn("      seaweedfs-filer:", compose_text)
+    def test_rustfs_dashboard_uses_s3_backend_metrics(self) -> None:
+        path = REPO_ROOT / "grafana" / "dashboards" / "50-rustfs-storage.json"
+        dashboard = json.loads(path.read_text(encoding="utf-8"))
+        queries = [target["expr"] for panel in dashboard["panels"] for target in panel["targets"]]
+        for metric in (
+            "haproxy_server_status",
+            "haproxy_server_bytes_in_total",
+            "haproxy_server_bytes_out_total",
+        ):
+            self.assertTrue(any(metric in query and 'proxy="s3"' in query for query in queries))
 
     def test_airflow_and_streaming_components_coexist(self) -> None:
         compose_text = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")

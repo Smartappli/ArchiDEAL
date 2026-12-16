@@ -384,7 +384,7 @@ class RepositoryUnitTests(unittest.TestCase):
             "compose_service_running",
             'compose ps -a -q "$service"',
             "wait_for_compose_service kafka-init completed",
-            "wait_for_compose_service seaweedfs-init completed",
+            "wait_for_compose_service rustfs-init completed",
             "wait_for_compose_service flink-jobmanager healthy",
             "SMOKE_COMPOSE_READY_POLL_SECONDS",
             "SMOKE_COMPOSE_READY_ATTEMPTS",

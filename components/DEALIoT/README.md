@@ -37,7 +37,7 @@ DEALIoT provides six runtime planes:
 |---|---|---|
 | Ingestion | Secure MQTT ingestion and routing to Kafka topics | VerneMQ, Rust MQTT-Kafka bridge |
 | Event backbone | Durable event transport and schema governance | Kafka KRaft, Apicurio Registry |
-| Object storage | Raw and derived media object storage | SeaweedFS S3 locally, managed S3 in production |
+| Object storage | Raw and derived media object storage | RustFS S3 locally, managed S3 in production |
 | Processing | Stream processing, feature projection, replay, and backfill | Flink Kubernetes Operator, Beam, Airflow |
 | Storage | Operational SQL state and connection pooling | TimescaleDB, Patroni, HAProxy, PgBouncer |
 | Operations | Observability, control surfaces, and compliance evidence | Prometheus, Grafana, Management Console |
@@ -203,7 +203,34 @@ Useful local endpoints when the development overlay is active:
 | Management Console | `http://localhost:8090` |
 | Grafana | `http://localhost:3000` |
 | Prometheus | `http://localhost:9090` |
-| SeaweedFS S3 | `http://localhost:8333` |
+| RustFS S3 | `http://127.0.0.1:9000` |
+| RustFS Console | `http://127.0.0.1:9001` |
+
+### Local object storage
+
+Set `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY` to distinct random values in `.env`.
+Generate each value with `openssl rand -hex 16`. Compose mounts the keys as secrets
+for RustFS, the bucket initializer and Flink. Airflow and Beam use the same credentials
+through the AWS SDK environment variables.
+
+Four RustFS nodes each use a dedicated Docker volume on one host. HAProxy routes
+path-style S3 requests to healthy nodes at `http://rustfs:9000` in `us-east-1`.
+The development overlay binds the S3 API and the first node's console to loopback.
+Caddy serves the S3 API at `https://storage.<STORAGE_BASE_DOMAIN>`.
+
+`rustfs-init` creates six versioned media buckets plus `flink-checkpoints` and
+`flink-savepoints`. To start just the local storage services and check initialization, run
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait rustfs
+docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm --no-deps rustfs-init
+```
+
+Run `bash scripts/smoke-rustfs.sh` to check bucket initialization and retrieve two versions
+of one object. The test creates and removes its own isolated Compose project.
+
+Prometheus scrapes HAProxy at `rustfs:8405/metrics`. The RustFS S3 Storage dashboard
+shows node readiness and S3 traffic. Kubernetes and Swarm use an external S3 endpoint.
 
 ### Local database cluster
 

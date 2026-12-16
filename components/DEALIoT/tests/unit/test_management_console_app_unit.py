@@ -182,7 +182,7 @@ class ManagementConsoleAppUnitTests(unittest.TestCase):
                 "https://apicurio.example/api/system/info",
             )
             self.assertEqual(
-                app.configured_probe({"id": "seaweedfs", "probe": None}),
+                app.configured_probe({"id": "rustfs", "probe": None}),
                 "https://s3.example",
             )
             self.assertEqual(

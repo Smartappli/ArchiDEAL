@@ -7,7 +7,7 @@ topologies.
 
 The Compose topology is a local validation environment. It verifies integration behavior, startup
 ordering, contracts, and smoke flows. It does not prove multi-host resilience because Kafka,
-Patroni, etcd, SeaweedFS, and observability still share one Docker host.
+Patroni, etcd, RustFS, and observability still share one Docker host.
 
 ## Required Readiness Checks
 
@@ -70,7 +70,7 @@ Use dependency layers, not a full blind restart:
 3. HAProxy and PgBouncer
 4. Kafka
 5. Apicurio and Kafka Connect
-6. SeaweedFS
+6. RustFS
 7. VerneMQ and `mqtt-kafka-bridge`
 8. Flink, Beam, and Airflow
 9. Prometheus and Grafana

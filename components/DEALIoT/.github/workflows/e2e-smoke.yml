@@ -41,8 +41,8 @@ jobs:
       AIRFLOW_DB_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-airflow-db
       VERNEMQ_ADMIN_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-vernemq-admin
       VERNEMQ_DISTRIBUTED_COOKIE: ${{ github.run_id }}-${{ github.run_attempt }}-vernemq-cookie
-      SEAWEEDFS_S3_ACCESS_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-s3-access
-      SEAWEEDFS_S3_SECRET_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-seaweedfs-s3
+      RUSTFS_ACCESS_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-s3-access
+      RUSTFS_SECRET_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-rustfs
       GRAFANA_ADMIN_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-grafana-admin
       ACME_EMAIL: "ci@example.com"
       STORAGE_BASE_DOMAIN: "local.test"
@@ -64,9 +64,6 @@ jobs:
           printf '%s\n' "\"app_user\" \"$app_password\"" > secrets/pgbouncer_ro_userlist.txt
           printf '%s\n' "$(openssl rand -hex 24)" > secrets/postgres_exporter_password.txt
           printf '%s\n' "$(openssl rand -hex 24)" > secrets/debezium_password.txt
-          printf '%s\n' "$(openssl rand -hex 24)" > secrets/seaweedfs_pg_password.txt
-          printf '%s\n' "$(openssl rand -hex 24)" > secrets/seaweedfs_s3_access_key.txt
-          printf '%s\n' "$(openssl rand -hex 24)" > secrets/seaweedfs_s3_secret_key.txt
 
       - name: Run E2E smoke
         run: bash scripts/smoke-e2e.sh
@@ -86,7 +83,7 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.dev.yml logs --no-color --timestamps --tail="${SMOKE_DIAGNOSTIC_LOG_TAIL:-60}" \
             flink-jobmanager flink-taskmanager-1 flink-taskmanager-2 \
             mqtt-kafka-bridge apicurio-registry apicurio-init kafka1 kafka2 kafka3 \
-            seaweedfs-filer seaweedfs-s3 seaweedfs-init seaweedfs-pg-init
+            rustfs1 rustfs2 rustfs3 rustfs4 rustfs rustfs-init
 
       - name: Tear down
         if: always()

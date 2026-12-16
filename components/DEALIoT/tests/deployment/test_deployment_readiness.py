@@ -30,19 +30,17 @@ WORKLOAD_MANIFEST_PATHS = [
 
 
 class DeploymentReadinessTests(unittest.TestCase):
-    def test_compose_smoke_workflow_targets_valid_seaweed_services(self) -> None:
+    def test_compose_smoke_workflow_targets_valid_rustfs_services(self) -> None:
         workflow_text = (
             REPO_ROOT / ".github" / "workflows" / "compose-deployment-test.yml"
         ).read_text(encoding="utf-8")
         expected_targets = [
-            "seaweedfs-master1",
-            "seaweedfs-master2",
-            "seaweedfs-master3",
-            "seaweedfs-volume1",
-            "seaweedfs-volume2",
-            "seaweedfs-volume3",
-            "seaweedfs-filer",
-            "seaweedfs-s3",
+            "rustfs1",
+            "rustfs2",
+            "rustfs3",
+            "rustfs4",
+            "rustfs",
+            "rustfs-init",
         ]
         for target in expected_targets:
             self.assertIn(
@@ -57,7 +55,7 @@ class DeploymentReadinessTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("Prepare local secret files", workflow_text)
         self.assertIn("secrets/postgres_superuser_password.txt", workflow_text)
-        self.assertIn("secrets/seaweedfs_s3_secret_key.txt", workflow_text)
+        self.assertIn("RUSTFS_SECRET_KEY:", workflow_text)
         self.assertIn("Dump compose logs on failure", workflow_text)
         self.assertIn("if: failure()", workflow_text)
         self.assertIn("if: always()", workflow_text)
@@ -1005,7 +1003,7 @@ class DeploymentReadinessTests(unittest.TestCase):
         )
         self.assertIn("logger.kafkaShaded.level = WARN", log4j_config)
 
-    def test_local_flink_services_use_seaweed_s3_secret_files(self) -> None:
+    def test_local_flink_services_use_rustfs_s3_secret_files(self) -> None:
         compose = yaml.safe_load((REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
         dockerfile = (REPO_ROOT / "flink" / "Dockerfile.pyflink").read_text(encoding="utf-8")
         entrypoint = (REPO_ROOT / "flink" / "docker-entrypoint.sh").read_text(encoding="utf-8")
@@ -1016,20 +1014,19 @@ class DeploymentReadinessTests(unittest.TestCase):
             "flink-taskmanager-2",
             "flink-cli",
         ):
-            secrets = {
-                item["source"]: item["target"]
-                for item in compose["services"][service_name]["secrets"]
-            }
-            self.assertEqual(secrets["seaweedfs_s3_access_key"], "seaweedfs_s3_access_key")
-            self.assertEqual(secrets["seaweedfs_s3_secret_key"], "seaweedfs_s3_secret_key")
+            service = compose["services"][service_name]
+            self.assertCountEqual(service["secrets"], ["rustfs_access_key", "rustfs_secret_key"])
+            properties = service.get("environment", {}).get("FLINK_PROPERTIES", "")
+            self.assertNotIn("s3.access-key:", properties)
+            self.assertNotIn("s3.secret-key:", properties)
 
         self.assertIn(
             "COPY --chown=root:root --chmod=0555 ./flink/docker-entrypoint.sh",
             dockerfile,
         )
         self.assertIn('ENTRYPOINT ["/opt/flink/bin/dealiot-flink-entrypoint.sh"]', dockerfile)
-        self.assertIn("/run/secrets/seaweedfs_s3_access_key", entrypoint)
-        self.assertIn("/run/secrets/seaweedfs_s3_secret_key", entrypoint)
+        self.assertIn("/run/secrets/rustfs_access_key", entrypoint)
+        self.assertIn("/run/secrets/rustfs_secret_key", entrypoint)
         self.assertIn("s3\\.access-key", entrypoint)
         self.assertIn("exec /docker-entrypoint.sh", entrypoint)
 
@@ -1110,22 +1107,88 @@ class DeploymentReadinessTests(unittest.TestCase):
         self.assertNotIn("meth GET uri /primary", haproxy_cfg)
         self.assertNotIn("meth GET uri /replica", haproxy_cfg)
 
-    def test_seaweedfs_filer_healthcheck_uses_get_request(self) -> None:
-        compose_text = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-
-        self.assertIn("wget -q -O - http://127.0.0.1:8888/ >/dev/null 2>&1", compose_text)
-        self.assertNotIn("--spider http://127.0.0.1:8888/", compose_text)
-
-    def test_seaweedfs_postgres_bootstrap_quotes_secret_with_psql(self) -> None:
-        compose_text = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-
-        self.assertIn('-v seaweedfs_pg_password="$$SEAWEEDFS_PG_PASSWORD"', compose_text)
-        self.assertIn(":'seaweedfs_pg_password'", compose_text)
-        self.assertIn("CREATE DATABASE seaweedfs OWNER seaweedfs_filer", compose_text)
-        self.assertNotIn(
-            "CREATE ROLE seaweedfs_filer LOGIN PASSWORD '$$SEAWEEDFS_PG_PASSWORD'",
-            compose_text,
+    def test_s3_clients_use_the_shared_rustfs_endpoint(self) -> None:
+        compose = yaml.safe_load((REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+        services = compose["services"]
+        endpoint = "http://rustfs:9000"
+        self.assertEqual(
+            set(services["rustfs"]["depends_on"]), {"rustfs1", "rustfs2", "rustfs3", "rustfs4"}
         )
+        for name in ("airflow-scheduler", "beam-cli"):
+            service = services[name]
+            self.assertIn("orchestration_net", service["networks"])
+            self.assertEqual(service["environment"]["S3_ENDPOINT_URL"], endpoint)
+        for name in ("flink-jobmanager", "flink-taskmanager-1", "flink-taskmanager-2"):
+            service = services[name]
+            properties = service["environment"]["FLINK_PROPERTIES"]
+            self.assertIn(f"s3.endpoint: {endpoint}", properties)
+            self.assertIn("s3.path.style.access: true", properties)
+            self.assertEqual(
+                service["depends_on"]["rustfs-init"]["condition"], "service_completed_successfully"
+            )
+
+    def test_rustfs_bootstrap_separates_versioned_media_from_flink_state(self) -> None:
+        compose = yaml.safe_load((REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+        init = compose["services"]["rustfs-init"]
+        self.assertEqual(init["depends_on"], {"rustfs": {"condition": "service_healthy"}})
+        script = init["entrypoint"][-1]
+        creation, versioning = script.split('create_bucket_if_missing "$$bucket"')
+        for bucket in (
+            "media-raw-2d-images",
+            "media-raw-3d-images",
+            "media-raw-2d-videos",
+            "media-raw-3d-videos",
+            "media-processed",
+            "media-derived",
+        ):
+            self.assertIn(bucket, creation)
+            self.assertIn(bucket, versioning)
+        for bucket in ("flink-checkpoints", "flink-savepoints"):
+            self.assertIn(bucket, creation)
+            self.assertNotIn(bucket, versioning)
+        self.assertIn("put-bucket-versioning", script)
+        self.assertIn("get-bucket-versioning", script)
+
+    def test_rustfs_nodes_share_credentials_and_use_separate_storage(self) -> None:
+        compose = yaml.safe_load((REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+        services = compose["services"]
+        keys = {"rustfs_access_key": "RUSTFS_ACCESS_KEY", "rustfs_secret_key": "RUSTFS_SECRET_KEY"}
+        for secret, variable in keys.items():
+            self.assertEqual(compose["secrets"][secret], {"environment": variable})
+        self.assertCountEqual(services["rustfs-init"]["secrets"], keys)
+        for node in ("rustfs1", "rustfs2", "rustfs3", "rustfs4"):
+            service = services[node]
+            self.assertEqual(service["volumes"], [f"{node}_data:/data"])
+            self.assertIn(f"{node}_data", compose["volumes"])
+            self.assertCountEqual(service["secrets"], keys)
+            env = service["environment"]
+            self.assertEqual(env["RUSTFS_VOLUMES"], "http://rustfs{1...4}:9000/data")
+            for secret, variable in keys.items():
+                self.assertEqual(env[variable + "_FILE"], f"/run/secrets/{secret}")
+                self.assertNotIn(variable, env)
+            self.assertEqual(env["RUSTFS_CONSOLE_ENABLE"], "false")
+            self.assertIn("http://127.0.0.1:9000/health/ready", service["healthcheck"]["test"])
+            self.assertNotIn("ports", service)
+        self.assertNotIn("ports", services["rustfs"])
+
+    def test_rustfs_development_ports_are_loopback_only(self) -> None:
+        dev = yaml.safe_load((REPO_ROOT / "docker-compose.dev.yml").read_text(encoding="utf-8"))
+        services = dev["services"]
+        self.assertEqual(services["rustfs"]["ports"], ["127.0.0.1:9000:9000"])
+        self.assertEqual(services["rustfs1"]["ports"], ["127.0.0.1:9001:9001"])
+        self.assertEqual(services["rustfs1"]["environment"]["RUSTFS_CONSOLE_ENABLE"], "true")
+
+    def test_rustfs_proxy_checks_nodes_and_exposes_internal_metrics(self) -> None:
+        cfg = (REPO_ROOT / "haproxy" / "rustfs.cfg").read_text(encoding="utf-8")
+        self.assertIn("option httpchk GET /health/ready", cfg)
+        for node in ("rustfs1", "rustfs2", "rustfs3", "rustfs4"):
+            self.assertIn(f"server {node} {node}:9000 check", cfg)
+        self.assertIn("use-service prometheus-exporter", cfg)
+        config = yaml.safe_load(
+            (REPO_ROOT / "prometheus" / "prometheus.yml").read_text(encoding="utf-8")
+        )
+        job = next(item for item in config["scrape_configs"] if item["job_name"] == "rustfs")
+        self.assertEqual(job["static_configs"][0]["targets"], ["rustfs:8405"])
 
 
 if __name__ == "__main__":

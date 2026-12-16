@@ -8,18 +8,16 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 class ApplicationSmokeTests(unittest.TestCase):
-    def test_compose_contains_required_seaweedfs_services(self) -> None:
+    def test_compose_contains_required_rustfs_services(self) -> None:
         compose_text = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
 
         required_services = [
-            "seaweedfs-master1",
-            "seaweedfs-master2",
-            "seaweedfs-master3",
-            "seaweedfs-volume1",
-            "seaweedfs-volume2",
-            "seaweedfs-volume3",
-            "seaweedfs-filer",
-            "seaweedfs-s3",
+            "rustfs1",
+            "rustfs2",
+            "rustfs3",
+            "rustfs4",
+            "rustfs",
+            "rustfs-init",
         ]
 
         for service in required_services:

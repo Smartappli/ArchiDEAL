@@ -225,12 +225,12 @@
       },
       "targets": [
         {
-          "expr": "up{job=\"seaweedfs\"}",
-          "legendFormat": "__auto",
+          "expr": "haproxy_server_status{job=\"rustfs\",proxy=\"s3\",state=\"UP\"}",
+          "legendFormat": "{{server}}",
           "refId": "A"
         }
       ],
-      "title": "SeaweedFS Up",
+      "title": "RustFS Nodes Up",
       "type": "stat"
     },
     {

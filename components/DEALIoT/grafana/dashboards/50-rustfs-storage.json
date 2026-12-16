@@ -31,7 +31,7 @@
             "mode": "absolute",
             "steps": [
               { "color": "red", "value": null },
-              { "color": "green", "value": 1 }
+              { "color": "green", "value": 4 }
             ]
           },
           "unit": "short"
@@ -51,12 +51,12 @@
       },
       "targets": [
         {
-          "expr": "count(up{job=\"seaweedfs\"} == 1)",
-          "legendFormat": "healthy targets",
+          "expr": "sum(haproxy_server_status{job=\"rustfs\",proxy=\"s3\",state=\"UP\"})",
+          "legendFormat": "healthy nodes",
           "refId": "A"
         }
       ],
-      "title": "SeaweedFS Healthy Targets",
+      "title": "RustFS Healthy Nodes",
       "type": "stat"
     },
     {
@@ -88,12 +88,12 @@
       },
       "targets": [
         {
-          "expr": "count(up{job=\"seaweedfs\"} == 0)",
-          "legendFormat": "down targets",
+          "expr": "sum(haproxy_server_status{job=\"rustfs\",proxy=\"s3\",state=\"DOWN\"})",
+          "legendFormat": "down nodes",
           "refId": "A"
         }
       ],
-      "title": "SeaweedFS Down Targets",
+      "title": "RustFS Down Nodes",
       "type": "stat"
     },
     {
@@ -124,12 +124,12 @@
       },
       "targets": [
         {
-          "expr": "max by (instance) (scrape_duration_seconds{job=\"seaweedfs\"})",
+          "expr": "max by (instance) (scrape_duration_seconds{job=\"rustfs\"})",
           "legendFormat": "{{instance}}",
           "refId": "A"
         }
       ],
-      "title": "Prometheus Scrape Duration (SeaweedFS)",
+      "title": "RustFS Proxy Scrape Duration",
       "type": "timeseries"
     },
     {
@@ -160,12 +160,12 @@
       },
       "targets": [
         {
-          "expr": "max by (instance) (scrape_samples_post_metric_relabeling{job=\"seaweedfs\"})",
+          "expr": "max by (instance) (scrape_samples_post_metric_relabeling{job=\"rustfs\"})",
           "legendFormat": "{{instance}}",
           "refId": "A"
         }
       ],
-      "title": "Scrape Samples Post-Relabel (SeaweedFS)",
+      "title": "RustFS Proxy Scrape Samples",
       "type": "timeseries"
     },
     {
@@ -184,7 +184,7 @@
             "spanNulls": false,
             "stacking": { "group": "A", "mode": "none" }
           },
-          "unit": "bytes"
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -196,12 +196,12 @@
       },
       "targets": [
         {
-          "expr": "max by (instance) (process_resident_memory_bytes{job=\"seaweedfs\"})",
-          "legendFormat": "{{instance}}",
+          "expr": "rate(haproxy_server_bytes_in_total{job=\"rustfs\",proxy=\"s3\"}[5m])",
+          "legendFormat": "{{server}}",
           "refId": "A"
         }
       ],
-      "title": "Process RSS Memory (SeaweedFS)",
+      "title": "S3 Traffic to RustFS Nodes",
       "type": "timeseries"
     },
     {
@@ -220,7 +220,7 @@
             "spanNulls": false,
             "stacking": { "group": "A", "mode": "none" }
           },
-          "unit": "percentunit"
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -232,25 +232,25 @@
       },
       "targets": [
         {
-          "expr": "sum by (instance) (rate(process_cpu_seconds_total{job=\"seaweedfs\"}[5m]))",
-          "legendFormat": "{{instance}}",
+          "expr": "rate(haproxy_server_bytes_out_total{job=\"rustfs\",proxy=\"s3\"}[5m])",
+          "legendFormat": "{{server}}",
           "refId": "A"
         }
       ],
-      "title": "Process CPU Rate (SeaweedFS)",
+      "title": "S3 Traffic from RustFS Nodes",
       "type": "timeseries"
     }
   ],
   "refresh": "15s",
   "schemaVersion": 39,
   "style": "dark",
-  "tags": ["seaweedfs", "storage", "s3"],
+  "tags": ["rustfs", "storage", "s3"],
   "templating": { "list": [] },
   "time": { "from": "now-6h", "to": "now" },
   "timepicker": {},
   "timezone": "",
-  "title": "SeaweedFS S3 Storage",
-  "uid": "seaweedfs-storage-full",
+  "title": "RustFS S3 Storage",
+  "uid": "rustfs-storage-full",
   "version": 1,
   "weekStart": ""
 }

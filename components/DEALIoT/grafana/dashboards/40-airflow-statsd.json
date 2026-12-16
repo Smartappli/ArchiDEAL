@@ -113,12 +113,12 @@
       },
       "targets": [
         {
-          "expr": "up{job=\"seaweedfs\"}",
-          "legendFormat": "__auto",
+          "expr": "haproxy_server_status{job=\"rustfs\",proxy=\"s3\",state=\"UP\"}",
+          "legendFormat": "{{server}}",
           "refId": "A"
         }
       ],
-      "title": "SeaweedFS Up",
+      "title": "RustFS Nodes Up",
       "type": "stat"
     },
     {
@@ -331,12 +331,12 @@
       },
       "targets": [
         {
-          "expr": "up{job=\"seaweedfs\"}",
-          "legendFormat": "{{instance}}",
+          "expr": "haproxy_server_status{job=\"rustfs\",proxy=\"s3\",state=\"UP\"}",
+          "legendFormat": "{{server}}",
           "refId": "A"
         }
       ],
-      "title": "SeaweedFS Target Health",
+      "title": "RustFS Node Health",
       "type": "timeseries"
     },
     {
@@ -437,7 +437,7 @@
       },
       "targets": [
         {
-          "expr": "count(up{job=~\"flink|seaweedfs|statsd-exporter|prometheus\"} == 0)",
+          "expr": "count(up{job=~\"flink|rustfs|statsd-exporter|prometheus\"} == 0)",
           "legendFormat": "down",
           "refId": "A"
         }
@@ -452,7 +452,7 @@
   "tags": [
     "streaming",
     "flink",
-    "seaweedfs",
+    "rustfs",
     "full"
   ],
   "templating": {

@@ -8,7 +8,7 @@ Back up these state stores:
 
 - TimescaleDB/Patroni data: application tables, Airflow metadata if migrated, roles, publications
 - Kafka: topic configs, ACLs when enabled, consumer offsets, and broker metadata
-- SeaweedFS: filer metadata and volume data
+- RustFS objects, versions, metadata and bucket settings
 - Apicurio: registry KafkaSQL topics
 - Grafana: provisioning plus dashboard database state
 - Airflow: DAGs, logs if required, metadata database, Fernet/API/JWT secrets
@@ -43,10 +43,15 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml exec kafka1 \
 For production, add a proper MirrorMaker/cluster-linking or vendor backup strategy before
 depending on Kafka as the only event archive.
 
-## SeaweedFS
+## RustFS
 
-Back up both filer metadata and volume storage. In Compose these are Docker volumes; for a real
-deployment use the storage backend snapshot mechanism plus periodic restore drills.
+Use a version-aware S3 backup to independent storage. Include object metadata, versions,
+delete markers and bucket settings for the six media buckets. Keep the Flink savepoint
+prefixes and all referenced state files together. The four local volumes share a host.
+
+Restore into isolated buckets. Check object checksums, retrieve an older media version
+and verify the latest version. Test Flink recovery from a complete savepoint before
+resuming event processing.
 
 ## Restore Drill
 
@@ -54,7 +59,7 @@ Run a restore drill at least before each release that changes:
 
 - database schema or Debezium publication settings
 - Kafka topic names, partition counts, or compaction policy
-- SeaweedFS bucket layout
+- RustFS bucket layout
 - Apicurio artifact groups or compatibility policy
 
 The drill must finish with:

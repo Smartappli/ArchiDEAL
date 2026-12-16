@@ -520,7 +520,7 @@ PROBE_OVERRIDES = {
     "mqtt-kafka-bridge": lambda: endpoint_probe("MQTT_KAFKA_BRIDGE_HEALTH_URL"),
     "kafka": kafka_probe,
     "apicurio": apicurio_probe,
-    "seaweedfs": lambda: endpoint_probe("S3_ENDPOINT_URL"),
+    "rustfs": lambda: endpoint_probe("S3_ENDPOINT_URL"),
     "flink": lambda: endpoint_probe("FLINK_REST_URL", "overview"),
     "airflow": lambda: endpoint_probe("AIRFLOW_API_URL", "version"),
     "prometheus": lambda: endpoint_probe("PROMETHEUS_URL", "-/ready"),

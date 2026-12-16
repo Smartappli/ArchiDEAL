@@ -26,6 +26,30 @@ x-kafka-env: &kafka-env
   KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "3"
   KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "2"
 
+x-rustfs: &rustfs
+  image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+  restart: unless-stopped
+  environment:
+    RUSTFS_VOLUMES: "http://rustfs{1...4}:9000/data"
+    RUSTFS_ADDRESS: ":9000"
+    RUSTFS_CONSOLE_ENABLE: "false"
+    RUSTFS_ACCESS_KEY_FILE: /run/secrets/rustfs_access_key
+    RUSTFS_SECRET_KEY_FILE: /run/secrets/rustfs_secret_key
+    RUSTFS_REGION: us-east-1
+  secrets:
+    - rustfs_access_key
+    - rustfs_secret_key
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - orchestration_net
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+    interval: 5s
+    timeout: 4s
+    retries: 20
+    start_period: 30s
+
 x-airflow-env: &airflow-env
   AIRFLOW__CORE__EXECUTOR: "CeleryExecutor"
   AIRFLOW__CORE__LOAD_EXAMPLES: "false"
@@ -44,11 +68,11 @@ x-airflow-env: &airflow-env
   AIRFLOW__API_AUTH__JWT_SECRET: "${AIRFLOW_JWT_SECRET:?define AIRFLOW_JWT_SECRET in .env}"
   AIRFLOW__API_AUTH__JWT_ISSUER: "airflow"
   KAFKA_BOOTSTRAP_SERVERS: "kafka1:9092,kafka2:9092,kafka3:9092"
-  AWS_ACCESS_KEY_ID: "${SEAWEEDFS_S3_ACCESS_KEY:?define SEAWEEDFS_S3_ACCESS_KEY in .env}"
-  AWS_SECRET_ACCESS_KEY: "${SEAWEEDFS_S3_SECRET_KEY:?define SEAWEEDFS_S3_SECRET_KEY in .env}"
+  AWS_ACCESS_KEY_ID: "${RUSTFS_ACCESS_KEY:?define RUSTFS_ACCESS_KEY in .env}"
+  AWS_SECRET_ACCESS_KEY: "${RUSTFS_SECRET_KEY:?define RUSTFS_SECRET_KEY in .env}"
   AWS_DEFAULT_REGION: "us-east-1"
   AWS_REGION: "us-east-1"
-  S3_ENDPOINT_URL: "http://seaweedfs-s3:8333"
+  S3_ENDPOINT_URL: "http://rustfs:9000"
   AIRFLOW__METRICS__STATSD_ON: "true"
   AIRFLOW__METRICS__STATSD_HOST: "statsd-exporter"
   AIRFLOW__METRICS__STATSD_PORT: "9125"
@@ -94,11 +118,11 @@ x-beam-env: &beam-env
   APICURIO_REGISTRY_V3_URL: "http://apicurio-registry:8080/apis/registry/v3"
   APICURIO_REGISTRY_V2_URL: "http://apicurio-registry:8080/apis/registry/v2"
   APICURIO_REGISTRY_CCOMPAT_URL: "http://apicurio-registry:8080/apis/ccompat/v7"
-  AWS_ACCESS_KEY_ID: "${SEAWEEDFS_S3_ACCESS_KEY:?define SEAWEEDFS_S3_ACCESS_KEY in .env}"
-  AWS_SECRET_ACCESS_KEY: "${SEAWEEDFS_S3_SECRET_KEY:?define SEAWEEDFS_S3_SECRET_KEY in .env}"
+  AWS_ACCESS_KEY_ID: "${RUSTFS_ACCESS_KEY:?define RUSTFS_ACCESS_KEY in .env}"
+  AWS_SECRET_ACCESS_KEY: "${RUSTFS_SECRET_KEY:?define RUSTFS_SECRET_KEY in .env}"
   AWS_DEFAULT_REGION: "us-east-1"
   AWS_REGION: "us-east-1"
-  S3_ENDPOINT_URL: "http://seaweedfs-s3:8333"
+  S3_ENDPOINT_URL: "http://rustfs:9000"
   PYTHONPATH: "/opt/pipelines:/opt/dealiot_contracts"
 
 x-flink-py-build: &flink-py-build
@@ -666,483 +690,91 @@ services:
       - patroni_frontend
       - orchestration_net
 
-  seaweedfs-master1:
-    image: chrislusf/seaweedfs:4.57
-    container_name: seaweedfs-master1
-    hostname: seaweedfs-master1
-    restart: unless-stopped
-    entrypoint: ["weed"]
-    command:
-      - master
-      - -ip=seaweedfs-master1
-      - -ip.bind=0.0.0.0
-      - -port=9333
-      - -port.grpc=19333
-      - -mdir=/data
-      - -peers=seaweedfs-master1:9333,seaweedfs-master2:9333,seaweedfs-master3:9333
-      - -defaultReplication=020
-      - -volumeSizeLimitMB=4096
-      - -metricsPort=9327
+  rustfs1:
+    <<: *rustfs
+    hostname: rustfs1
     volumes:
-      - seaweed_master1_data:/data
-    networks:
-      - orchestration_net
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:9333/cluster/status >/dev/null 2>&1"]
-      interval: 20s
-      timeout: 10s
-      retries: 6
-      start_period: 30s
+      - rustfs1_data:/data
 
-  seaweedfs-master2:
-    image: chrislusf/seaweedfs:4.57
-    container_name: seaweedfs-master2
-    hostname: seaweedfs-master2
-    restart: unless-stopped
-    entrypoint: ["weed"]
-    command:
-      - master
-      - -ip=seaweedfs-master2
-      - -ip.bind=0.0.0.0
-      - -port=9333
-      - -port.grpc=19333
-      - -mdir=/data
-      - -peers=seaweedfs-master1:9333,seaweedfs-master2:9333,seaweedfs-master3:9333
-      - -defaultReplication=020
-      - -volumeSizeLimitMB=4096
-      - -metricsPort=9327
+  rustfs2:
+    <<: *rustfs
+    hostname: rustfs2
     volumes:
-      - seaweed_master2_data:/data
-    networks:
-      - orchestration_net
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:9333/cluster/status >/dev/null 2>&1"]
-      interval: 20s
-      timeout: 10s
-      retries: 6
-      start_period: 30s
+      - rustfs2_data:/data
 
-  seaweedfs-master3:
-    image: chrislusf/seaweedfs:4.57
-    container_name: seaweedfs-master3
-    hostname: seaweedfs-master3
-    restart: unless-stopped
-    entrypoint: ["weed"]
-    command:
-      - master
-      - -ip=seaweedfs-master3
-      - -ip.bind=0.0.0.0
-      - -port=9333
-      - -port.grpc=19333
-      - -mdir=/data
-      - -peers=seaweedfs-master1:9333,seaweedfs-master2:9333,seaweedfs-master3:9333
-      - -defaultReplication=020
-      - -volumeSizeLimitMB=4096
-      - -metricsPort=9327
+  rustfs3:
+    <<: *rustfs
+    hostname: rustfs3
     volumes:
-      - seaweed_master3_data:/data
-    networks:
-      - orchestration_net
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:9333/cluster/status >/dev/null 2>&1"]
-      interval: 20s
-      timeout: 10s
-      retries: 6
-      start_period: 30s
+      - rustfs3_data:/data
 
-  seaweedfs-volume1:
-    image: chrislusf/seaweedfs:4.57
-    container_name: seaweedfs-volume1
-    hostname: seaweedfs-volume1
+  rustfs4:
+    <<: *rustfs
+    hostname: rustfs4
+    volumes:
+      - rustfs4_data:/data
+
+  rustfs:
+    image: haproxy:3.4.9-alpine@sha256:83a38fdcedfb18ea2ea8221b8ae9aeefd514d1b72065f41c23c426025938254d
     restart: unless-stopped
     depends_on:
-      seaweedfs-master1:
+      rustfs1:
         condition: service_healthy
-      seaweedfs-master2:
+      rustfs2:
         condition: service_healthy
-      seaweedfs-master3:
+      rustfs3:
         condition: service_healthy
-    entrypoint: ["weed"]
-    command:
-      - volume
-      - -ip=seaweedfs-volume1
-      - -ip.bind=0.0.0.0
-      - -port=8080
-      - -port.grpc=18080
-      - -mserver=seaweedfs-master1:9333,seaweedfs-master2:9333,seaweedfs-master3:9333
-      - -dir=/data
-      - -max=0
-      - -dataCenter=dc1
-      - -rack=r1
-      - -readMode=proxy
-      - -metricsPort=9327
+      rustfs4:
+        condition: service_healthy
     volumes:
-      - seaweed_volume1_data:/data
+      - ./haproxy/rustfs.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
     networks:
       - orchestration_net
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/healthz"]
-      interval: 20s
-      timeout: 10s
-      retries: 6
-      start_period: 30s
-
-  seaweedfs-volume2:
-    image: chrislusf/seaweedfs:4.57
-    container_name: seaweedfs-volume2
-    hostname: seaweedfs-volume2
-    restart: unless-stopped
-    depends_on:
-      seaweedfs-master1:
-        condition: service_healthy
-      seaweedfs-master2:
-        condition: service_healthy
-      seaweedfs-master3:
-        condition: service_healthy
-    entrypoint: ["weed"]
-    command:
-      - volume
-      - -ip=seaweedfs-volume2
-      - -ip.bind=0.0.0.0
-      - -port=8080
-      - -port.grpc=18080
-      - -mserver=seaweedfs-master1:9333,seaweedfs-master2:9333,seaweedfs-master3:9333
-      - -dir=/data
-      - -max=0
-      - -dataCenter=dc1
-      - -rack=r2
-      - -readMode=proxy
-      - -metricsPort=9327
-    volumes:
-      - seaweed_volume2_data:/data
-    networks:
-      - orchestration_net
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/healthz"]
-      interval: 20s
-      timeout: 10s
-      retries: 6
-      start_period: 30s
-
-  seaweedfs-volume3:
-    image: chrislusf/seaweedfs:4.57
-    container_name: seaweedfs-volume3
-    hostname: seaweedfs-volume3
-    restart: unless-stopped
-    depends_on:
-      seaweedfs-master1:
-        condition: service_healthy
-      seaweedfs-master2:
-        condition: service_healthy
-      seaweedfs-master3:
-        condition: service_healthy
-    entrypoint: ["weed"]
-    command:
-      - volume
-      - -ip=seaweedfs-volume3
-      - -ip.bind=0.0.0.0
-      - -port=8080
-      - -port.grpc=18080
-      - -mserver=seaweedfs-master1:9333,seaweedfs-master2:9333,seaweedfs-master3:9333
-      - -dir=/data
-      - -max=0
-      - -dataCenter=dc1
-      - -rack=r3
-      - -readMode=proxy
-      - -metricsPort=9327
-    volumes:
-      - seaweed_volume3_data:/data
-    networks:
-      - orchestration_net
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/healthz"]
-      interval: 20s
-      timeout: 10s
-      retries: 6
-      start_period: 30s
-
-  seaweedfs-pg-init:
-    image: postgres:19.0-alpine
-    container_name: seaweedfs-pg-init
-    restart: "no"
-    depends_on:
-      haproxy:
-        condition: service_started
-    secrets:
-      - postgres_superuser_password
-      - seaweedfs_pg_password
-    entrypoint:
-      - /bin/sh
-      - -ec
-      - |
-        set -eu
-
-        export PGPASSWORD="$$(tr -d '\r\n' </run/secrets/postgres_superuser_password)"
-        SEAWEEDFS_PG_PASSWORD="$$(tr -d '\r\n' </run/secrets/seaweedfs_pg_password)"
-
-        until pg_isready -h haproxy -p 5432 -U postgres >/dev/null 2>&1; do
-          echo "Waiting for PostgreSQL RW endpoint..."
-          sleep 3
-        done
-
-        until psql -h haproxy -p 5432 -U postgres -d postgres -tAc "SELECT CASE WHEN pg_is_in_recovery() OR current_setting('transaction_read_only') = 'on' THEN 0 ELSE 1 END" | grep -q 1; do
-          echo "Waiting for writable PostgreSQL leader endpoint..."
-          sleep 3
-        done
-
-        echo "Testing postgres login..."
-        psql -h haproxy -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT current_user;"
-
-        psql -h haproxy -p 5432 -U postgres -d postgres \
-          -v ON_ERROR_STOP=1 \
-          -v seaweedfs_pg_password="$$SEAWEEDFS_PG_PASSWORD" <<'SQL'
-        SELECT format(
-          'CREATE ROLE seaweedfs_filer WITH LOGIN PASSWORD %L',
-          :'seaweedfs_pg_password'
-        )
-        WHERE NOT EXISTS (
-          SELECT 1 FROM pg_roles WHERE rolname = 'seaweedfs_filer'
-        ) \gexec
-
-        SELECT format(
-          'ALTER ROLE seaweedfs_filer WITH LOGIN PASSWORD %L',
-          :'seaweedfs_pg_password'
-        ) \gexec
-
-        SELECT 'CREATE DATABASE seaweedfs OWNER seaweedfs_filer'
-        WHERE NOT EXISTS (
-          SELECT 1 FROM pg_database WHERE datname = 'seaweedfs'
-        ) \gexec
-
-        ALTER DATABASE seaweedfs OWNER TO seaweedfs_filer;
-        GRANT ALL PRIVILEGES ON DATABASE seaweedfs TO seaweedfs_filer;
-        SQL
-
-        echo "SeaweedFS PostgreSQL bootstrap done."
-    networks:
-      - patroni_frontend
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
     security_opt:
       - no-new-privileges:true
-    logging:
-      options:
-        max-size: "10m"
-        max-file: "3"
 
-  seaweedfs-filer:
-    image: chrislusf/seaweedfs:4.57
-    container_name: seaweedfs-filer
-    hostname: seaweedfs-filer
-    restart: unless-stopped
-    depends_on:
-      seaweedfs-master1:
-        condition: service_healthy
-      seaweedfs-master2:
-        condition: service_healthy
-      seaweedfs-master3:
-        condition: service_healthy
-      seaweedfs-volume1:
-        condition: service_healthy
-      seaweedfs-volume2:
-        condition: service_healthy
-      seaweedfs-volume3:
-        condition: service_healthy
-      kafka-init:
-        condition: service_completed_successfully
-      seaweedfs-pg-init:
-        condition: service_completed_successfully
-    secrets:
-      - seaweedfs_pg_password
-    entrypoint:
-      - /bin/sh
-      - -ec
-      - |
-        set -eu
-
-        mkdir -p /etc/seaweedfs /var/lib/seaweedfs
-        SEAWEEDFS_PG_PASSWORD="$$(tr -d '\r\n' </run/secrets/seaweedfs_pg_password)"
-        ESCAPED_PG_PASSWORD="$$(printf '%s' "$$SEAWEEDFS_PG_PASSWORD" | sed 's/[\/&]/\\&/g')"
-
-        cat >/tmp/filer.toml <<'EOF'
-        [filer.options]
-        buckets_folder = "/buckets"
-
-        [postgres2]
-        enabled = true
-        createTable = """
-          CREATE TABLE IF NOT EXISTS "%s" (
-            dirhash   BIGINT,
-            name      VARCHAR(65535),
-            directory VARCHAR(65535),
-            meta      bytea,
-            PRIMARY KEY (dirhash, name)
-          ) WITH (
-            fillfactor = 90,
-            autovacuum_vacuum_threshold = 100,
-            autovacuum_vacuum_scale_factor = 0,
-            autovacuum_analyze_threshold = 100,
-            autovacuum_analyze_scale_factor = 0,
-            autovacuum_vacuum_cost_limit = 2000
-          );
-        """
-        hostname = "haproxy"
-        port = 5432
-        username = "seaweedfs_filer"
-        password = "__SEAWEEDFS_PG_PASSWORD__"
-        database = "seaweedfs"
-        schema = ""
-        sslmode = "disable"
-        connection_max_idle = 10
-        connection_max_open = 50
-        connection_max_lifetime_seconds = 600
-        enableUpsert = true
-        upsertQuery = """INSERT INTO "%[1]s" (dirhash,name,directory,meta) VALUES($1,$2,$3,$4) ON CONFLICT (dirhash,name) DO UPDATE SET meta = EXCLUDED.meta WHERE "%[1]s".meta != EXCLUDED.meta"""
-
-        [notification.kafka]
-        enabled = true
-        hosts = ["kafka1:9092", "kafka2:9092", "kafka3:9092"]
-        topic = "media.object.events"
-        offsetFile = "/var/lib/seaweedfs/seaweedfs-notification.offset"
-        offsetSaveIntervalSeconds = 10
-        EOF
-
-        sed "s/__SEAWEEDFS_PG_PASSWORD__/$$ESCAPED_PG_PASSWORD/g" /tmp/filer.toml > /etc/seaweedfs/filer.toml
-
-        exec weed filer \
-          -ip=seaweedfs-filer \
-          -ip.bind=0.0.0.0 \
-          -port=8888 \
-          -port.grpc=18888 \
-          -master=seaweedfs-master1:9333,seaweedfs-master2:9333,seaweedfs-master3:9333 \
-          -defaultReplicaPlacement=020 \
-          -metricsPort=9327
-    volumes:
-      - seaweed_filer_offsets:/var/lib/seaweedfs
-    networks:
-      - orchestration_net
-      - kafka_net
-      - patroni_frontend
-    security_opt:
-      - no-new-privileges:true
-    stop_grace_period: 30s
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "wget -q -O - http://127.0.0.1:8888/ >/dev/null 2>&1"
-        ]
-      interval: 20s
-      timeout: 10s
-      retries: 10
-      start_period: 60s
-    logging:
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  seaweedfs-s3:
-    image: chrislusf/seaweedfs:4.57
-    container_name: seaweedfs-s3
-    hostname: seaweedfs-s3
-    restart: unless-stopped
-    depends_on:
-      seaweedfs-filer:
-        condition: service_healthy
-    secrets:
-      - source: seaweedfs_s3_access_key
-        target: seaweedfs_s3_access_key
-      - source: seaweedfs_s3_secret_key
-        target: seaweedfs_s3_secret_key
-    entrypoint:
-      - /bin/sh
-      - -ec
-      - |
-        set -eu
-
-        ACCESS_KEY="$$(tr -d '\r\n' </run/secrets/seaweedfs_s3_access_key)"
-        SECRET_KEY="$$(tr -d '\r\n' </run/secrets/seaweedfs_s3_secret_key)"
-
-        mkdir -p /etc/seaweedfs
-
-        cat <<EOF | tr -d '\r' > /etc/seaweedfs/s3.json
-        {
-          "identities": [
-            {
-              "name": "app",
-              "credentials": [
-                {
-                  "accessKey": "$$ACCESS_KEY",
-                  "secretKey": "$$SECRET_KEY"
-                }
-              ],
-              "actions": ["Admin", "Read", "Write", "List", "Tagging"]
-            }
-          ]
-        }
-        EOF
-
-        exec weed s3 \
-          -filer=seaweedfs-filer:8888 \
-          -ip.bind=0.0.0.0 \
-          -port=8333 \
-          -port.iceberg=0 \
-          -metricsPort=9327 \
-          -config=/etc/seaweedfs/s3.json
-    networks:
-      - orchestration_net
-      - ingest_net
-    security_opt:
-      - no-new-privileges:true
-    stop_grace_period: 30s
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "wget -q -S --spider http://127.0.0.1:8333/ 2>&1 | grep -Eq 'HTTP/[0-9.]+ (200|403|405)'"
-        ]
-      interval: 20s
-      timeout: 10s
-      retries: 6
-      start_period: 40s
-    logging:
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  seaweedfs-init:
+  rustfs-init:
     image: amazon/aws-cli:2.44.1
-    container_name: seaweedfs-init
+    container_name: rustfs-init
     restart: "no"
     depends_on:
-      seaweedfs-s3:
+      rustfs:
         condition: service_healthy
-      kafka-init:
-        condition: service_completed_successfully
     secrets:
-      - source: seaweedfs_s3_access_key
-        target: seaweedfs_s3_access_key
-      - source: seaweedfs_s3_secret_key
-        target: seaweedfs_s3_secret_key
+      - rustfs_access_key
+      - rustfs_secret_key
     entrypoint:
       - /bin/sh
       - -ec
       - |
         set -eu
 
-        export AWS_ACCESS_KEY_ID="$$(tr -d '\r\n' </run/secrets/seaweedfs_s3_access_key)"
-        export AWS_SECRET_ACCESS_KEY="$$(tr -d '\r\n' </run/secrets/seaweedfs_s3_secret_key)"
+        export AWS_ACCESS_KEY_ID="$$(tr -d '\r\n' </run/secrets/rustfs_access_key)"
+        export AWS_SECRET_ACCESS_KEY="$$(tr -d '\r\n' </run/secrets/rustfs_secret_key)"
         export AWS_DEFAULT_REGION="us-east-1"
         export AWS_REGION="us-east-1"
         export AWS_EC2_METADATA_DISABLED="true"
 
-        until aws --endpoint-url http://seaweedfs-s3:8333 s3api list-buckets >/dev/null 2>&1; do
-          echo "Waiting for SeaweedFS S3..."
+        attempts=0
+        until aws --endpoint-url http://rustfs:9000 s3api list-buckets >/dev/null 2>&1; do
+          attempts=$$((attempts + 1))
+          if [ "$$attempts" -ge 30 ]; then
+            echo "RustFS S3 did not accept the configured credentials in time." >&2
+            exit 1
+          fi
+          echo "Waiting for RustFS S3..."
           sleep 3
         done
 
         create_bucket_if_missing() {
           bucket="$$1"
-          if ! aws --endpoint-url http://seaweedfs-s3:8333 s3api head-bucket --bucket "$$bucket" >/dev/null 2>&1; then
-            aws --endpoint-url http://seaweedfs-s3:8333 s3api create-bucket --bucket "$$bucket"
+          if ! aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket "$$bucket" >/dev/null 2>&1; then
+            aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket "$$bucket"
           else
             echo "Bucket $$bucket already exists."
           fi
@@ -1150,9 +782,15 @@ services:
 
         enable_versioning() {
           bucket="$$1"
-          aws --endpoint-url http://seaweedfs-s3:8333 s3api put-bucket-versioning \
+          aws --endpoint-url http://rustfs:9000 s3api put-bucket-versioning \
             --bucket "$$bucket" \
             --versioning-configuration Status=Enabled
+          status="$$(aws --endpoint-url http://rustfs:9000 s3api get-bucket-versioning \
+            --bucket "$$bucket" --query Status --output text)"
+          if [ "$$status" != "Enabled" ]; then
+            echo "Versioning is unavailable on $$bucket." >&2
+            exit 1
+          fi
         }
 
         for bucket in \
@@ -1179,7 +817,7 @@ services:
           enable_versioning "$$bucket"
         done
 
-        echo "SeaweedFS buckets configured."
+        echo "RustFS buckets configured."
     networks:
       - orchestration_net
     security_opt:
@@ -1189,13 +827,13 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  seaweedfs-edge:
+  rustfs-edge:
     image: caddy:2.11
-    container_name: seaweedfs-edge
-    hostname: seaweedfs-edge
+    container_name: rustfs-edge
+    hostname: rustfs-edge
     restart: unless-stopped
     depends_on:
-      seaweedfs-s3:
+      rustfs:
         condition: service_healthy
     environment:
       ACME_EMAIL: "${ACME_EMAIL:?define ACME_EMAIL in .env}"
@@ -1285,10 +923,8 @@ services:
     restart: unless-stopped
     command: "jobmanager"
     secrets:
-      - source: seaweedfs_s3_access_key
-        target: seaweedfs_s3_access_key
-      - source: seaweedfs_s3_secret_key
-        target: seaweedfs_s3_secret_key
+      - rustfs_access_key
+      - rustfs_secret_key
     environment:
       ENABLE_BUILT_IN_PLUGINS: "flink-s3-fs-hadoop-2.2.2.jar"
       FLINK_PYTHON: "/opt/flink/venv/bin/python"
@@ -1311,10 +947,8 @@ services:
         restart-strategy.exponential-delay.initial-backoff: 2 s
         restart-strategy.exponential-delay.max-backoff: 30 s
         web.submit.enable: true
-        s3.endpoint: http://seaweedfs-s3:8333
+        s3.endpoint: http://rustfs:9000
         s3.path.style.access: true
-        s3.access-key: ${SEAWEEDFS_S3_ACCESS_KEY:?define SEAWEEDFS_S3_ACCESS_KEY in .env}
-        s3.secret-key: ${SEAWEEDFS_S3_SECRET_KEY:?define SEAWEEDFS_S3_SECRET_KEY in .env}
         metrics.reporters: prom
         metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
         metrics.reporter.prom.port: 9250
@@ -1326,7 +960,9 @@ services:
       - kafka_net
       - orchestration_net
     depends_on:
-      seaweedfs-init:
+      kafka-init:
+        condition: service_completed_successfully
+      rustfs-init:
         condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8081/overview >/dev/null 2>&1"]
@@ -1343,15 +979,13 @@ services:
     restart: unless-stopped
     command: "taskmanager"
     secrets:
-      - source: seaweedfs_s3_access_key
-        target: seaweedfs_s3_access_key
-      - source: seaweedfs_s3_secret_key
-        target: seaweedfs_s3_secret_key
+      - rustfs_access_key
+      - rustfs_secret_key
     depends_on:
       flink-jobmanager:
         condition: service_healthy
         restart: true
-      seaweedfs-init:
+      rustfs-init:
         condition: service_completed_successfully
     environment:
       ENABLE_BUILT_IN_PLUGINS: "flink-s3-fs-hadoop-2.2.2.jar"
@@ -1370,10 +1004,8 @@ services:
         execution.checkpointing.interval: 10s
         execution.checkpointing.mode: EXACTLY_ONCE
         execution.checkpointing.timeout: 5min
-        s3.endpoint: http://seaweedfs-s3:8333
+        s3.endpoint: http://rustfs:9000
         s3.path.style.access: true
-        s3.access-key: ${SEAWEEDFS_S3_ACCESS_KEY:?define SEAWEEDFS_S3_ACCESS_KEY in .env}
-        s3.secret-key: ${SEAWEEDFS_S3_SECRET_KEY:?define SEAWEEDFS_S3_SECRET_KEY in .env}
         metrics.reporters: prom
         metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
         metrics.reporter.prom.port: 9250
@@ -1393,15 +1025,13 @@ services:
     restart: unless-stopped
     command: "taskmanager"
     secrets:
-      - source: seaweedfs_s3_access_key
-        target: seaweedfs_s3_access_key
-      - source: seaweedfs_s3_secret_key
-        target: seaweedfs_s3_secret_key
+      - rustfs_access_key
+      - rustfs_secret_key
     depends_on:
       flink-jobmanager:
         condition: service_healthy
         restart: true
-      seaweedfs-init:
+      rustfs-init:
         condition: service_completed_successfully
     environment:
       ENABLE_BUILT_IN_PLUGINS: "flink-s3-fs-hadoop-2.2.2.jar"
@@ -1420,10 +1050,8 @@ services:
         execution.checkpointing.interval: 10s
         execution.checkpointing.mode: EXACTLY_ONCE
         execution.checkpointing.timeout: 5min
-        s3.endpoint: http://seaweedfs-s3:8333
+        s3.endpoint: http://rustfs:9000
         s3.path.style.access: true
-        s3.access-key: ${SEAWEEDFS_S3_ACCESS_KEY:?define SEAWEEDFS_S3_ACCESS_KEY in .env}
-        s3.secret-key: ${SEAWEEDFS_S3_SECRET_KEY:?define SEAWEEDFS_S3_SECRET_KEY in .env}
         metrics.reporters: prom
         metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
         metrics.reporter.prom.port: 9250
@@ -1443,10 +1071,8 @@ services:
     profiles: ["tools"]
     command: ["bash", "-lc", "sleep infinity"]
     secrets:
-      - source: seaweedfs_s3_access_key
-        target: seaweedfs_s3_access_key
-      - source: seaweedfs_s3_secret_key
-        target: seaweedfs_s3_secret_key
+      - rustfs_access_key
+      - rustfs_secret_key
     depends_on:
       flink-jobmanager:
         condition: service_healthy
@@ -2051,13 +1677,10 @@ volumes:
   kafka1_data:
   kafka2_data:
   kafka3_data:
-  seaweed_master1_data:
-  seaweed_master2_data:
-  seaweed_master3_data:
-  seaweed_volume1_data:
-  seaweed_volume2_data:
-  seaweed_volume3_data:
-  seaweed_filer_offsets:
+  rustfs1_data:
+  rustfs2_data:
+  rustfs3_data:
+  rustfs4_data:
   caddy_data:
   caddy_config:
   airflow_postgres_data:
@@ -2084,9 +1707,7 @@ secrets:
     file: secrets/postgres_exporter_password.txt
   debezium_password:
     file: secrets/debezium_password.txt
-  seaweedfs_pg_password:
-    file: secrets/seaweedfs_pg_password.txt
-  seaweedfs_s3_access_key:
-    file: secrets/seaweedfs_s3_access_key.txt
-  seaweedfs_s3_secret_key:
-    file: secrets/seaweedfs_s3_secret_key.txt
+  rustfs_access_key:
+    environment: RUSTFS_ACCESS_KEY
+  rustfs_secret_key:
+    environment: RUSTFS_SECRET_KEY

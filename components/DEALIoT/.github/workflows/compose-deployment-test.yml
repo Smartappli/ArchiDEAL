@@ -29,8 +29,8 @@ jobs:
       AIRFLOW_DB_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-airflow-db
       VERNEMQ_ADMIN_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-vernemq-admin
       VERNEMQ_DISTRIBUTED_COOKIE: ${{ github.run_id }}-${{ github.run_attempt }}-vernemq-cookie
-      SEAWEEDFS_S3_ACCESS_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-s3-access
-      SEAWEEDFS_S3_SECRET_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-seaweedfs-s3
+      RUSTFS_ACCESS_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-s3-access
+      RUSTFS_SECRET_KEY: ${{ github.run_id }}-${{ github.run_attempt }}-rustfs
       GRAFANA_ADMIN_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-grafana-admin
       ACME_EMAIL: "ci@example.com"
       STORAGE_BASE_DOMAIN: "local.test"
@@ -52,19 +52,15 @@ jobs:
           printf '%s\n' "\"app_user\" \"$app_password\"" > secrets/pgbouncer_ro_userlist.txt
           printf '%s\n' "$(openssl rand -hex 24)" > secrets/postgres_exporter_password.txt
           printf '%s\n' "$(openssl rand -hex 24)" > secrets/debezium_password.txt
-          printf '%s\n' "$(openssl rand -hex 24)" > secrets/seaweedfs_pg_password.txt
-          printf '%s\n' "$(openssl rand -hex 24)" > secrets/seaweedfs_s3_access_key.txt
-          printf '%s\n' "$(openssl rand -hex 24)" > secrets/seaweedfs_s3_secret_key.txt
 
       - name: Validate compose rendering
         run: docker compose -f docker-compose.yml config -q
 
-      - name: Start SeaweedFS stack
+      - name: Start RustFS stack
         run: |
           docker compose -f docker-compose.yml up -d --wait --wait-timeout 600 \
-            seaweedfs-master1 seaweedfs-master2 seaweedfs-master3 \
-            seaweedfs-volume1 seaweedfs-volume2 seaweedfs-volume3 \
-            seaweedfs-filer seaweedfs-s3
+            rustfs1 rustfs2 rustfs3 rustfs4 rustfs
+          docker compose -f docker-compose.yml run --rm --no-deps rustfs-init
 
       - name: Check containers status
         run: docker compose -f docker-compose.yml ps
