@@ -638,7 +638,7 @@ services:
       start_period: 40s
 
   kafka-connect-init:
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     container_name: kafka-connect-init
     restart: "no"
     depends_on:
@@ -1494,7 +1494,7 @@ services:
       - orchestration_net
 
   apicurio-init:
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     container_name: apicurio-init
     restart: "no"
     depends_on:
