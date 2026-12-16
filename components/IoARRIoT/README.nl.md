@@ -189,7 +189,7 @@ Maak in `.env` verschillende waarden voor `RUSTFS_ACCESS_KEY` en `RUSTFS_SECRET_
 Vier RustFS-nodes hebben elk een Docker-volume op dezelfde host. HAProxy stuurt padgebaseerde S3-aanvragen naar gezonde nodes. Tijdens ontwikkeling luisteren de API en de eerste console op het loopbackadres. Kubernetes en Swarm gebruiken externe S3-opslag.
 
 - S3 — `http://rustfs:9000` (`us-east-1`)
-- Caddy — `https://storage.<STORAGE_BASE_DOMAIN>`
+- Caddy — `https://storage.<STORAGE_BASE_DOMAIN>` (ECDSA P-384 voor nieuwe certificaten)
 - Prometheus → HAProxy — `rustfs:8405/metrics`
 - **RustFS S3 Storage** — beschikbaarheid van nodes en S3-verkeer
 

@@ -13,6 +13,7 @@ class PlatformIntegrationTests(unittest.TestCase):
         caddy = (REPO_ROOT / "caddy" / "Caddyfile").read_text(encoding="utf-8")
         prometheus = (REPO_ROOT / "prometheus" / "prometheus.yml").read_text(encoding="utf-8")
         self.assertIn("reverse_proxy rustfs:9000", caddy)
+        self.assertRegex(caddy, r"(?m)^\s*key_type p384\s*$")
         self.assertIn("bind :9000", proxy)
         self.assertIn("rustfs:8405", prometheus)
         self.assertIn("bind :8405", proxy)

@@ -10,7 +10,7 @@ case "${1:-}" in
             if [ ! -s "$fallback.key" ] || [ ! -s "$fallback.crt" ]; then
                 temp_dir=$(mktemp -d "$prefix/conf/cert/.tls.XXXXXXXX")
                 trap 'rm -rf "$temp_dir"' EXIT
-                openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+                openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 \
                     -noenc -days 365 -subj '/CN=apisix.invalid' \
                     -keyout "$temp_dir/key" -out "$temp_dir/cert"
                 chmod 600 "$temp_dir/key"

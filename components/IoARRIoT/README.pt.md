@@ -189,7 +189,7 @@ No `.env`, gere valores distintos para `RUSTFS_ACCESS_KEY` e `RUSTFS_SECRET_KEY`
 Quatro nós RustFS têm volumes Docker separados no mesmo servidor. O HAProxy encaminha os pedidos S3 por caminho para os nós operacionais. Em desenvolvimento, a API e a primeira consola usam a interface de loopback. O Kubernetes e o Swarm utilizam S3 externo.
 
 - S3 — `http://rustfs:9000` (`us-east-1`)
-- Caddy — `https://storage.<STORAGE_BASE_DOMAIN>`
+- Caddy — `https://storage.<STORAGE_BASE_DOMAIN>` (ECDSA P-384 para novos certificados)
 - Prometheus → HAProxy — `rustfs:8405/metrics`
 - **RustFS S3 Storage** — disponibilidade dos nós e tráfego S3
 

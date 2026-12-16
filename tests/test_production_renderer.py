@@ -2,15 +2,14 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 import yaml
-
 
 ROOT = Path(__file__).resolve().parents[1]
 RENDERER = ROOT / "deploy/kubernetes/render.py"
@@ -327,6 +326,11 @@ class ProductionRendererTests(unittest.TestCase):
             )
 
             ingress = by_kind_name[("Ingress", "ioarr")]
+            annotations = ingress["metadata"]["annotations"]
+            self.assertEqual(
+                annotations["cert-manager.io/private-key-algorithm"], "ECDSA"
+            )
+            self.assertEqual(annotations["cert-manager.io/private-key-size"], "384")
             public_backends = {
                 path["backend"]["service"]["name"]
                 for rule in ingress["spec"]["rules"]
@@ -785,9 +789,7 @@ class ProductionRendererTests(unittest.TestCase):
                     service["spec"]["ports"],
                 )
 
-            prometheus_rule = by_kind_name[
-                ("PrometheusRule", "ioarr-production-slo")
-            ]
+            prometheus_rule = by_kind_name[("PrometheusRule", "ioarr-production-slo")]
             alerts = [
                 rule
                 for group in prometheus_rule["spec"]["groups"]
@@ -951,9 +953,7 @@ class ProductionRendererTests(unittest.TestCase):
             )
             routes = json.loads(config["data"]["routes.json"])
             interface = next(
-                route
-                for route in routes["routes"]
-                if route["id"] == "ioarr-interface"
+                route for route in routes["routes"] if route["id"] == "ioarr-interface"
             )
             interface["upstream"]["nodes"] = {
                 "ioarrrt-test.ioarr-runtime-apps.svc.cluster.local:80": 1
@@ -1063,7 +1063,9 @@ class ProductionRendererTests(unittest.TestCase):
                                 }
                             },
                             "podSelector": {
-                                "matchLabels": {"app.kubernetes.io/name": "ioarrrt-test"}
+                                "matchLabels": {
+                                    "app.kubernetes.io/name": "ioarrrt-test"
+                                }
                             },
                         }
                     ],
@@ -1355,8 +1357,10 @@ class ProductionRendererTests(unittest.TestCase):
     def test_dependency_ports_must_match_network_policies(self) -> None:
         invalid_values = {
             "KAFKA_BOOTSTRAP_SERVERS": (
-                "kafka-0.example.invalid:9092,kafka-1.example.invalid:9093,"
-                "kafka-2.example.invalid:9093",
+                (
+                    "kafka-0.example.invalid:9092,kafka-1.example.invalid:9093,"
+                    "kafka-2.example.invalid:9093"
+                ),
                 "TCP port 9093",
             ),
             "ETCD_ENDPOINT_1": (

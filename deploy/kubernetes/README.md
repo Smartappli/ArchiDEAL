@@ -12,7 +12,7 @@ overlay as `ioarr-platform-contract`.
 - ingress-nginx controllers in the supplied namespace, with the standard
   `app.kubernetes.io/name=ingress-nginx` and
   `app.kubernetes.io/component=controller` Pod labels;
-- cert-manager and the configured `ClusterIssuer`;
+- cert-manager and a `ClusterIssuer` that accepts ECDSA P-384 certificate requests;
 - External Secrets Operator and the configured `ClusterSecretStore`;
 - a metrics adapter for the included CPU HPAs.
 - Prometheus Operator CRDs and a Prometheus instance configured to select the included

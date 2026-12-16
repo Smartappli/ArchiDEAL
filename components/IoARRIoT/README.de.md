@@ -189,7 +189,7 @@ Erzeugen Sie in `.env` verschiedene Werte für `RUSTFS_ACCESS_KEY` und `RUSTFS_S
 Vier RustFS-Knoten nutzen eigene Docker-Volumes auf einem Host. HAProxy verteilt pfadbasierte S3-Anfragen an funktionsfähige Knoten. In der Entwicklung sind API und erste Konsole an die Loopback-Adresse gebunden. Kubernetes und Swarm nutzen externes S3.
 
 - S3 — `http://rustfs:9000` (`us-east-1`)
-- Caddy — `https://storage.<STORAGE_BASE_DOMAIN>`
+- Caddy — `https://storage.<STORAGE_BASE_DOMAIN>` (ECDSA P-384 für neue Zertifikate)
 - Prometheus → HAProxy — `rustfs:8405/metrics`
 - **RustFS S3 Storage** — Knotenbereitschaft und S3-Verkehr
 

@@ -25,6 +25,10 @@
 | `ACME_EMAIL`, `STORAGE_BASE_DOMAIN` | TLS Caddy sur `storage.<domain>` |
 | `S3_ENDPOINT_URL` | Adresse interne des clients Airflow et Beam, `http://rustfs:9000` |
 
+## Clés des certificats TLS
+
+Les nouveaux certificats utilisent ECDSA P-384 par défaut. Sous Kubernetes, l’Ingress demande à cert-manager une clé ECDSA de 384 bits. Caddy utilise `key_type p384` pour l’accès à RustFS. Si la clé ou le certificat manque, APISIX génère son certificat de secours autosigné avec OpenSSL et la courbe `secp384r1`. Au redémarrage, il conserve la clé et le certificat existants.
+
 ## Versions vérifiables
 
 | Pile | Logiciels | Fichier |

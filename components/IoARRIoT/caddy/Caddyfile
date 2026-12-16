@@ -1,5 +1,6 @@
 {
 	email {$ACME_EMAIL}
+	key_type p384
 }
 
 storage.{$STORAGE_BASE_DOMAIN} {

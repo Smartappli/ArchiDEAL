@@ -25,6 +25,10 @@
 | `ACME_EMAIL`, `STORAGE_BASE_DOMAIN` | Caddy-TLS für `storage.<domain>` |
 | `S3_ENDPOINT_URL` | Interner Endpunkt für Airflow und Beam, `http://rustfs:9000` |
 
+## Schlüssel für TLS-Zertifikate
+
+Neue Zertifikate verwenden standardmäßig ECDSA P-384. In Kubernetes fordert der Ingress bei cert-manager einen ECDSA-Schlüssel mit 384 Bit an. Caddy verwendet `key_type p384` für den RustFS-Endpunkt. Fehlt der private Schlüssel oder das Zertifikat, erzeugt APISIX mit OpenSSL und `secp384r1` ein selbstsigniertes Ersatzzertifikat. Beim Neustart verwendet APISIX den vorhandenen Schlüssel und das Zertifikat weiter.
+
 ## Prüfbare Versionen
 
 | Umgebung | Software | Datei |

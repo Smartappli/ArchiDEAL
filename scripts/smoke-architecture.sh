@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
 if [[ ! -f .env ]]; then
@@ -32,6 +32,7 @@ docker compose exec -T apisix sh -ec '
   cert_pub=$(openssl x509 -in "$fallback.crt" -noout -pubkey)
   key_pub=$(openssl pkey -in "$fallback.key" -pubout)
   test "$cert_pub" = "$key_pub"
+  printf "%s\n" "$cert_pub" | openssl pkey -pubin -text -noout | grep -q "ASN1 OID: secp384r1"
 '
 
 bridge_ready=false
