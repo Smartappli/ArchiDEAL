@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Python SDK for DEALHost hosting API"
 requires-python = ">=3.12"
 dependencies = [
-  "httpx>=0.28,<0.29",
+  "httpx>=0.29,<0.30",
 ]
 
 [tool.setuptools]
