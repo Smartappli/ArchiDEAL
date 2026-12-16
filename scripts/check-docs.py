@@ -3,6 +3,7 @@
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -55,26 +56,61 @@ def signature(path, source):
     return result
 
 
-def check_readmes(labs):
-    readmes = {
-        lang: ROOT / ("README.md" if lang == "en" else f"README.{lang}.md")
-        for lang in LANGUAGES
-    }
+def readme_name(lang):
+    return "README.md" if lang == "en" else f"README.{lang}.md"
+
+
+def check_readme_set(folder, labs):
+    readmes = {lang: folder / readme_name(lang) for lang in LANGUAGES}
     english = read(readmes["en"])
     blocks = signature(readmes["en"], english)
     badges = re.findall(r"^\[!\[.*$", english, re.MULTILINE)
+    inline = re.compile(r"`([^`\n]+)`")
+    headings = re.compile(r"^#{1,6} ", re.MULTILINE)
+    reference = FENCE.sub("", english)
+    editions = {}
     for lang, path in readmes.items():
         text = read(path)
         check_links(path, text, labs)
         check(signature(path, text) == blocks, f"{path}: different commands or diagram")
+        prose = FENCE.sub("", text)
+        check(
+            headings.findall(prose) == headings.findall(reference),
+            f"{path}: different section structure",
+        )
+        check(
+            Counter(inline.findall(prose)) == Counter(inline.findall(reference)),
+            f"{path}: different inline code",
+        )
         check(
             re.findall(r"^\[!\[.*$", text, re.MULTILINE) == badges,
             f"{path}: different badges",
         )
-        links = set(LINK.findall(text))
+        links = set(LINK.findall(prose))
         for other, target in readmes.items():
             if other != lang:
                 check(target.name in links, f"{path}: missing {other} README switch")
+        editions[lang] = links
+    return editions
+
+
+def check_site_links(path, links):
+    check(SITE in links, f"{path}: missing GitHub Pages link")
+    for lang in LANGUAGES:
+        check(f"{SITE}{lang}/" in links, f"{path}: missing {lang} handbook link")
+        check(
+            f"{SITE}lab.html#{lang}/30-replay" in links,
+            f"{path}: missing {lang} lab link",
+        )
+
+
+def check_readmes(labs):
+    index = DOCS / "README.md"
+    check_site_links(index, set(LINK.findall(read(index))))
+    project = check_readme_set(ROOT, labs)
+    for lang, links in project.items():
+        path = ROOT / readme_name(lang)
+        check_site_links(path, links)
         for item in ("12-events", "13-rustfs", "14-stream", "15-render", "41-recovery"):
             check(f"docs/{lang}/{item}.md" in links, f"{path}: wrong {item} language")
         check(
@@ -82,15 +118,23 @@ def check_readmes(labs):
             f"{path}: wrong offline lab language",
         )
 
-    for path in (*readmes.values(), DOCS / "README.md"):
-        links = set(LINK.findall(read(path)))
-        check(SITE in links, f"{path}: missing GitHub Pages link")
-        for lang in LANGUAGES:
-            check(f"{SITE}{lang}/" in links, f"{path}: missing {lang} handbook link")
+    components = json.loads(read(ROOT / "sources.lock.json"))["components"]
+    for component in components.values():
+        folder = ROOT / component["path"]
+        editions = check_readme_set(folder, labs)
+        for lang, links in editions.items():
+            path = folder / readme_name(lang)
             check(
-                f"{SITE}lab.html#{lang}/30-replay" in links,
-                f"{path}: missing {lang} lab link",
+                path.relative_to(ROOT).as_posix() in project[lang],
+                f"{path}: missing link from project README",
             )
+            check(f"../../{path.name}" in links, f"{path}: wrong project language")
+            check(f"{SITE}{lang}/" in links, f"{path}: missing handbook link")
+            check(
+                any(f"{SITE}lab.html#{lang}/{lab}" in links for lab in labs),
+                f"{path}: missing localized exercise",
+            )
+    return len(components) * len(LANGUAGES)
 
 
 def main():
@@ -104,7 +148,7 @@ def main():
     labs = content["labs"]
     check(len(labs) == 6, "Expected six interactive exercises")
     check("30-replay" in labs, "Missing first exercise")
-    check_readmes(labs)
+    component_readmes = check_readmes(labs)
     for key, texts in content["labels"].items():
         check(
             len(texts) == len(LANGUAGES) and all(texts),
@@ -177,8 +221,9 @@ def main():
                 )
 
     print(
-        f"Checked {len(LANGUAGES)} project READMEs and {len(names) * len(LANGUAGES)} "
-        f"handbook pages with {diagrams} diagrams and {len(labs)} labs."
+        f"Checked {len(LANGUAGES)} project READMEs, {component_readmes} component "
+        f"READMEs and {len(names) * len(LANGUAGES)} handbook pages "
+        f"with {diagrams} diagrams and {len(labs)} labs."
     )
 
 

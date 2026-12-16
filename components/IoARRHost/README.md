@@ -1,121 +1,110 @@
-# IoARRHost — Catalogue modulaire et contrôle de routes (Django 6 + APISIX + GitHub)
+# IoARRHost
 
-[![Component CI](https://github.com/Smartappli/IoARR/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/components.yml) [![Documentation](https://img.shields.io/badge/docs-IoARR-006451)](https://smartappli.github.io/IoARR/)
+**English** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Nederlands](README.nl.md) · [Español](README.es.md) · [Português](README.pt.md)
 
-Ce composant contient un socle **Django 6 ASGI** (servi par **Granian**) pour exposer le catalogue applicatif, les métadonnées de versions, les probes de santé et la publication de routes **Apache APISIX** reliés au monorepo **`Smartappli/IoARR`**.
+[![Component CI](https://github.com/Smartappli/IoARR/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/components.yml) [![GitHub Pages](https://img.shields.io/badge/docs-IoARR-006451)](https://smartappli.github.io/IoARR/)
 
-IoARRHost expose désormais un plan de contrôle runtime asynchrone pour déployer et exploiter les versions applicatives revues sur Kubernetes. La publication d'une version fige le catalogue runtime (images par digest et profils vérifiés), mais ne déclenche jamais un déploiement : seule une mutation explicite de l'API runtime crée une opération réconciliée par le worker et le contrôleur isolé. Le build d'images, les domaines personnalisés et les quotas locataires restent hors périmètre.
+[IoARR](../../README.md) · [Handbook](https://smartappli.github.io/IoARR/en/) · [Interactive labs](https://smartappli.github.io/IoARR/lab.html#en/35-release)
 
-## Objectif
+IoARRHost manages the application catalog, immutable release metadata, health probes and Apache APISIX routes for [Smartappli/IoARR](../../README.md). Granian serves the Django 6 ASGI application.
 
-- Cataloguer des **modules activables** (`apps.hosting.Module`).
-- Synchroniser l’état applicatif avec GitHub (`/api/gateway/github/sync/`).
-- Publier dynamiquement les routes APISIX (`/api/gateway/apisix/publish/`).
-- Recevoir un webhook GitHub et déclencher un routage (`/api/gateway/github/webhook/`).
+Publishing a release freezes image digests and verified runtime profiles. Deploying a reviewed version to Kubernetes requires an explicit runtime API request. A worker and an isolated controller reconcile the operation asynchronously. Image builds, custom domains and tenant quotas are outside this service.
 
-## Architecture proposée
+## Responsibilities and architecture
 
-```text
-GitHub (Smartappli/IoARR)
-        │
-        │ webhook / API
-        ▼
-Django 6 ASGI + Granian (ioarrhost)
- ├── apps.hosting  -> catalogue de modules, applications et versions
- └── apps.gateway  -> orchestration GitHub + APISIX
-        │
-        │ Admin API
-        ▼
-Apache APISIX
-        │
-        ▼
-Upstream modules (containers/services Django)
-        │
-        └── Valkey (cache Redis)
+Register modules that operators can enable (`apps.hosting.Module`), synchronize the application state with GitHub and publish APISIX routes on demand or through signed GitHub webhooks.
+
+```mermaid
+flowchart TD
+  GitHub["Smartappli/IoARR"] -->|webhook / API| App["Django 6 ASGI + Granian"]
+  App --> Hosting["apps.hosting"]
+  App --> Gateway["apps.gateway"]
+  App --> Valkey["Valkey"]
+  Gateway -->|Admin API| APISIX["Apache APISIX"]
+  APISIX --> Services["Upstream modules"]
+  Hosting --> Queue[("Operation queue")]
+  Queue --> Worker["process_runtime_operations"]
+  Worker -->|TLS| Controller["runtime-controller"]
+  Controller --> Kubernetes
 ```
 
-## Structure
+| Directory | Purpose |
+| --- | --- |
+| [`ioarrhost/settings/`](ioarrhost/settings/) | Settings (`base`, `dev`, `prod`, `env`) |
+| [`apps/hosting/`](apps/hosting/) | Catalog and REST API for modules, applications, releases and datasets |
+| [`apps/gateway/`](apps/gateway/) | GitHub and APISIX integration and orchestration |
+| [`infra/apisix/`](infra/apisix/) | Standalone APISIX route example |
 
-- `ioarrhost/settings/` : configuration modulaire (`base`, `dev`, `prod`, `env`).
-- `apps/hosting/` : catalogue et API REST des modules, applications, versions et datasets.
-- `apps/gateway/` : services d’intégration GitHub + APISIX et endpoints d’orchestration.
-- `infra/apisix/` : exemple de route APISIX standalone.
+## Key endpoints
 
-## Endpoints clés
+### Health and gateway
 
-- `GET /api/gateway/health/live/` : liveness locale, sans dépendance externe.
-- `GET /api/gateway/health/ready/` : readiness PostgreSQL + Valkey ; renvoie `503`
-  si l'une des deux dépendances est indisponible.
-- `GET /api/gateway/health/` : alias de readiness conservé pour compatibilité.
-- `POST /api/gateway/github/sync/` : récupère le dernier commit d’une branche d’un dépôt autorisé. Le nom du dépôt correspond au nom configuré et la branche est transmise comme paramètre de recherche à GitHub.
-- `GET /api/gateway/github/repositories/` : liste les repositories intégrés, leurs événements autorisés, modules mappés et routes publiques déclarées.
-- `POST /api/gateway/apisix/publish/` : crée/met à jour une route APISIX, avec
-  `dry_run=true` pour prévisualiser le payload sans appel admin APISIX. Cette
-  prévisualisation renvoie un ETag fort déterministe dans le corps et l'en-tête
-  `ETag`. La publication opérateur (`dry_run=false`) exige exactement cet ETag
-  dans `If-Match` (`428` absent, `400` invalide, `412` si le payload effectif a
-  changé) et transmet à APISIX le même payload que celui comparé. Une ligne
-  `Module` désactivée bloque aussi le dry-run (`409`, `code=module_disabled`) et ne
-  retombe jamais sur le manifest ; un slug absent de la base et des manifests est
-  refusé (`400`, `code=module_unknown`). En production, une route dynamique exige en
-  plus un manifest de module revu avec `production_ready=true` (`409`,
-  `code=module_not_production_ready`). Elle reprend les plugins d'observabilité ; le
-  jeton OIDC n'est échangé contre `Authorization` que pour les upstreams IoARRHost,
-  IoARRIoT et les trois couches IoARRData qui l'introspectent. Toutes les autres cibles
-  suppriment explicitement `Authorization` et `X-Forwarded-Access-Token`. Le profil de
-  développement conserve
-  l'en-tête `Authorization` reçu et n'active pas OpenTelemetry sans collecteur local.
-  Avant toute prévisualisation ou publication,
-  IoARRHost refuse les chemins ambigus/encodés, les espaces système (`/oauth2`,
-  `/healthz`, `/readyz`, `/apisix`, `/ioarrhost`, `/ioarriot`, `/ioarrdata`) et les
-  chevauchements exacts ou parent/enfant avec une route bootstrap ou un autre module
-  actif. Toutes les routes déclarées par les manifests/bootstrap restent la propriété
-  exclusive du bootstrap, y compris quand le slug, le chemin et l'upstream dynamiques
-  leur correspondent exactement. Il n'existe aucune exception permettant à l'API
-  dynamique de les recréer ou de les écraser.
-- `POST /api/gateway/github/webhook/` : webhook signé GitHub -> publication de route. Les en-têtes `X-Hub-Signature-256`, `X-GitHub-Event` et `X-GitHub-Delivery` sont requis ; une livraison est traitée au plus une fois pendant 24 h.
-- `GET/POST /api/hosting/modules/` : CRUD des modules hébergés.
-  Faute de dépublication APISIX auditée, IoARRHost traite tout module portant un
-  triplet de routage complet comme potentiellement publié : sa désactivation, sa
-  suppression, son renommage ou la modification de son chemin/upstream renvoie `409`
-  (`code=route_revocation_unavailable`). Les autres métadonnées restent modifiables et
-  un module sans route publique reste supprimable.
-- `GET/POST /api/hosting/tools/` : catalogue CRUD des outils (chaque outil peut lier plusieurs modules).
-- `GET/POST /api/hosting/applications/` : catalogue CRUD des applications (chaque application peut lier plusieurs modules) ; le CRUD de catalogue ne déploie rien sans appel runtime explicite.
-- `GET /api/hosting/runtime-environments/` : environnements Kubernetes autorisés et capacités disponibles.
-- `GET/POST /api/hosting/deployments/` : état désiré/observé et création asynchrone d'un déploiement runtime. La liste accepte `application_id`, `environment`, `observed_state` et `active=true|false`; IoARRInterface utilise le filtre actif et suit toutes ses pages afin que l'historique supprimé ne masque jamais un déploiement administrable.
-- `GET/PATCH/DELETE /api/hosting/deployments/{uuid}/` : lecture, configuration conditionnelle et déploiement inverse avec ETag fort.
-- `POST /api/hosting/deployments/{uuid}/actions/` : `start`, `stop`, `restart` ou `scale` selon les capacités de l'environnement.
-- `GET /api/hosting/deployments/{uuid}/operations/` et `GET /api/hosting/operations/{uuid}/` : historique et suivi des opérations durables; les opérations actives sont placées avant l'historique terminal pour permettre une reprise fiable après rechargement.
-- `POST /api/hosting/deployments/{uuid}/log-requests/` : snapshot borné et éphémère des journaux d'un composant. Un seul snapshot peut être actif par déploiement; il ne bloque pas une action de cycle de vie, une configuration ou un undeploy.
-- `GET/POST /api/hosting/datasets/` : catalogue des datasets et listes de visibilité. Les lectures authentifiées sont limitées aux entrées actives attribuées directement ou via un groupe ; le staff voit tout et réalise les mutations. Les mises à jour et suppressions exigent la révision courante dans `If-Match`. Ces listes ne contrôlent pas l'accès aux événements GPS ou Sensor de IoARRData.
-- `GET /api/hosting/dataset-principals/` (edge monorepo :
-  `GET /ioarrhost/api/hosting/dataset-principals/`) : catalogue staff-only minimal pour
-  l'édition des ACL de datasets. Il expose uniquement les identifiants, libellés,
-  e-mails utiles, états et types d'identité des utilisateurs, ainsi que les noms
-  de groupes. Il n'expose ni claims OIDC, ni permissions, ni jetons, et indique
-  séparément si l'opérateur superutilisateur peut provisionner une identité OIDC.
-- `POST /api/hosting/autodiscover/` : auto découverte depuis les manifests modules/tools/apps.
-- `GET /hosting/manage/` : interface de gestion (modules, tools, datasets accessibles à l'utilisateur connecté, applications + auto découverte).
-- `POST /i18n/setlang/` : changement de langue de l’interface de gestion.
-- `GET/POST /api/iam/users/` : gestion des utilisateurs (avec groupes/permissions + endpoint `set-password`).
-- `GET/POST /api/iam/oidc-identities/` : liste et provisionne, pour un
-  superutilisateur uniquement, les identités OIDC techniques utilisables dans les
-  ACL de datasets.
-- `GET/POST /api/iam/groups/` : gestion des groupes (rôles) et permissions associées.
-- `GET /api/iam/permissions/` : catalogue des permissions Django.
-- `GET /iam/manage/` : interface IAM (utilisateurs, groupes, permissions).
+- `GET /api/gateway/health/live/` — local process only, no external dependencies.
+- `GET /api/gateway/health/ready/` — PostgreSQL + Valkey. `503` if either is unavailable.
+- `GET /api/gateway/health/` — compatibility alias for readiness.
+- `POST /api/gateway/github/sync/` — get the latest commit for an allowed repository. The name must match the configuration. GitHub receives the branch as a query parameter.
+- `GET /api/gateway/github/repositories/` — repositories, allowed events, mapped modules and public routes.
+- `POST /api/gateway/github/webhook/` — signed route publication. Required headers — `X-Hub-Signature-256`, `X-GitHub-Event`, `X-GitHub-Delivery`. Process each delivery at most once in 24 hours.
 
-### SDK R (tools et applications)
+### Preview and publish APISIX routes
 
-Un SDK R minimal est disponible dans `sdk/r/ioarrhostR` pour piloter l’API hosting.
+`POST /api/gateway/apisix/publish/`
 
-Fonctions exposées :
+1. `dry_run=true` — preview the payload without calling the APISIX Admin API. The body and `ETag` header contain the same deterministic strong ETag.
+2. `dry_run=false` — send this exact ETag in `If-Match`. APISIX receives the payload that passed the comparison.
+
+| HTTP | Reason |
+| --- | --- |
+| `428` | Missing precondition |
+| `400` | Invalid ETag |
+| `412` | Payload changed since preview |
+| `409` · `code=module_disabled` | Disabled database module, including preview. No manifest fallback. |
+| `400` · `code=module_unknown` | Slug absent from database and manifests |
+| `409` · `code=module_not_production_ready` | Production requires a reviewed manifest with `production_ready=true` |
+
+Production routes inherit monitoring plugins. Only IoARRHost, IoARRIoT and the three IoARRData layers receive the OIDC token as `Authorization` and introspect it. Other targets strip `Authorization` and `X-Forwarded-Access-Token`. Development retains the incoming authorization header and enables OpenTelemetry only with a local collector.
+
+Before preview and publication, IoARRHost rejects ambiguous or encoded paths and exact, parent or child overlaps with bootstrap routes or other active modules. Only bootstrap can create or replace its declared routes, even for an identical slug, path and upstream. Reserved prefixes follow.
+
+`/oauth2` · `/healthz` · `/readyz` · `/apisix` · `/ioarrhost` · `/ioarriot` · `/ioarrdata`
+
+### Catalog and administration
+
+- `GET/POST /api/hosting/modules/` — manage hosted modules.
+- `GET/POST /api/hosting/tools/` — tools linked to one or more modules.
+- `GET/POST /api/hosting/applications/` — applications with multiple modules, independent of deployment.
+- `POST /api/hosting/autodiscover/` — discover modules, tools and applications from manifests.
+- `GET /hosting/manage/` — manage modules, tools, visible datasets, applications and discovery.
+- `POST /i18n/setlang/` — change the interface language.
+
+### Kubernetes deployments
+
+- `GET /api/hosting/runtime-environments/` — allowed environments and capabilities.
+- `GET/POST /api/hosting/deployments/` — desired and observed state, asynchronous creation. Filters — `application_id`, `environment`, `observed_state`, `active=true|false`. [IoARRInterface](../IoARRInterface/README.md) reads every active page so deleted entries cannot hide manageable deployments.
+- `GET/PATCH/DELETE /api/hosting/deployments/{uuid}/` — read, conditionally configure or undeploy using a strong ETag.
+- `POST /api/hosting/deployments/{uuid}/actions/` — `start`, `stop`, `restart`, `scale` (as supported by the environment).
+- `GET /api/hosting/deployments/{uuid}/operations/` · `GET /api/hosting/operations/{uuid}/` — persistent operation history. Active operations appear first for recovery after a reload.
+- `POST /api/hosting/deployments/{uuid}/log-requests/` — one temporary, bounded component log snapshot at a time per deployment. Actions, changes and removal remain available.
+
+### Datasets and identity management
+
+- `GET/POST /api/hosting/datasets/` — catalog and visibility lists.
+- `GET /api/hosting/dataset-principals/` · APISIX `GET /ioarrhost/api/hosting/dataset-principals/` — staff-only ACL editor directory. Returns identifiers, labels, relevant email addresses, status, identity types, group names and a separate OIDC provisioning permission flag. No claims, permission lists or tokens.
+- `GET/POST /api/iam/users/` — users, groups, permissions and `set-password`.
+- `GET/POST /api/iam/oidc-identities/` — list and provision technical OIDC identities for ACLs, superusers only.
+- `GET/POST /api/iam/groups/` — groups, roles and permissions.
+- `GET /api/iam/permissions/` — Django permission catalog.
+- `GET /iam/manage/` — IAM administration console.
+
+## Client SDKs for tools and applications
+
+Run examples from `components/IoARRHost`. `YOUR_TOKEN` is a placeholder. Use local credentials and keep them out of Git.
+
+### R · [`sdk/r/ioarrhostR`](sdk/r/ioarrhostR/)
+
 - `ioarrhost_client(base_url, token)`
 - `create_tool(...)`, `update_tool(...)`, `list_tools(...)`
 - `create_application(...)`, `update_application(...)`, `list_applications(...)`
-
-Exemple rapide :
 
 ```r
 # install.packages(c("httr2", "jsonlite"))
@@ -127,7 +116,7 @@ create_tool(
   client,
   name = "Backoffice",
   slug = "backoffice",
-  description = "Outil d'administration",
+  description = "Administration",
   module_ids = c(1, 2),
   enabled = TRUE
 )
@@ -136,17 +125,13 @@ create_application(
   client,
   name = "Storefront",
   slug = "storefront",
-  description = "Application e-commerce",
+  description = "E-commerce",
   module_ids = c(1),
   enabled = TRUE
 )
 ```
 
-### SDK Python (tools et applications)
-
-Le SDK Python est disponible dans `sdk/python`.
-
-Exemple rapide :
+### Python · [`sdk/python`](sdk/python/)
 
 ```python
 from ioarrhost_sdk import IoARRHostClient
@@ -156,7 +141,7 @@ client = IoARRHostClient("http://localhost:8000", token="YOUR_TOKEN")
 client.create_tool(
     name="Backoffice",
     slug="backoffice",
-    description="Outil d'administration",
+    description="Administration",
     module_ids=[1, 2],
     enabled=True,
 )
@@ -164,17 +149,13 @@ client.create_tool(
 client.create_application(
     name="Storefront",
     slug="storefront",
-    description="Application e-commerce",
+    description="E-commerce",
     module_ids=[1],
     enabled=True,
 )
 ```
 
-### SDK Rust (tools et applications)
-
-Le SDK Rust est disponible dans `sdk/rust/ioarrhost-sdk`.
-
-Exemple rapide :
+### Rust · [`sdk/rust/ioarrhost-sdk`](sdk/rust/ioarrhost-sdk/)
 
 ```rust
 use ioarrhost_sdk::IoARRHostClient;
@@ -182,17 +163,13 @@ use ioarrhost_sdk::IoARRHostClient;
 fn demo() -> Result<(), reqwest::Error> {
     let client = IoARRHostClient::new("http://localhost:8000", Some("YOUR_TOKEN".to_string()));
 
-    client.create_tool("Backoffice", "backoffice", "Outil d'administration", vec![1, 2], true)?;
-    client.create_application("Storefront", "storefront", "Application e-commerce", vec![1], true)?;
+    client.create_tool("Backoffice", "backoffice", "Administration", vec![1, 2], true)?;
+    client.create_application("Storefront", "storefront", "E-commerce", vec![1], true)?;
     Ok(())
 }
 ```
 
-### SDK Go (tools et applications)
-
-Le SDK Go est disponible dans `sdk/go/ioarrhost-sdk`.
-
-Exemple rapide :
+### Go · [`sdk/go/ioarrhost-sdk`](sdk/go/ioarrhost-sdk/)
 
 ```go
 package main
@@ -205,7 +182,7 @@ import (
 
 func main() {
     client := ioarrhostsdk.NewClient("http://localhost:8000", "YOUR_TOKEN")
-    resp, err := client.CreateTool("Backoffice", "backoffice", "Outil d'administration", []int{1, 2}, true)
+    resp, err := client.CreateTool("Backoffice", "backoffice", "Administration", []int{1, 2}, true)
     if err != nil {
         panic(err)
     }
@@ -213,122 +190,99 @@ func main() {
 }
 ```
 
-### SDK Julia (tools et applications)
-
-Le SDK Julia est disponible dans `sdk/julia/IoARRHostSDK.jl`.
-
-Exemple rapide :
+### Julia · [`sdk/julia/IoARRHostSDK.jl`](sdk/julia/IoARRHostSDK.jl/)
 
 ```julia
 using IoARRHostSDK
 
 client = IoARRHostClient("http://localhost:8000"; token="YOUR_TOKEN")
-create_tool(client; name="Backoffice", slug="backoffice", description="Outil d'administration", module_ids=[1, 2], enabled=true)
+create_tool(client; name="Backoffice", slug="backoffice", description="Administration", module_ids=[1, 2], enabled=true)
 ```
 
-### SDK Java (tools et applications)
-
-Le SDK Java est disponible dans `sdk/java/ioarrhost-sdk`.
-
-Exemple rapide :
+### Java · [`sdk/java/ioarrhost-sdk`](sdk/java/ioarrhost-sdk/)
 
 ```java
 import io.ioarrhost.sdk.IoARRHostClient;
 import java.util.List;
 
 IoARRHostClient client = new IoARRHostClient("http://localhost:8000", "YOUR_TOKEN");
-String response = client.createTool("Backoffice", "backoffice", "Outil d'administration", List.of(1, 2), true);
+String response = client.createTool("Backoffice", "backoffice", "Administration", List.of(1, 2), true);
 System.out.println(response);
 ```
 
-### Manifests d’intégration hosting/gateway
+## Hosting and gateway manifests
 
-- Les manifests d’intégration sont lus depuis:
-  - `manifests/modules/*.json`
-  - `manifests/tools/*.json`
-  - `manifests/applications/*.json`
-  - `manifests/repositories/*.json`
-- Champs attendus pour les modules: `name`, `slug`, `image`, `branch` (optionnel), `repository_owner` (optionnel), `repository_name` (optionnel), `source_path` (optionnel), `deployment_target` (optionnel), `public_path` (optionnel), `upstream_host` (optionnel), `upstream_port` (optionnel), `healthcheck_path` (optionnel), `contract_topics` (optionnel), `production_ready` (optionnel), `enabled` (optionnel).
-- Champs attendus pour les tools/applications: `name`, `slug`, `description` (optionnel), `enabled` (optionnel), `module_slugs` (optionnel), `version` (optionnel, semver), `version_notes` (optionnel).
-- Champs attendus pour les repositories: `repository_full_name`, `source_dependency` (`type`, `repository_full_name`, `versioning`, `version`, `ref`, `commit_sha`), `allowed_events`, `path_mappings` (`prefix`, `module_slug`) et `route_defaults` (`module_slug`, `public_path`, `upstream_host`, `upstream_port`).
-- L’auto découverte crée/met à jour automatiquement les objets `Module`, `Tool` et `HostedApplication`, synchronise leurs liens modules, et enregistre une version immuable quand `version` est fourni. La révision d'une application n'avance que si ses métadonnées, ses liens modules ou sa version courante changent effectivement. Rejouer le même contenu est sans effet ; réutiliser le même numéro avec des notes différentes fait échouer et annule l’auto découverte.
-- Les manifests repositories pilotent le mapping webhook GitHub -> modules et les routes APISIX par défaut; ils ne créent pas d'objets en base.
-- Tout `source_path` rattaché à `Smartappli/IoARR` doit être couvert par un `path_mappings` du manifest repository correspondant.
+| Source | Required | Optional |
+| --- | --- | --- |
+| `manifests/modules/*.json` | `name`, `slug`, `image` | `branch`, `repository_owner`, `repository_name`, `source_path`, `deployment_target`, `public_path`, `upstream_host`, `upstream_port`, `healthcheck_path`, `contract_topics`, `production_ready`, `enabled` |
+| `manifests/tools/*.json`, `manifests/applications/*.json` | `name`, `slug` | `description`, `enabled`, `module_slugs`, `version` (SemVer), `version_notes` |
 
-### Internationalisation de l’interface
+Repository manifests ([`manifests/repositories/*.json`](manifests/repositories/))
 
-- L’interface `/hosting/manage/` est traduisible et propose un sélecteur de langue.
-- Langues officielles FAO supportées : **arabe, chinois (simplifié), anglais, français, russe, espagnol**.
-- Fichiers de traduction : `locale/<lang>/LC_MESSAGES/django.po`.
+- `repository_full_name`, `allowed_events`
+- `source_dependency` (`type`, `repository_full_name`, `versioning`, `version`, `ref`, `commit_sha`)
+- `path_mappings` (`prefix`, `module_slug`)
+- `route_defaults` (`module_slug`, `public_path`, `upstream_host`, `upstream_port`)
 
-### Gestion des versions tools/apps
+Discovery creates or updates `Module`, `Tool` and `HostedApplication`, synchronizes links and records an immutable release when `version` is present. Application revisions advance only when metadata, links or the current release change. Replaying identical content does nothing. Reusing a version with different notes rolls back discovery.
 
-- Chaque `Tool` et `HostedApplication` expose:
-  - `current_version` (dernière métadonnée publiée),
-  - `released_at` (date de publication),
-  - un historique de versions (`versions`).
-- Endpoints de versionning:
-  - `GET /api/hosting/tools/{id}/versions/`
-  - `POST /api/hosting/tools/{id}/versions/` avec `{ "version": "1.2.3", "notes": "...", "source": "manual" }`
-  - `GET /api/hosting/applications/{id}/versions/`
-  - `POST /api/hosting/applications/{id}/versions/` avec l'ETag fort de la
-    `HostedApplication` courante dans `If-Match`
-- `current_version` et `released_at` sont en lecture seule dans les CRUD tools/applications ; seule l'action de publication peut les avancer.
-- Une première publication crée la version et renvoie `201`. Un rejeu avec exactement les mêmes `notes` et `source` renvoie l'objet existant avec `200`, sans modifier les dates ni produire un nouvel événement. Le même numéro avec des métadonnées différentes renvoie `409` (`code=version_conflict`) et ne modifie rien.
-- La création de l'historique, le snapshot runtime protégé par digest, la mise à jour du pointeur de catalogue et l'incrément de `HostedApplication.revision` sont atomiques. Pour les applications, le contrôle `If-Match` est effectué sous le même verrou de ligne : l'absence renvoie `428`, un ETag mal formé `400`, et une révision périmée `412` avec l'ETag courant. Une publication réellement nouvelle avance la révision ; son rejeu exact avec la révision courante ne l'avance pas et ne ramène jamais le pointeur du catalogue vers une ancienne version. Toute réponse de succès porte l'ETag de révision courant. La publication ne déclenche aucun déploiement ; elle rend seulement la version éligible si toutes ses images et tous ses profils sont déployables.
-- Filtre de liste disponible: `?current_version=<semver>`.
+Repository manifests map GitHub webhooks to modules and define default APISIX routes without creating database records. Each `source_path` in `Smartappli/IoARR` needs a matching entry in `path_mappings`.
 
-### Gestion runtime Kubernetes
+### Management interface languages
 
-Le runtime est désactivé par défaut et échoue explicitement avec `503` tant que
-`IOARRHOST_RUNTIME_ENABLED=true` n'est pas configuré. Le serveur web ne reçoit jamais
-d'identifiants Kubernetes. Il valide les profils, écrit une opération durable en base,
-puis un processus séparé la loue et appelle le runtime-controller interne via TLS et
-Bearer :
+`/hosting/manage/` — The language selector supports Arabic, simplified Chinese, English, French, Russian and Spanish.
+
+[`locale/<lang>/LC_MESSAGES/django.po`](locale/)
+
+## Tool and application releases
+
+`Tool` / `HostedApplication` — current release (`current_version`), publication date (`released_at`), history (`versions`). Filter — `?current_version=<semver>`.
+
+- `GET /api/hosting/tools/{id}/versions/`
+- `POST /api/hosting/tools/{id}/versions/` — `{ "version": "1.2.3", "notes": "...", "source": "manual" }`
+- `GET /api/hosting/applications/{id}/versions/`
+- `POST /api/hosting/applications/{id}/versions/` — `If-Match` (current strong application ETag).
+
+| HTTP | Publication result |
+| --- | --- |
+| `201` | New release. Only publishing can advance the two read-only catalog fields. |
+| `200` | Same number, `notes` and `source`. Return the existing release without changing dates, advancing the revision, emitting an event or reverting the catalog pointer. |
+| `409` · `code=version_conflict` | Different metadata for the same number. No changes. |
+
+Recording history, freezing the runtime snapshot by digest, updating the catalog pointer and incrementing `HostedApplication.revision` are atomic. The same row lock protects `If-Match`. Successful responses include the current ETag, even for an exact retry with the current revision. A release only becomes eligible for deployment if all images and profiles qualify.
+
+## Kubernetes runtime
+
+The runtime returns `503` until `IOARRHOST_RUNTIME_ENABLED=true`. The web server validates profiles and stores durable operations without Kubernetes credentials. A separate worker leases a queued operation and calls the internal controller over TLS with a bearer token. Run continuously or once.
 
 ```bash
 python manage.py process_runtime_operations
 python manage.py process_runtime_operations --once
 ```
 
-Le worker expose, sur une interface dédiée, `/health/live`, `/health/ready` et `/metrics`.
-La readiness exige une boucle de traitement récente et un accès à la base qui porte la file
-durable. Après deux fois le délai de heartbeat, la liveness échoue aussi afin que Kubernetes
-redémarre une boucle réellement figée sans réagir à un seul appel contrôleur lent mais borné.
-Les métriques publient uniquement des agrégats à cardinalité bornée : profondeur et âge
-de file par statut, types d'opération, leases expirés et échecs contrôleur actifs. Aucun identifiant
-d'application, de déploiement ou d'idempotence n'est utilisé comme label. Le contrôleur expose
-également `/metrics` sur son listener TLS ; ce endpoint vérifie l'accès Kubernetes et reste limité
-au scraper Prometheus par NetworkPolicy.
+| Worker endpoint | Check |
+| --- | --- |
+| `/health/ready` | Recent processing loop and access to the queue database |
+| `/health/live` | Fail after two heartbeat timeouts so Kubernetes can restart a stalled worker |
+| `/metrics` | Queue depth and age by state, operation types, expired leases and active controller failures |
 
-Chaque mutation exige une `Idempotency-Key` de 8 à 128 caractères sûrs. Les créations
-utilisent l'ETag de la `HostedApplication`; les configurations, actions, demandes de
-logs et suppressions utilisent celui du déploiement. Une réponse `202` signifie
-uniquement « mise en file » : l'état final est donné par la ressource opération.
+The worker uses a dedicated listener. Metric labels exclude application, deployment and idempotency IDs. The controller also exposes `/metrics` over TLS to check Kubernetes access. NetworkPolicy allows only the Prometheus scraper.
 
-Une version est déployable seulement si chaque module capturé lors de sa publication :
+### Operation lifecycle
 
-- cible Kubernetes, est activé et possède un slug compatible avec un composant runtime ;
-- référence une image immuable `repository@sha256:<64 hex>` autorisée par la politique
-  de l'environnement ;
-- possède un profil runtime activé, vérifié et dont le digest correspond exactement à
-  la spécification (port, probe, ressources, clés de configuration et règles réseau).
+Each mutation requires an `Idempotency-Key` of 8 to 128 safe characters. Use the `HostedApplication` ETag for creation and the deployment ETag for configuration, actions, log requests and deletion. `202` means queued. Read the operation for the final outcome.
 
-Les valeurs sensibles ne sont jamais acceptées dans `configuration`. `secret_refs`
-contient seulement des noms logiques canoniques présents dans
-`RuntimeEnvironment.policy.allowed_secret_refs`, puis résolus côté contrôleur. Les snapshots
-de logs sont limités par l'environnement, conservés cinq minutes dans le cache puis
-supprimés; leur réponse utilise `Cache-Control: private, no-store`. Les domaines
-personnalisés ne sont pas exposés tant que DNS, certificats et callback OIDC ne disposent
-pas d'un contrat transactionnel commun.
+Every module captured at publication must meet these conditions.
 
-Après un undeploy terminal, le contrôleur supprime aussi son ConfigMap d'état, une fois
-les Deployments, Services, HPAs et ConfigMaps de composants effectivement absents. Un
-DELETE rejoué sans état reconstruit uniquement l'état transitoire nécessaire au nettoyage,
-puis le retire. Les anciens tombstones `phase=deleted` sont récupérés à l'admission d'un
-nouveau déploiement afin de ne pas épuiser le quota du namespace.
+1. Enabled, Kubernetes target and runtime-compatible slug.
+2. Immutable image allowed by environment policy (`repository@sha256:<64 hex>`).
+3. Enabled, verified profile whose digest matches the exact port, probe, resources, configuration keys and network rules.
 
-Variables principales :
+The environment limits each log snapshot. The cache deletes it after five minutes. Responses carry `Cache-Control: private, no-store`. Custom domains require a common transaction for DNS, certificates and OIDC callbacks. The controller rejects domains and FQDN entries in `network_egress` until network enforcement is available.
+
+After removal, the controller deletes its state ConfigMap once all component Deployments, Services, HPAs and ConfigMaps are gone. Retrying `DELETE` without state recreates only temporary cleanup state. Admission of new deployments reclaims old `phase=deleted` records to protect namespace quotas.
+
+### Controller and worker settings
 
 ```bash
 IOARRHOST_RUNTIME_ENABLED=true
@@ -341,31 +295,20 @@ IOARRHOST_RUNTIME_WORKER_METRICS_PORT=9102
 IOARRHOST_RUNTIME_WORKER_HEARTBEAT_TIMEOUT_SECONDS=90
 ```
 
-En production, le web partage uniquement le drapeau d'activation avec le worker. Le
-token du contrôleur et le bundle CA sont montés dans le worker, tandis que les droits
-Kubernetes restent exclusivement attachés au pod runtime-controller dans le namespace
-applicatif isolé.
+In production, only the enable flag is shared with the web server. The worker mounts the controller token and CA bundle. Only the controller pod holds Kubernetes permissions in the isolated application namespace.
 
-Les mutations `deploy`, `action` et `undeploy` sont sérialisées par déploiement avec
-un `Lease` Kubernetes. Le contrôleur renouvelle le verrou pendant toute la mutation,
-ne reprend un verrou abandonné qu'après son expiration et le libère avec des
-préconditions Kubernetes. `RUNTIME_CONTROLLER_LEASE_DURATION_SECONDS` vaut 30 par
-défaut et `RUNTIME_CONTROLLER_LEASE_ACQUIRE_TIMEOUT_SECONDS` borne l'attente à 10
-secondes; une contention plus longue retourne `429 runtime_busy` pour être retentée
-par le worker. Les lectures d'état et de logs restent hors verrou.
+A Kubernetes `Lease` serializes `deploy`, `action` and `undeploy` for each deployment. The controller renews the lease during changes, takes over an abandoned lock only after expiration and releases it with Kubernetes preconditions. Status and log reads need no lock.
 
-Les `secret_refs` restent des noms logiques : le contrôleur les résout sous la forme
-`<RUNTIME_CONTROLLER_SECRET_NAME_PREFIX>-<nom-logique>`. Il n'a aucun droit de lecture
-sur les Secrets. Il exige avant mutation une entrée correspondante dans le ConfigMap
-opérateur `ioarrhost-runtime-secret-catalog`, placé dans un autre namespace et lisible
-en `get` seulement. Chaque entrée JSON fixe le nom résolu et les clés d'environnement
-autorisées, sans contenir de valeur secrète. Le catalogue vide et toute entrée absente
-ou incohérente échouent fermé. Kubernetes signale ensuite un Secret réel absent ou
-une clé manquante dans l'état du rollout, sans que IoARRHost lise ou retourne sa valeur.
+- `RUNTIME_CONTROLLER_LEASE_DURATION_SECONDS` — 30 s
+- `RUNTIME_CONTROLLER_LEASE_ACQUIRE_TIMEOUT_SECONDS` — 10 s → `429 runtime_busy` (worker retries)
 
-L'opérateur maintient le catalogue et l'allowlist de l'environnement avec exactement
-les mêmes noms logiques. Après avoir provisionné les Secrets réels et remplacé le
-catalogue immuable selon la procédure de production, il synchronise l'allowlist par :
+### Secret references
+
+Sensitive values are forbidden in `configuration`. Only canonical names from `RuntimeEnvironment.policy.allowed_secret_refs` may appear in `secret_refs`. The controller resolves each as `<RUNTIME_CONTROLLER_SECRET_NAME_PREFIX>-<name>`. Never include `ioarrapp-` in a reference.
+
+The controller cannot read Secrets. It can only `get` the operator ConfigMap `ioarrhost-runtime-secret-catalog` in a separate namespace. Before a change, each JSON entry must specify the resolved name and allowed environment keys without secret values. An empty catalog, missing entry or mismatch blocks the change. Kubernetes reports missing Secrets or keys during rollout without exposing values.
+
+Provision the actual Secrets, replace the immutable catalog and synchronize the same logical names with the environment.
 
 ```bash
 python manage.py provision_runtime_environment \
@@ -373,175 +316,164 @@ python manage.py provision_runtime_environment \
   --allowed-secret-ref shared-api
 ```
 
-Sans option, la commande crée une allowlist vide lors du premier provisioning mais
-conserve celle d'un environnement existant lors des releases suivantes. Les options
-`--allowed-secret-ref` la remplacent entièrement; `--clear-allowed-secret-refs` est la
-seule suppression explicite. Une référence ne doit jamais inclure le préfixe `ioarrapp-`.
+- No options — start with an empty list or keep the existing list.
+- `--allowed-secret-ref` — replace the whole list.
+- `--clear-allowed-secret-refs` — explicitly clear the list.
 
-Le runtime-controller rejette les domaines et tout `network_egress` FQDN tant qu'un
-mécanisme d'application réseau ne les garantit pas. Il ne les ignore jamais
-silencieusement.
+## Manage tools and applications
 
-### Gestion complète des tools/apps
+### Module filters
 
-- Filtres disponibles sur les listes modules:
-  - `?enabled=true|false`
-  - `?repository=Smartappli/IoARR` ou `?repository=IoARR`
-  - `?repository_owner=Smartappli`
-  - `?repository_name=IoARR`
-  - `?deployment_target=compose|kubernetes|swarm|external`
-  - `?has_public_route=true|false`
-- Filtres disponibles sur les listes tools/applications:
-  - `?enabled=true|false`
-  - `?module_slug=<slug>`
-  - `?search=<texte>` (nom, slug, description, slug module)
-- Actions dédiées:
-  - `POST /api/hosting/tools/{id}/attach-module/` avec `{ "module_id": <id> }`
-  - `POST /api/hosting/tools/{id}/detach-module/` avec `{ "module_id": <id> }`
-  - `GET /api/hosting/tools/{id}/modules/`
-  - `POST /api/hosting/applications/{id}/attach-module/` avec `{ "module_id": <id> }`
-  - `POST /api/hosting/applications/{id}/detach-module/` avec `{ "module_id": <id> }`
-  - `GET /api/hosting/applications/{id}/modules/`
+- `?enabled=true|false`
+- `?repository=Smartappli/IoARR` · `?repository=IoARR`
+- `?repository_owner=Smartappli` · `?repository_name=IoARR`
+- `?deployment_target=compose|kubernetes|swarm|external`
+- `?has_public_route=true|false`
 
-Chaque `HostedApplication` expose une `revision` positive en lecture seule. Une réponse
-de détail porte l'ETag fort correspondant (`"3"`). Les `PATCH`/`PUT`/`DELETE`, la publication
-de version et les actions `attach-module`/`detach-module` exigent exactement cet ETag dans `If-Match` : l'absence
-renvoie `428`, un ETag mal formé `400`, et une révision périmée `412` avec l'ETag
-courant. Une modification acceptée avance la révision et, lorsque Core NATS est activé,
-tente d'émettre une notification best-effort ;
-réattacher ou détacher une relation déjà dans l'état demandé reste sans effet.
+### Tool and application filters
 
-## Démarrage local
+- `?enabled=true|false`
+- `?module_slug=<slug>`
+- `?search=<text>` — name, slug, description, module slug
 
-1. Copier les variables d’environnement :
-   ```bash
-   cp .env.example .env
-   ```
-2. Lancer la stack :
-   ```bash
-   docker compose up
-   ```
-3. API servie en ASGI par Granian sur `http://localhost:8000`.
-   - le conteneur applique `migrate` + `collectstatic` au démarrage ;
-   - la base SQLite est persistée à l'emplacement défini par
-     `IOARRHOST_DB_PATH` (`/data/db.sqlite3` dans l'image) ;
-   - `valkey` est démarré avec healthcheck + volume persistant ;
-   - APISIX attend que l’API Django soit healthy avant exposition.
+### Module links
 
-## Sécurité et production
+- `POST /api/hosting/tools/{id}/attach-module/` → `{ "module_id": <id> }`
+- `POST /api/hosting/tools/{id}/detach-module/` → `{ "module_id": <id> }`
+- `GET /api/hosting/tools/{id}/modules/`
+- `POST /api/hosting/applications/{id}/attach-module/` → `{ "module_id": <id> }`
+- `POST /api/hosting/applications/{id}/detach-module/` → `{ "module_id": <id> }`
+- `GET /api/hosting/applications/{id}/modules/`
 
-- Remplacer toutes les valeurs `replace-me` / placeholders.
-- Définir `DJANGO_ALLOWED_HOSTS`; en production, la configuration refuse de démarrer si cette variable est vide ou contient `*`.
-- Pour les comptes de service, définir `IOARRHOST_API_TOKENS` en lecture et `IOARRHOST_ADMIN_API_TOKENS` pour les opérations d'administration.
-- Pour les opérateurs derrière l'edge OIDC, configurer `IOARRHOST_OIDC_INTROSPECTION_URL`, `IOARRHOST_OIDC_ISSUER`, `IOARRHOST_OIDC_AUDIENCE`, les identifiants confidentiels du client et les groupes `IOARRHOST_OIDC_READ_GROUPS` / `IOARRHOST_OIDC_ADMIN_GROUPS`. Les groupes sont lus uniquement dans le claim top-level nommé par `IOARRHOST_OIDC_GROUPS_CLAIM` (défaut : `groups`) ; `scope`/`scp`, `roles` et `realm_access.roles` ne donnent jamais de privilège. L'introspection valide l'activité, l'émetteur, l'audience et l'appartenance au groupe avant de construire l'identité authentifiée de la requête. Le provisionnement persistant d'une ACL directe est une opération d'administration distincte, décrite ci-dessous.
-- Restreindre l'exposition réseau et exposer uniquement APISIX en edge.
-- Définir en production `APISIX_ROUTE_ALLOWED_UPSTREAM_HOSTS` et/ou
-  `APISIX_ROUTE_ALLOWED_UPSTREAM_SUFFIXES`, `APISIX_ROUTE_ALLOWED_UPSTREAM_PORTS` et
-  `APISIX_ROUTE_ALLOWED_UPSTREAMS`. Ce dernier contient les couples exacts
-  `host:port` et empêche qu'une combinaison croisée des deux premières listes soit
-  autorisée. Une destination doit être un nom DNS strict
-  (jamais une IP, `localhost` ou une chaîne contenant des métacaractères), respecter
-  une frontière DNS de l'allowlist et utiliser un port autorisé. Sans politique
-  explicite, la publication dynamique échoue fermée en production. En développement
-  seulement, l'allowlist est dérivée des destinations du manifest et de
-  `APISIX_UPSTREAM_HOST` afin de préserver le contrat Compose. Des préfixes réservés
-  supplémentaires peuvent être ajoutés avec `APISIX_ROUTE_RESERVED_PATH_PREFIXES` ;
-  les préfixes système intégrés restent toujours actifs.
-- Protéger le webhook GitHub avec `GITHUB_WEBHOOK_SECRET`.
-- Configurer GitHub pour transmettre `X-GitHub-Delivery` : IoARRHost déduplique les livraisons signées pendant 24 h afin d'éviter les publications de route rejouées.
-- Restreindre les webhooks acceptés avec `GITHUB_ALLOWED_REPOSITORIES=Smartappli/IoARR`.
-- La production refuse SQLite et exige PostgreSQL avec `IOARRHOST_DATABASE_SSLMODE=verify-full` et une autorité de certification explicite via `IOARRHOST_DATABASE_SSLROOTCERT`.
-- La production refuse `redis://` et exige que `VALKEY_URL` utilise `rediss://`. Le profil Compose
-  local conserve `redis://valkey:6379/1` uniquement pour le développement isolé.
-- Sessions en backend `cached_db` (persistance DB + cache Valkey pour performance).
-- L'image de production installe `requirements.lock` avec `--require-hashes` ; régénérer ce
-  fichier depuis `uv.lock` avec `uv export --frozen --no-dev --no-emit-project --format
-  requirements.txt --output-file requirements.lock` après toute mise à jour volontaire.
+Each `HostedApplication` has a positive read-only `revision` and a strong ETag such as `"3"` on detail responses. Send that exact value in `If-Match` for changes, publication and module links. Actual changes increment the revision and attempt a Core NATS notification when enabled. Repeating an existing attachment or detachment has no effect.
 
-La dépublication n'est volontairement pas exposée tant qu'un endpoint opérateur ne
-peut pas associer le `DELETE` APISIX à une autorisation, une précondition et un
-événement d'audit persisté. Un `DELETE` ou une désactivation de `Module` ne retire
-donc jamais une route. L'API bloque ces mutations pour tout module routable plutôt que
-de laisser une route orpheline. Supprimer directement une route via l'API admin APISIX
-contournerait ces garanties et reste une opération de runbook externe ; après ce
-retrait externe, le catalogue ne dispose encore d'aucune preuve persistée permettant
-de débloquer automatiquement la mutation.
+`PATCH` · `PUT` · `DELETE` · `attach-module` · `detach-module` · publication
 
-## Runtime ASGI
+- `428` — missing header
+- `400` — weak or malformed ETag
+- `412` — stale revision, current ETag returned
 
-- Entrée applicative: `ioarrhost.asgi:application`.
-- Serveur applicatif: `granian --interface asgi ioarrhost.asgi:application`.
-- Le projet est **ASGI-only** et ne contient pas d’entrée WSGI.
+## Local startup
 
-## Cache et sessions
+From `components/IoARRHost`, copy the template if needed, replace the placeholders and start Compose.
 
-- `SESSION_ENGINE=django.contrib.sessions.backends.cached_db` : sessions persistées en base Django.
-- `CACHES["default"]` pointe vers Valkey via `VALKEY_URL` (`redis://valkey:6379/1` en local,
-  `rediss://<hôte>:6380/1` obligatoire avec les settings de production).
-- `ServeStatic` est activé dans le middleware Django et via le storage `CompressedManifestStaticFilesStorage` pour servir les assets statiques en ASGI.
+```bash
+test -f .env || cp .env.example .env
+```
 
-## Messaging interne (NATS)
+```bash
+docker compose up
+```
 
-- Un bus d'événements NATS est disponible pour la communication inter-modules/services.
-- Variables d'environnement :
-  - `NATS_URL` (défaut `nats://nats:4222`)
-  - `NATS_STREAM` (défaut `ioarrhost`)
-  - `NATS_SUBJECT_PREFIX` (défaut `ioarrhost`)
-  - `NATS_ENABLED` (`true|false`, défaut `false`)
-- Examples de sujets publiés :
-  - `ioarrhost.hosting.module.created`
-  - `ioarrhost.hosting.tool.version-released`
-  - `ioarrhost.gateway.route.publish.requested`
-- Worker de consommation (MVP) : `python -m apps.common.events.worker`.
+- Granian ASGI — [http://localhost:8000](http://localhost:8000). Startup runs `migrate` + `collectstatic`.
+- SQLite — `IOARRHOST_DB_PATH` (`/data/db.sqlite3`).
+- `valkey` — health check and persistent volume.
+- APISIX waits for a healthy Django API before exposing routes.
 
-## GitHub Workflows
+## Security and production
 
-- `CI Django IoARRHost` (`.github/workflows/ci.yml`) : exécute une matrice multi-plateforme (Linux/macOS/Windows) et multi-versions Python (3.12 à 3.14). Le projet cible Python >=3.12 : les jobs 3.12/3.13/3.14 installent d'abord `requirements.txt` puis le package (`uv pip install --system -r requirements.txt` puis `uv pip install --system -e .`), vérifient les migrations, exécutent les tests unitaires sous couverture (`uv run coverage run --source=apps,ioarrhost,sdk manage.py test tests --verbosity 2`), exportent `coverage.xml` et lancent le contrôle de compilation.
-- `SonarCloud` (`.github/workflows/sonarcloud.yml`) : exécute les tests avec couverture sur Ubuntu + Python 3.12 puis lance l'analyse SonarCloud (`SonarSource/sonarqube-scan-action@v6`) à partir du fichier `sonar-project.properties`.
-- `Validate APISIX Routes` (`.github/workflows/apisix-routes-validate.yml`) : valide la syntaxe JSON des routes APISIX et vérifie la présence des routes coeur, IoARRIoT et IoARRData attendues.
-- `Validate Hosting Manifests` (`.github/workflows/hosting-manifests-validate.yml`) : valide la cohérence des manifests modules/tools/applications/repositories, des routes APISIX, du scan Renovate des images, et applique en mode strict la politique de tags Docker pour les modules `production_ready=true`.
-- `Pre-commit` (`.github/workflows/pre-commit.yml`) : installe `pre-commit` via `uv` puis exécute `uv run pre-commit run --all-files --show-diff-on-failure` (incluant Ruff en mode `--select ALL` et `ruff-format`).
+- Replace all placeholders including `replace-me`. Expose only APISIX at the edge.
+- `DJANGO_ALLOWED_HOSTS` — empty values and `*` prevent startup.
+- `IOARRHOST_API_TOKENS` — service account reads. `IOARRHOST_ADMIN_API_TOKENS` — administration.
+- OIDC — `IOARRHOST_OIDC_INTROSPECTION_URL`, `IOARRHOST_OIDC_ISSUER`, `IOARRHOST_OIDC_AUDIENCE`, `IOARRHOST_OIDC_READ_GROUPS`, `IOARRHOST_OIDC_ADMIN_GROUPS` and confidential client credentials.
 
-## Dependency Automation
+Introspection checks token activity, issuer, audience and membership before authenticating a request. Only the top-level claim named by `IOARRHOST_OIDC_GROUPS_CLAIM` (default `groups`) grants group access. The following claims never grant privileges. Direct, persistent ACLs require separate provisioning.
 
-- `Dependabot` est configuré via `.github/dependabot.yml` pour surveiller chaque semaine les dépendances Python, Rust, Go, Docker Compose et GitHub Actions. Les updates runtime (`pip` racine, Compose, GitHub Actions) portent le label `runtime-risk`.
-- `Renovate` est conservé pour les manifests non standard `manifests/modules/*.json`, avec scan regex des images Docker, labels séparés pour `smartappli-ghcr` et `public-image`, et approbation obligatoire des majors via Dependency Dashboard.
-- Les manifests repositories épinglent aussi les dépendances source Smartappli: IoARRIoT via tag GitHub, IoARRData via commit SHA tant qu'aucun tag n'est publié.
-- Le workflow Renovate utilise `secrets.RENOVATE_TOKEN` si disponible, puis le token GitHub du workflow en repli. Un token dédié reste recommandé pour éviter les limites de permissions et de déclenchement.
-- Les tags Docker `latest`, implicites ou `local-placeholder` doivent rester associés à `production_ready=false`; les modules prêts production doivent utiliser un tag explicite ou un digest.
+`scope` · `scp` · `roles` · `realm_access.roles`
 
-## Visibilité des datasets dans le catalogue
+### APISIX
 
-- Le dashboard `/hosting/manage/` est protégé (utilisateur connecté requis).
-- Les datasets affichés sont filtrés pour l'utilisateur connecté :
-  - accès direct (`dataset.users`)
-  - accès via groupes (`dataset.groups`)
-  - uniquement `enabled=true`.
-- Un superutilisateur voit tous les datasets actifs.
+- `APISIX_ROUTE_ALLOWED_UPSTREAM_HOSTS` and/or `APISIX_ROUTE_ALLOWED_UPSTREAM_SUFFIXES`
+- `APISIX_ROUTE_ALLOWED_UPSTREAM_PORTS`
+- `APISIX_ROUTE_ALLOWED_UPSTREAMS` — exact pairs `host:port`
 
-L'API `/api/hosting/datasets/` applique la même isolation aux utilisateurs non-staff.
-Elle accepte les filtres `enabled`, `module_slug`, `search` et `ordering`. Les filtres
-administratifs `user_id` et `group_id`, ainsi que les champs d'ACL `user_ids` et
-`group_ids`, sont réservés au staff. Les écritures nécessitent également un compte
-staff (ou un jeton d'administration équivalent).
+Require a DNS name on an allowed domain boundary, an allowed port and an explicit pair. This prevents mixing hosts and ports from different entries. IP addresses, `localhost` and metacharacters are rejected. No policy means no dynamic publication in production. Development derives defaults from manifests and `APISIX_UPSTREAM_HOST`. `APISIX_ROUTE_RESERVED_PATH_PREFIXES` extends the built-in reserved prefixes.
 
-Ces relations utilisateur/groupe sont uniquement des ACL de visibilité du catalogue
-IoARRHost. Elles n'accordent ni ne refusent l'accès data-plane aux événements GPS ou
-Sensor de IoARRData. Les listes d'événements sont protégées séparément par le groupe
-administrateur de IoARRData : cette frontière est commune au service et ne constitue
-pas une ACL par dataset, objet observé ou ligne d'événement.
+**`409` · `code=route_revocation_unavailable`**
 
-Une identité OIDC est reliée aux ACL directes par une clé locale stable dérivée de
-`issuer + sub`, jamais par le `preferred_username` mutable. Les noms du claim OIDC
-`groups` peuvent également correspondre à des groupes Django existants. Un jeton de
-service statique conserve son `username` technique ; sans identité ou groupe local
-correspondant, sa liste reste vide.
+IoARRHost treats every `Module` with a complete routing triple as potentially published. It blocks disabling, deleting, renaming or changing its path or upstream. Other metadata remain editable. Modules without a public route can be deleted. Removing a route externally cannot unlock this check. Route withdrawal needs an authorized APISIX `DELETE` with a precondition and a durable audit event. Direct Admin API changes bypass those safeguards and require a separate runbook.
 
-### Provisionner une ACL utilisateur OIDC stable
+### Webhooks, database and dependencies
 
-Après avoir appliqué les migrations (`python manage.py migrate`), un superutilisateur
-ou un jeton `IOARRHOST_ADMIN_API_TOKENS` peut appeler
-`POST /api/iam/oidc-identities/` avec un document sans secret :
+- GitHub — `GITHUB_WEBHOOK_SECRET`, `GITHUB_ALLOWED_REPOSITORIES=Smartappli/IoARR`, `X-GitHub-Delivery` (24-hour deduplication).
+- Production requires PostgreSQL and rejects SQLite — `IOARRHOST_DATABASE_SSLMODE=verify-full`, `IOARRHOST_DATABASE_SSLROOTCERT`.
+- The image installs `requirements.lock` with `--require-hashes`. After dependency updates export the file from `uv.lock`.
+
+```bash
+uv export --frozen --no-dev --no-emit-project --format requirements.txt --output-file requirements.lock
+```
+
+## ASGI, cache and sessions
+
+- ASGI only, no WSGI entry point — `ioarrhost.asgi:application`.
+- `granian --interface asgi ioarrhost.asgi:application`
+- `SESSION_ENGINE=django.contrib.sessions.backends.cached_db` — database persistence and Valkey cache.
+- `CACHES["default"]` → `VALKEY_URL`. Isolated development only — `redis://valkey:6379/1`. Production requires TLS (`rediss://<host>:6380/1`).
+- Static files — `ServeStatic` + `CompressedManifestStaticFilesStorage`.
+
+## Internal messaging (NATS)
+
+| Variable | Default |
+| --- | --- |
+| `NATS_URL` | `nats://nats:4222` |
+| `NATS_STREAM` | `ioarrhost` |
+| `NATS_SUBJECT_PREFIX` | `ioarrhost` |
+| `NATS_ENABLED` | `false` |
+
+Event subjects between services
+
+- `ioarrhost.hosting.module.created`
+- `ioarrhost.hosting.tool.version-released`
+- `ioarrhost.gateway.route.publish.requested`
+
+Consumer — `python -m apps.common.events.worker`.
+
+## GitHub workflows
+
+The monorepo runs [Component CI](../../.github/workflows/components.yml). The following definitions live in the component’s own `.github/workflows/` directory and describe its standalone checks.
+
+- [CI Django IoARRHost](.github/workflows/ci.yml) — Linux, macOS, Windows · Python 3.12–3.14 · migration checks, tests, coverage and compilation (`coverage.xml`).
+- [SonarCloud](.github/workflows/sonarcloud.yml) — Ubuntu, Python 3.14, `SonarSource/sonarqube-scan-action`, [`sonar-project.properties`](sonar-project.properties).
+- [Validate APISIX Routes](.github/workflows/apisix-routes-validate.yml) — validate JSON and check core routes plus IoARRIoT and IoARRData.
+- [Validate Hosting Manifests](.github/workflows/hosting-manifests-validate.yml) — cross-check manifests, APISIX routes, Renovate scans and strict image tags for `production_ready=true`.
+- [Pre-commit](.github/workflows/pre-commit.yml) — `uv run pre-commit run --all-files --show-diff-on-failure` (Ruff `--select ALL`, `ruff-format`).
+
+The following commands run on an isolated CI runner. The `--system` option installs packages in the runner’s Python environment.
+
+```bash
+uv pip install --system -r requirements.txt
+uv pip install --system -e .
+uv pip install --system coverage
+uv run python manage.py makemigrations --check --dry-run
+DJANGO_SETTINGS_MODULE=ioarrhost.settings.test uv run coverage run manage.py test tests --verbosity 2
+uv run coverage report --fail-under=80
+uv run coverage xml -o coverage.xml
+```
+
+### Dependency automation
+
+- [Dependabot](.github/dependabot.yml) — weekly (Python, Rust, Go, Docker Compose, GitHub Actions). `runtime-risk` — root pip, Compose and Actions.
+- [Renovate](.github/workflows/renovate.yml) — regular expressions scan Docker images in `manifests/modules/*.json` (`smartappli-ghcr`, `public-image`). Approve major versions in the Dependency Dashboard. Prefer `secrets.RENOVATE_TOKEN` over the fallback `github.token` for permissions and workflow triggers.
+- [`manifests/repositories/ioarr.json`](manifests/repositories/ioarr.json) — pins the source by Git commit SHA.
+- Implicit tags, `latest` and `local-placeholder` require `production_ready=false`. Use an explicit release tag or digest for production.
+
+## Dataset visibility
+
+Sign in to `/hosting/manage/`. Entries must be active (`enabled=true`) and assigned directly (`dataset.users`) or through a group (`dataset.groups`). Superusers see all active entries. The API applies the same restrictions to non-staff accounts. Staff can see all entries and edit the catalog.
+
+- Filters — `enabled`, `module_slug`, `search`, `ordering`.
+- Staff only — `user_id`, `group_id`, ACL `user_ids`, `group_ids`.
+- Writes require staff or an equivalent admin token.
+
+These lists only control catalog visibility. [IoARRData](../IoARRData/README.md) checks its own administrator group for GPS and Sensor events across the whole service, independently of datasets, observed objects and rows.
+
+### Provision a stable OIDC identity
+
+Direct ACL entries use a stable local key derived from `issuer + sub`. The mutable `preferred_username` is ignored. The `groups` claim can match existing Django groups. A static service token keeps its technical `username` and sees no entries without a matching identity or local group.
+
+After `python manage.py migrate`, a superuser or an admin token from `IOARRHOST_ADMIN_API_TOKENS` can send this request without secrets.
+
+`POST /api/iam/oidc-identities/`
 
 ```json
 {
@@ -552,58 +484,29 @@ ou un jeton `IOARRHOST_ADMIN_API_TOKENS` peut appeler
 }
 ```
 
-L'API exige que `issuer` soit exactement l'issuer runtime approuvé par
-`IOARRHOST_OIDC_ISSUER`, lui-même sous forme HTTPS canonique (schéma et hôte en
-minuscules, aucun identifiant dans l'URL, query, fragment, segment `.`/`..` ou port
-`443` explicite). Le provisionnement échoue fermé avec `400` si cette configuration
-est absente ou invalide, ou si l'issuer demandé est différent. Le `sub` doit être non
-vide et sans espaces périphériques. L'API calcule elle-même la clé opaque
-`oidc:<sha256(issuer + NUL + sub)>`, puis la lie à un `User` Django technique non-staff,
-non-superutilisateur et sans mot de passe utilisable. Le client ne transmet ni cette
-clé calculée, ni mot de passe, ni jeton OIDC ; tout champ non prévu est refusé.
+The `issuer` must exactly match `IOARRHOST_OIDC_ISSUER`. Use canonical HTTPS with lowercase scheme and host, no credentials, query, fragment, dot segments or explicit port 443. Missing, invalid or mismatched configuration returns `400`. Supply a nonempty subject with no surrounding whitespace.
 
-La première requête renvoie `201` avec `created=true`, `user_id` et `acl_username`.
-Une répétition pour la même paire renvoie `200` avec `created=false`; les seuls champs
-rafraîchissables sont `display_name` et `email`, signalés par `metadata_updated`. Une
-clé locale déjà occupée ou une liaison devenue incohérente renvoie un conflit `409`
-au lieu de rattacher silencieusement un compte existant. `GET` sur la même collection
-permet de retrouver les identités et leurs libellés humains, avec `Cache-Control:
-no-store`.
+The API computes `oidc:<sha256(issuer + NUL + sub)>` and links it to a technical Django `User` without staff rights, superuser status or a usable password. The API rejects extra fields, including the computed key, passwords and OIDC tokens.
 
-Le `user_id` retourné peut ensuite être ajouté à `user_ids` lors d'un `PATCH` du
-dataset, en fournissant l'ETag courant dans `If-Match`. La représentation existante de
-`GET /api/iam/users/` reste compatible et ajoute seulement un champ nullable
-`oidc_identity` (`display_name`, `email`, `issuer`, `subject`, `label`) pour que les
-interfaces d'administration n'affichent pas uniquement la clé opaque. Pour préserver
-la liaison, l'API User refuse avec `409` le changement de username ou de privilèges,
-l'ajout d'un mot de passe et la suppression d'un User technique OIDC.
+- `201` — `created=true`, `user_id`, `acl_username`.
+- `200` — `created=false`. Only `display_name` and `email` can change. Check `metadata_updated`.
+- `409` — occupied local key or inconsistent link.
+- `GET /api/iam/oidc-identities/` — identities and readable labels (`Cache-Control: no-store`).
 
-Le déprovisionnement passe exclusivement par
-`DELETE /api/iam/oidc-identities/{id}/` et n'accepte aucun corps de requête : le client
-ne renvoie donc jamais `issuer`, `subject`, mot de passe ou jeton pour choisir la cible.
-L'opération est réservée aux superutilisateurs. Elle verrouille l'identité et son
-`User`, puis refuse avec `409` tant que ce compte est encore présent dans une ACL
-directe de dataset, un groupe ou une permission utilisateur, ou si la liaison locale
-n'est plus conforme à la clé opaque passwordless et non privilégiée attendue. Sinon,
-l'identité et son compte technique sont supprimés dans une seule transaction et la
-réponse est `204`; une répétition sur le même identifiant renvoie `404`. Les réponses
-portent `Cache-Control: no-store`. Le mécanisme de notification best-effort
-`iam.oidc_acl_identity.deprovisioned` ne contient que les identifiants locaux, la clé
-ACL opaque et l'acteur, jamais le `subject` brut.
+Add the returned `user_id` to `user_ids` in a dataset `PATCH` using the current ETag in `If-Match`. `GET /api/iam/users/` includes a nullable `oidc_identity` with human-readable details. The user API returns `409` on attempts to change the username or privileges, set a password or delete this technical account.
 
-Chaque dataset expose `revision` et `updated_at`. Les réponses de détail portent un
-ETag fort (`"3"`) et tout `PATCH`/`PUT`/`DELETE` exige cette valeur dans `If-Match`.
-Pour la suppression, l'absence renvoie `428`, un ETag faible ou mal formé `400`, et une
-révision périmée `412` avec l'ETag et la révision courants ; seule la révision exacte
-est supprimée avec `204`. IoARRInterface affiche une confirmation puis envoie l'ETag
-fort de l'entrée chargée, afin qu'une vue opérateur obsolète ne puisse pas supprimer
-une version plus récente. Lorsque Core NATS est activé, les créations, modifications
-et suppressions tentent également d'émettre une notification best-effort
-`hosting.dataset.*` avec l'acteur et la révision.
+`oidc_identity` → `display_name`, `email`, `issuer`, `subject`, `label`.
 
-Ces notifications Core NATS ne constituent pas un journal d'audit durable : elles sont
-désactivées dans la baseline Kubernetes actuelle (`NATS_ENABLED=false`) et, même activées,
-ne reposent ni sur un outbox transactionnel ni sur un accusé durable. Elles servent à
-l'intégration en développement. Un GO production exige un journal d'audit persistant,
-corrélé à l'acteur et à la requête, avec preuve de reprise, conformément au contrat de
-préparation production racine.
+### Remove an OIDC identity
+
+`DELETE /api/iam/oidc-identities/{id}/` · `Cache-Control: no-store`
+
+Only superusers can call this endpoint. Send no request body. The API locks the identity and user. A direct dataset ACL, group, permission or invalid link to the expected passwordless, unprivileged account blocks removal with `409`. Otherwise it deletes both records atomically (`204`). Repeating the request returns `404`.
+
+`iam.oidc_acl_identity.deprovisioned` — local IDs, opaque ACL key and actor only. Never include the raw `subject`.
+
+### Dataset revisions and audit
+
+Dataset details include `revision`, `updated_at` and a strong ETag. Send it in `If-Match` for `PATCH`, `PUT` and `DELETE`. IoARRInterface asks for confirmation before deletion. Missing, invalid and stale tags return `428`, `400` and `412` respectively. A stale response includes the current ETag and revision. Only an exact match deletes the entry (`204`).
+
+With Core NATS enabled, creations, changes and deletions attempt to send `hosting.dataset.*` with actor and revision. The Kubernetes baseline sets `NATS_ENABLED=false`. These development notifications have no transactional outbox or durable acknowledgment. [Production readiness](../../docs/production-readiness.md) requires persistent audit records linked to the actor and request, with evidence of recovery.

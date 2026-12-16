@@ -1,34 +1,32 @@
-﻿# IoARRInterface
+# IoARRInterface
 
-IoARRInterface is the unified management console for the IoARR suite.
+**English** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Nederlands](README.nl.md) · [Español](README.es.md) · [Português](README.pt.md)
 
-It is designed as a modular control plane:
+[![Component CI](https://github.com/Smartappli/IoARR/actions/workflows/components.yml/badge.svg?branch=main)](https://github.com/Smartappli/IoARR/actions/workflows/components.yml) [![GitHub Pages](https://img.shields.io/badge/docs-IoARR-006451)](https://smartappli.github.io/IoARR/)
 
-- `IoARRHost` owns the application catalog, immutable version metadata, asynchronous Kubernetes runtime reconciliation, APISIX route publication and health probes.
-- `IoARRIoT` keeps device, telemetry and edge operations isolated.
-- `IoARRData` keeps ingestion, catalog and lineage operations isolated.
-- `IoARRInterface` provides unified navigation for the management API contracts that are actually exposed.
+[IoARR](../../README.md) · [Handbook](https://smartappli.github.io/IoARR/en/) · [Interactive labs](https://smartappli.github.io/IoARR/lab.html#en/31-revisions)
 
-IoARRHost exposes explicit, asynchronous runtime deployment contracts, bounded log snapshots and
-component-scoped non-secret configuration, logical secret references and scaling policies. Custom
-domain lifecycle and tenant quotas remain unavailable until their security and ownership contracts
-are resolved.
+IoARRInterface brings the IoARR management APIs together in a single web console. Each module controls its own operations.
 
-## Stack
+- [IoARRHost](../IoARRHost/README.md) — application catalog, immutable release metadata, asynchronous Kubernetes reconciliation, APISIX routes and health checks.
+- [IoARRIoT](../IoARRIoT/README.md) — devices, telemetry and edge operations.
+- [IoARRData](../IoARRData/README.md) — data ingestion, cataloging and lineage.
+- [IoARRInterface](../../docs/en/06-interface.md) — navigation between the operations exposed by each API.
 
-- Vite
-- React
-- TypeScript
-- a single responsive global stylesheet for the current UI foundation
+## Technology
+
+The console uses Vite, React and TypeScript. A single global stylesheet adapts the layout to the screen size.
 
 ## Local development
+
+Run the following commands in `components/IoARRInterface`.
 
 ```bash
 npm install
 npm run dev
 ```
 
-The app starts on `http://127.0.0.1:5173`.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173).
 
 ## Tests and CI
 
@@ -37,40 +35,42 @@ npm run typecheck
 npm run test:unit
 npm run test:integration
 npm run test:coverage
-
-# Avec le serveur de prévisualisation lancé sur le port 4173
-python3 -m pip install -r requirements-e2e.txt
-npm run test:selenium
 npm run build
 ```
 
-Unit tests cover runtime probes, the same-origin management client, authentication failures and API
-error normalization. Integration tests render the React console against controlled IoARRHost,
-IoARRIoT and IoARRData responses and verify navigation, reads and mutations without exposing bearer
-tokens to browser code. GitHub Actions runs the same typecheck, test and build commands on pull
-requests and pushes to `main`.
+Unit tests cover connection probes, the same-origin API client, authentication failures and consistent handling of API errors. Integration tests render the React console with controlled responses from all three backends. They check navigation, reads and writes without exposing bearer tokens to browser code.
+
+After building, start the preview server on port `4173`.
+
+```bash
+npm run preview -- --host 127.0.0.1
+```
+
+Run Selenium in a second terminal. GitHub Actions also checks types, tests and builds on pull requests and pushes to `main`.
+
+```bash
+python3 -m pip install -r requirements-e2e.txt
+npm run test:selenium
+```
 
 ## Local module services
 
-Start the module APIs in their own repositories before expecting live probes to pass:
+Configure each module as described in its README. From `components/IoARRInterface` run each pair of commands in a separate PowerShell window. If an API stops, the console stays open and marks its probe as offline.
 
 ```powershell
-cd D:\projects\IoARRHost
+Set-Location ../IoARRHost
 docker compose up
 
-cd D:\projects\IoARRIoT
+Set-Location ../IoARRIoT
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up management-console
 
-cd D:\projects\IoARRData
+Set-Location ../IoARRData
 docker compose up core gps sensor
 ```
 
-If a service is stopped, IoARRInterface keeps rendering the console and marks the related probe as
-offline.
-
 ## API configuration
 
-By default the Vite dev server proxies module calls through local paths:
+By default, the Vite development server proxies these paths.
 
 ```text
 /ioarrhost       -> http://127.0.0.1:8000
@@ -80,7 +80,7 @@ By default the Vite dev server proxies module calls through local paths:
 /ioarrdata/sensor -> http://127.0.0.1:7002
 ```
 
-Create `.env.local` only when the services run elsewhere:
+Create `.env.local` only if the services run elsewhere.
 
 ```bash
 VITE_IOARRHOST_API_URL=/ioarrhost
@@ -97,77 +97,42 @@ IOARRDATA_GPS_PROXY_TARGET=http://127.0.0.1:7001
 IOARRDATA_SENSOR_PROXY_TARGET=http://127.0.0.1:7002
 ```
 
-Authenticated module calls use the same-origin operator session. In production, oauth2-proxy/APISIX
-must translate that HttpOnly session into the module bearer identity; IoARRHost, IoARRIoT and the three
-IoARRData services then validate that bearer before applying their own role checks. Tokens must never
-be added to a `VITE_*` variable because Vite embeds those values in the public browser bundle.
+Defaults · [`src/config/moduleRegistry.ts`](src/config/moduleRegistry.ts) · [`vite.config.ts`](vite.config.ts)
 
-An Nginx Basic Auth prompt protects a staging URL but does not establish the OIDC identity or module
-roles required by the APIs. On a Basic-only VPS, public health probes work while applications,
-datasets, scientific metadata/event listings and IAM correctly return `401`; do not solve that by
-injecting one shared administrator token for every browser. Configure the documented
-oauth2-proxy/OIDC boundary before enabling those external management mutations.
+Authenticated requests use the operator’s same-origin session. In production oauth2-proxy and APISIX translate the HttpOnly session into a bearer token. IoARRHost, IoARRIoT and all three IoARRData services validate it before checking roles. **Never put a token in `VITE_*`.** Vite includes those values in the public bundle.
 
-Default values are defined in `src/config/moduleRegistry.ts` and `vite.config.ts`.
+Nginx Basic Auth can protect a staging URL. It supplies neither an OIDC identity nor module roles. On a VPS with Basic Auth alone, public probes work while applications, datasets, scientific metadata, events and IAM return `401`. Configure [OIDC and oauth2-proxy](../../docs/en/03-access.md) before allowing external changes. Never share an administrator token across browsers.
 
 ## Current scope
 
-The current development build provides:
+### Navigation and devices
 
-- a responsive management shell;
-- a home page showing all `IoARRHost`, `IoARRIoT` and `IoARRData` modules;
-- dedicated, shareable workspaces selected from the left navigation, with canonical
-  `#/modules/{module}/{area}` URLs that survive refresh and browser back/forward navigation;
-- live API connection probes for `IoARRHost`, `IoARRIoT` and the three `IoARRData` layers;
-- persistent IoARRIoT device registration, conditional configuration updates and confirmed retirement
-  through `/ioarriot/api/devices`, using strong revision ETags for every mutation and bounded
-  server-side pagination/search instead of loading the complete registry into the browser;
-- IoARRHost application catalog creation, metadata updates and version publication guarded by the
-  displayed strong revision ETag. Version metadata is never presented as a completed runtime
-  deployment; a concurrent `412` keeps every entered release field visible until the operator
-  explicitly reloads and reviews the authoritative application revision;
-- asynchronous IoARRHost runtime deployment by application version and configured runtime
-  environment, with desired and observed state kept separate. Deploy, configure, scale, start,
-  stop, restart and undeploy requests use strong revision ETags and unique idempotency keys; queued
-  operations are polled until success or failure instead of being shown as completed immediately;
-- component-level runtime status and scaling summaries, bounded point-in-time log snapshots (never
-  unbounded streaming), non-secret component environment variables and logical server-side secret
-  references. The browser never collects a secret value, secret-manager path, Kubernetes Secret
-  name or bearer token;
-- read-only module route metadata, an APISIX `dry_run` preview and a separate confirmed route
-  publication action bound to the preview's strong ETag through `If-Match`; changed or cross-module
-  previews cannot authorize publication, and disabled modules cannot be previewed or published from
-  the console;
-- dataset catalogue creation, conditional metadata updates, confirmed deletion and access-list
-  administration in the IoARRData workspace through the IoARRHost control plane, using the staff-only
-  minimal `/ioarrhost/api/hosting/dataset-principals/` contract instead of the superuser IAM catalog.
-  Dataset updates and deletion use the displayed strong revision ETag in `If-Match`, so a stale
-  operator view cannot remove a newer catalogue entry; explicit OIDC issuer/subject provisioning is
-  shown only to IoARRHost superusers and never collects credentials, client secrets, API keys or
-  bearer tokens;
-- staff-only IoARRData experiment CRUD, associating each experiment with an existing project UUID and
-  a validated list of existing observed-object UUIDs;
-- staff-only metadata CRUD for generic sensors and GPS sensors. Deletion is refused while related
-  measurements, positions or observed-object links still exist, avoiding cascading scientific-data
-  loss;
-- the 20 most recent Sensor and GPS observations as compact read-only summaries. These requests use
-  `summary=true`; raw `payload` and transport `metadata` are neither returned to nor rendered by the
-  console;
-- explicit loading, empty, read-only, expired-session and API-error states.
+The home page lists IoARRHost, IoARRIoT and IoARRData. The sidebar opens shareable workspaces at `#/modules/{module}/{area}`. Reloading, Back and Forward preserve the selection. Live checks cover all five APIs. The interface distinguishes loading, empty results, read-only access, expired sessions and API errors.
 
-The production UI keeps immutable release metadata separate from runtime deployment state and never
-claims that an accepted asynchronous operation has completed before reconciliation confirms it.
-Custom domain lifecycle, map views, bulk scientific-data import/acquisition, retention or
-routing-rule configuration, lineage, audit evidence, billing and support remain unavailable until
-their owning services expose stable management API contracts. The optional demo mode still contains
-synthetic metrics and operator workflow data; live connectivity, device, application, runtime,
-route, dataset, experiment, sensor, GPS and access-right state comes from module APIs.
+IoARRIoT stores device registrations, applies conditional configuration changes and asks for confirmation before retirement. The server handles bounded pagination and search at `/ioarriot/api/devices`. Changes use strong revision ETags.
 
-Dataset user/group lists control visibility of IoARRHost catalogue entries only. They do not grant or
-deny access to IoARRData GPS or Sensor events. Event summaries are protected separately by IoARRData's
-staff/admin authorization boundary, which is service-wide and is not a per-dataset or per-row ACL.
+### Applications, deployments and routes
 
-This is development validation, not production approval. Production still requires a configured
-OIDC provider and role mapping, TLS and external secrets at the edge, durable backed-up databases,
-auditing, rate limits and the remaining evidence gates documented in the root production-readiness
-guide.
+Create applications in IoARRHost. Metadata changes and release publication use the displayed strong ETag. On `412`, the form retains your entries until you reload and review the current revision. Publishing freezes release metadata. Deployment requires a separate request for a version and an environment.
+
+Deploy, configure, scale, start, stop, restart and undeploy requests carry strong ETags and unique idempotency keys. The console displays desired and observed states separately and polls queued operations until reconciliation confirms success or failure.
+
+Each component shows status, scaling policies and bounded log snapshots. Configure non-sensitive environment variables and logical secret references. Only the server resolves them. The browser never collects secret values, vault paths, Kubernetes Secret names or bearer tokens.
+
+Route metadata is read-only. Preview an APISIX route with `dry_run`, then confirm publication with the preview’s strong ETag in `If-Match`. A changed preview or one for another module cannot authorize publication. Disabled modules allow neither action.
+
+### Datasets and scientific observations
+
+In the IoARRData workspace, staff manage IoARRHost catalog entries and access lists through `/ioarrhost/api/hosting/dataset-principals/`. Creation, metadata edits and confirmed deletion are available. Edits and deletions require the displayed ETag in `If-Match`. Only IoARRHost superusers can provision an OIDC issuer and subject. This form never asks for credentials, client secrets, API keys or tokens.
+
+Catalog permissions only affect visibility in IoARRHost. IoARRData checks staff or administrator access to events across the whole service, independently of datasets and rows.
+
+- **Experiments** — Staff can create, read, edit and delete experiments linked to an existing project UUID and a validated list of observed-object UUIDs.
+- **Sensors** — Staff manage generic and GPS sensor metadata. Measurements, positions or observed-object links block deletion.
+- **GPS / Sensor** — The 20 latest observations are read-only. With `summary=true`, the API omits `payload` and `metadata`.
+
+### Limits and production readiness
+
+Demo mode uses synthetic metrics and workflows. Module APIs supply live status, device and application records, deployments, routes, datasets, experiments, sensors, GPS and permissions. Custom domains, tenant quotas, maps, bulk import and acquisition, retention and routing rules, lineage, audit evidence, billing and support await stable service APIs.
+
+Development tests alone cannot authorize production. Meet the [release criteria](../../docs/production-readiness.md), including OIDC role mapping, TLS, external secrets at the gateway, persistent databases with backups, auditing and rate limits.

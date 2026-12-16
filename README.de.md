@@ -6,7 +6,7 @@
 
 [![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](components/IoARRIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](components/IoARRIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](LICENSE)
 
-IoARR hilft Forschungsteams in der Tierhaltung, GPS-Positionen und Sensormesswerte zu erfassen. IoARRIoT empfängt MQTT-Nachrichten, IoARRData speichert die Messwerte, IoARRHost verwaltet den Modulkatalog und IoARRInterface stellt die Weboberfläche für den Betrieb bereit.
+IoARR hilft Forschungsteams in der Tierhaltung, GPS-Positionen und Sensormesswerte zu erfassen. [IoARRIoT](components/IoARRIoT/README.de.md) empfängt MQTT-Nachrichten, [IoARRData](components/IoARRData/README.de.md) speichert die Messwerte, [IoARRHost](components/IoARRHost/README.de.md) verwaltet den Modulkatalog und [IoARRInterface](components/IoARRInterface/README.de.md) stellt die Weboberfläche für den Betrieb bereit.
 
 Eine Messstation sendet ihre Position und eine Temperatur von **21,5 °C**. Nach einem Verbindungsabbruch sendet sie dieselbe Position erneut. **Wie viele Messwerte sollte PostgreSQL speichern?** [Probieren Sie die erste Übung aus](https://smartappli.github.io/IoARR/lab.html#de/30-replay) oder [senden Sie die Nachrichten lokal](docs/de/12-events.md).
 
@@ -45,7 +45,7 @@ flowchart LR
 | Ziel | Umgebung und erwartetes Ergebnis |
 | --- | --- |
 | [Einen Messwert verfolgen](docs/de/10-start.md) | **A · Kompakte Umgebung** in [compose.yaml](compose.yaml). Über APISIX auf alle vier Komponenten zugreifen und prüfen, ob die Dienste GPS und Sensor die Messwerte speichern. |
-| [Einen Datenstrom verarbeiten](docs/de/14-stream.md) | **B · IoARRIoT** in [components/IoARRIoT](components/IoARRIoT/README.md). Kafka-Ereignisse verfolgen, abgewiesene Nachrichten untersuchen und die Flink-Checkpoints in [RustFS](docs/de/13-rustfs.md) prüfen. |
+| [Einen Datenstrom verarbeiten](docs/de/14-stream.md) | **B · IoARRIoT** in [components/IoARRIoT](components/IoARRIoT/README.de.md). Kafka-Ereignisse verfolgen, abgewiesene Nachrichten untersuchen und die Flink-Checkpoints in [RustFS](docs/de/13-rustfs.md) prüfen. |
 | [Die Produktionsumgebung prüfen](docs/de/15-render.md) | **C · Kubernetes** in [deploy/kubernetes](deploy/kubernetes/README.md). Manifeste erzeugen, Netzwerkgrenzen prüfen und die Ergebnisse der Wiederherstellungstests dokumentieren. |
 
 ## Die kompakte Umgebung lokal starten

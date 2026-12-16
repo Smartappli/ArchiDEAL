@@ -6,7 +6,7 @@
 
 [![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](components/IoARRIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](components/IoARRIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](LICENSE)
 
-IoARR aide les équipes de recherche en élevage à collecter des positions GPS et des mesures de capteurs. IoARRIoT reçoit les messages MQTT, IoARRData stocke les mesures, IoARRHost répertorie les modules et IoARRInterface fournit la console web des opérateurs.
+IoARR aide les équipes de recherche en élevage à collecter des positions GPS et des mesures de capteurs. [IoARRIoT](components/IoARRIoT/README.fr.md) reçoit les messages MQTT, [IoARRData](components/IoARRData/README.fr.md) stocke les mesures, [IoARRHost](components/IoARRHost/README.fr.md) répertorie les modules et [IoARRInterface](components/IoARRInterface/README.fr.md) fournit la console web des opérateurs.
 
 Une station de suivi transmet sa position et une température de **21,5 °C**. Après une coupure, elle renvoie la même position. **Combien de mesures doit-on retrouver dans PostgreSQL ?** [Essayez le premier TP](https://smartappli.github.io/IoARR/lab.html#fr/30-replay) ou [publiez les messages sur une pile locale](docs/fr/12-events.md).
 
@@ -45,7 +45,7 @@ flowchart LR
 | Objectif | Environnement et résultat attendu |
 | --- | --- |
 | [Suivre une mesure](docs/fr/10-start.md) | **A · Pile compacte** dans [compose.yaml](compose.yaml). Accéder aux quatre composants via APISIX et vérifier que les services GPS et Sensor enregistrent les mesures. |
-| [Traiter un flux](docs/fr/14-stream.md) | **B · IoARRIoT** dans [components/IoARRIoT](components/IoARRIoT/README.md). Suivre les événements Kafka, examiner les messages rejetés et vérifier les points de contrôle de Flink dans [RustFS](docs/fr/13-rustfs.md). |
+| [Traiter un flux](docs/fr/14-stream.md) | **B · IoARRIoT** dans [components/IoARRIoT](components/IoARRIoT/README.fr.md). Suivre les événements Kafka, examiner les messages rejetés et vérifier les points de contrôle de Flink dans [RustFS](docs/fr/13-rustfs.md). |
 | [Étudier la cible de production](docs/fr/15-render.md) | **C · Kubernetes** dans [deploy/kubernetes](deploy/kubernetes/README.md). Générer les manifestes, inspecter les frontières réseau et recueillir les résultats des tests de reprise. |
 
 ## Lancer la pile compacte en local

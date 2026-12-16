@@ -6,7 +6,7 @@
 
 [![PostgreSQL 19.0](https://img.shields.io/badge/PostgreSQL-19.0-336791)](compose.yaml) [![Kafka 4.4.0](https://img.shields.io/badge/Kafka-4.4.0-252F3E)](compose.yaml) [![APISIX 3.21.0](https://img.shields.io/badge/APISIX-3.21.0-D53742)](deploy/apisix-runtime/Dockerfile) [![Flink 2.2.2](https://img.shields.io/badge/Flink-2.2.2-B72860)](components/IoARRIoT/docker-compose.yml) [![RustFS 1.0.7](https://img.shields.io/badge/RustFS-1.0.7-007863)](components/IoARRIoT/docker-compose.yml) [![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-555E78)](LICENSE)
 
-IoARR ayuda a los equipos de investigación ganadera a recopilar posiciones GPS y lecturas de sensores. IoARRIoT recibe los mensajes MQTT, IoARRData almacena las mediciones, IoARRHost gestiona el catálogo de módulos e IoARRInterface ofrece una consola web a los operadores.
+IoARR ayuda a los equipos de investigación ganadera a recopilar posiciones GPS y lecturas de sensores. [IoARRIoT](components/IoARRIoT/README.es.md) recibe los mensajes MQTT, [IoARRData](components/IoARRData/README.es.md) almacena las mediciones, [IoARRHost](components/IoARRHost/README.es.md) gestiona el catálogo de módulos e [IoARRInterface](components/IoARRInterface/README.es.md) ofrece una consola web a los operadores.
 
 Una estación de seguimiento envía su posición y una temperatura de **21,5 °C**. Al recuperar la conexión, vuelve a enviar la misma posición. **¿Cuántas mediciones debería almacenar PostgreSQL?** [Prueba la primera práctica](https://smartappli.github.io/IoARR/lab.html#es/30-replay) o [publica los mensajes en un entorno local](docs/es/12-events.md).
 
@@ -45,7 +45,7 @@ flowchart LR
 | Objetivo | Entorno y resultado esperado |
 | --- | --- |
 | [Seguir una medición](docs/es/10-start.md) | **A · Entorno compacto** en [compose.yaml](compose.yaml). Accede a los cuatro componentes a través de APISIX y comprueba que los servicios GPS y Sensor guardan las mediciones. |
-| [Procesar un flujo de datos](docs/es/14-stream.md) | **B · IoARRIoT** en [components/IoARRIoT](components/IoARRIoT/README.md). Sigue los eventos de Kafka, examina los mensajes rechazados y comprueba los puntos de control de Flink en [RustFS](docs/es/13-rustfs.md). |
+| [Procesar un flujo de datos](docs/es/14-stream.md) | **B · IoARRIoT** en [components/IoARRIoT](components/IoARRIoT/README.es.md). Sigue los eventos de Kafka, examina los mensajes rechazados y comprueba los puntos de control de Flink en [RustFS](docs/es/13-rustfs.md). |
 | [Evaluar el entorno de producción](docs/es/15-render.md) | **C · Kubernetes** en [deploy/kubernetes](deploy/kubernetes/README.md). Genera los manifiestos, revisa los límites de la red y documenta los resultados de las pruebas de recuperación. |
 
 ## Iniciar el entorno compacto en local
