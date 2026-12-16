@@ -773,7 +773,10 @@ def revision_from_if_match(value: str | None) -> int:
         raise device_registry.DeviceValidationError(
             'If-Match must contain a device ETag such as "3"',
         )
-    return int(match.group(1))
+    try:
+        return int(match.group(1))
+    except ValueError as exc:
+        raise device_registry.DeviceValidationError("If-Match revision is too long") from exc
 
 
 class DevicePreconditionRequiredError(Exception):
@@ -1084,6 +1087,7 @@ class ManagementConsoleHandler(BaseHTTPRequestHandler):
         }
         action = actions.get(path)
         if action is None:
+            self.discard_request_body()
             self.respond_json({"error": "not_found"}, status=HTTPStatus.NOT_FOUND)
             return
 
@@ -1113,16 +1117,20 @@ class ManagementConsoleHandler(BaseHTTPRequestHandler):
         if not self.require_mutation_boundary(json_body=True):
             return
         path = internal_request_path(self.path)
+        # Closing with unread request data can reset the connection on Windows
+        # before the client receives the error. Drain only before reading JSON.
         try:
             device_id = device_identifier_from_path(path)
-        except device_registry.DeviceValidationError as exc:
+            if device_id is None:
+                self.discard_request_body()
+                self.respond_json({"error": "not_found"}, status=HTTPStatus.NOT_FOUND)
+                return
+            revision = revision_from_if_match(self.headers.get("If-Match"))
+        except (DevicePreconditionRequiredError, device_registry.DeviceValidationError) as exc:
+            self.discard_request_body()
             self.respond_registry_error(exc)
             return
-        if device_id is None:
-            self.respond_json({"error": "not_found"}, status=HTTPStatus.NOT_FOUND)
-            return
         try:
-            revision = revision_from_if_match(self.headers.get("If-Match"))
             payload = read_json_body(self)
             device = device_registry.update_device(
                 device_id,
@@ -1130,9 +1138,6 @@ class ManagementConsoleHandler(BaseHTTPRequestHandler):
                 self.principal_subject(),
                 revision,
             )
-        except DevicePreconditionRequiredError as exc:
-            self.respond_registry_error(exc)
-            return
         except (json.JSONDecodeError, TypeError, ValueError) as exc:
             self.respond_registry_error(device_registry.DeviceValidationError(str(exc)))
             return

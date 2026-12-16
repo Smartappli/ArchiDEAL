@@ -235,6 +235,33 @@ class DeviceRegistryApiUnitTests(unittest.TestCase):
                 self.assertEqual(response.headers["ETag"], '"3"')
             retire_device.assert_called_once_with("field-01", "development-user", 2)
 
+    def test_rejected_mutations_with_a_body_return_the_complete_json_error(self) -> None:
+        cases = (
+            ("PATCH", "/api/devices/field-01", {}, 428, "if_match_required"),
+            ("PATCH", "/api/devices/field-01", {"If-Match": "*"}, 400, "invalid_device_request"),
+            ("PATCH", "/api/devices/bad%20id", {}, 400, "invalid_device_request"),
+            ("PATCH", "/api/missing", {}, 404, "not_found"),
+            ("POST", "/api/missing", {}, 404, "not_found"),
+        )
+        with (
+            patch.dict("os.environ", {}, clear=True),
+            patch("management_console.app.device_registry.update_device") as update_device,
+            running_console_server() as base_url,
+        ):
+            for method, path, headers, status, code in cases:
+                with self.subTest(method=method, path=path, status=status):
+                    with self.assertRaises(error.HTTPError) as rejected:
+                        json_request(
+                            f"{base_url}{path}",
+                            method=method,
+                            payload={"status": "suspended"},
+                            headers=headers,
+                        )
+                    with rejected.exception as response:
+                        self.assertEqual(response.code, status)
+                        self.assertEqual(json.load(response)["error"], code)
+            update_device.assert_not_called()
+
     def test_device_routes_distinguish_unauthenticated_and_forbidden(self) -> None:
         environment = {
             "MANAGEMENT_CONSOLE_OIDC_INTROSPECTION_URL": "https://identity.test/introspect"
