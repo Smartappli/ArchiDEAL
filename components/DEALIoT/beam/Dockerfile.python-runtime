@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM apache/beam_python3.13_sdk:2.78.0
+FROM apache/beam_python3.13_sdk:2.79.0
 
 USER root
 RUN useradd --create-home --shell /bin/bash appuser

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG BEAM_VERSION=2.78.0
+ARG BEAM_VERSION=2.79.0
 
 FROM apache/beam_python3.13_sdk:${BEAM_VERSION}
 
