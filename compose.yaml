@@ -53,7 +53,7 @@ services:
       - event
 
   vernemq:
-    image: vernemq/vernemq:2.1.2
+    image: vernemq/vernemq:2.2.1
     restart: unless-stopped
     environment:
       DOCKER_VERNEMQ_ACCEPT_EULA: "yes"
@@ -108,7 +108,7 @@ services:
       start_period: 20s
 
   dealiot-registry-db:
-    image: postgres:18-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: dealiot_registry
@@ -125,7 +125,7 @@ services:
       retries: 10
 
   dealdata-core-db:
-    image: postgres:18-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: dealdata_core
@@ -142,7 +142,7 @@ services:
       retries: 10
 
   dealdata-gps-db:
-    image: postgres:18-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: dealdata_gps
@@ -159,7 +159,7 @@ services:
       retries: 10
 
   dealdata-sensor-db:
-    image: postgres:18-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: dealdata_sensor
@@ -324,7 +324,7 @@ services:
       - event
 
   dealhost-valkey:
-    image: valkey/valkey:9-alpine
+    image: valkey/valkey:9.2.2-alpine
     restart: unless-stopped
     command: valkey-server --save 60 1 --loglevel warning
     volumes:
@@ -339,7 +339,7 @@ services:
       retries: 10
 
   dealhost-nats:
-    image: nats:2-alpine
+    image: nats:2.15.3-alpine
     restart: unless-stopped
     command: ["-js", "-m", "8222"]
     volumes:
@@ -407,6 +407,8 @@ services:
     depends_on:
       dealiot-registry-migrate:
         condition: service_completed_successfully
+      mqtt-kafka-bridge:
+        condition: service_healthy
     environment:
       MANAGEMENT_CONSOLE_PORT: "8080"
       MANAGEMENT_CONSOLE_PROBE_TIMEOUT_SECONDS: "0.5"
@@ -498,7 +500,7 @@ services:
       - host
 
   apisix-bootstrap:
-    image: python:3.14-alpine
+    image: python:3.15-alpine
     restart: "no"
     environment:
       APISIX_ADMIN_URL: http://apisix:9180
@@ -527,7 +529,7 @@ services:
       - host
 
   mqtt-client:
-    image: eclipse-mosquitto:2.0.23
+    image: eclipse-mosquitto:2.1.4-alpine
     profiles: [tools]
     entrypoint: ["mosquitto_pub"]
     networks:

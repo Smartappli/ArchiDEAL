@@ -1,6 +1,5 @@
 use dealiot_stream_normalizer::{
-    invalid_record_dlq_json, normalize_record, normalized_event_json, LatestState,
-    NormalizerConfig,
+    invalid_record_dlq_json, normalize_record, normalized_event_json, LatestState, NormalizerConfig,
 };
 use log::{error, info};
 use rdkafka::config::ClientConfig;
@@ -98,7 +97,7 @@ async fn run(
                     let dlq_event = invalid_record_dlq_json(&source_topic, payload)?;
                     producer
                         .send(
-                            FutureRecord::to(&config.dlq_topic).payload(&dlq_event),
+                            FutureRecord::<(), _>::to(&config.dlq_topic).payload(&dlq_event),
                             Timeout::After(Duration::from_secs(30)),
                         )
                         .await
@@ -176,7 +175,7 @@ async fn send_dlq_event(
     let payload = serde_json::to_string(&event)?;
     producer
         .send(
-            FutureRecord::to(dlq_topic).payload(&payload),
+            FutureRecord::<(), _>::to(dlq_topic).payload(&payload),
             Timeout::After(Duration::from_secs(30)),
         )
         .await

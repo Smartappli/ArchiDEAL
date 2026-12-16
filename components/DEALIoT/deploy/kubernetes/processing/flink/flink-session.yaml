@@ -58,7 +58,7 @@ spec:
                   name: dealiot-secrets
                   key: KAFKA_SASL_PASSWORD
             - name: ENABLE_BUILT_IN_PLUGINS
-              value: flink-s3-fs-hadoop-2.2.1.jar;flink-metrics-prometheus-2.2.1.jar
+              value: flink-s3-fs-hadoop-2.2.2.jar
             - name: FLINK_PYTHON
               value: /opt/flink/venv/bin/python
             - name: PYFLINK_CLIENT_EXECUTABLE
@@ -71,7 +71,7 @@ spec:
                 parallelism.default: 4
                 taskmanager.numberOfTaskSlots: 4
                 state.backend.type: rocksdb
-                state.checkpoints.dir: s3://flink-checkpoints/streaming
+                execution.checkpointing.dir: s3://flink-checkpoints/streaming
                 execution.checkpointing.savepoint-dir: s3://flink-savepoints/streaming
                 execution.checkpointing.interval: 10s
                 execution.checkpointing.mode: EXACTLY_ONCE
@@ -189,7 +189,7 @@ spec:
                   name: dealiot-secrets
                   key: KAFKA_SASL_PASSWORD
             - name: ENABLE_BUILT_IN_PLUGINS
-              value: flink-s3-fs-hadoop-2.2.1.jar;flink-metrics-prometheus-2.2.1.jar
+              value: flink-s3-fs-hadoop-2.2.2.jar
             - name: FLINK_PYTHON
               value: /opt/flink/venv/bin/python
             - name: PYFLINK_CLIENT_EXECUTABLE
@@ -202,7 +202,7 @@ spec:
                 taskmanager.numberOfTaskSlots: 4
                 parallelism.default: 4
                 state.backend.type: rocksdb
-                state.checkpoints.dir: s3://flink-checkpoints/streaming
+                execution.checkpointing.dir: s3://flink-checkpoints/streaming
                 execution.checkpointing.savepoint-dir: s3://flink-savepoints/streaming
                 execution.checkpointing.interval: 10s
                 execution.checkpointing.mode: EXACTLY_ONCE

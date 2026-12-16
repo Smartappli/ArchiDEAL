@@ -122,7 +122,7 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}
     services:
       postgres:
-        image: postgres:18-alpine
+        image: postgres:19.0-alpine
         env:
           POSTGRES_DB: dealdata_test
           POSTGRES_USER: dealdata

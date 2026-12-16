@@ -47,12 +47,15 @@ def volume_targets(service: dict) -> set[str]:
     return targets
 
 
-def reject_legacy_postgres_18_mounts(path: Path) -> None:
+def validate_postgres_services(path: Path) -> None:
     compose = yaml.safe_load(path.read_text(encoding="utf-8"))
     for service_name, service in compose.get("services", {}).items():
-        if str(service.get("image", "")).startswith("postgres:18"):
+        image = service.get("image", "")
+        if image.startswith("postgres:"):
+            if not image.startswith("postgres:19."):
+                fail(f"{path}: {service_name} must use PostgreSQL 19")
             if "/var/lib/postgresql/data" in volume_targets(service):
-                fail(f"{path}: {service_name} uses the pre-PostgreSQL 18 data mount")
+                fail(f"{path}: {service_name} must mount /var/lib/postgresql")
 
 
 def validate_sources() -> None:
@@ -111,7 +114,7 @@ def validate_compose() -> None:
     if missing:
         fail(f"missing integration services: {sorted(missing)}")
 
-    reject_legacy_postgres_18_mounts(ROOT / "compose.yaml")
+    validate_postgres_services(ROOT / "compose.yaml")
     for service_name in (
         "dealdata-core-db",
         "dealdata-gps-db",
@@ -119,7 +122,7 @@ def validate_compose() -> None:
         "dealiot-registry-db",
     ):
         if "/var/lib/postgresql" not in volume_targets(services[service_name]):
-            fail(f"{service_name} must persist the PostgreSQL 18 cluster root")
+            fail(f"{service_name} must persist the PostgreSQL 19 cluster root")
 
     published = {name for name, service in services.items() if service.get("ports")}
     if published != {"apisix"}:
@@ -175,6 +178,9 @@ def validate_compose() -> None:
         "service_healthy"
     ):
         fail("DEALIoT registry migrations must wait for PostgreSQL readiness")
+    bridge_dependency = services["dealiot"]["depends_on"].get("mqtt-kafka-bridge", {})
+    if bridge_dependency.get("condition") != "service_healthy":
+        fail("DEALIoT readiness requires a healthy MQTT bridge")
     if services["dealiot"].get("depends_on", {}).get(
         "dealiot-registry-migrate", {}
     ).get("condition") != "service_completed_successfully":
@@ -264,8 +270,8 @@ def validate_gateway() -> None:
 
 
 def validate_component_compatibility() -> None:
-    reject_legacy_postgres_18_mounts(ROOT / "components/DEALData/docker-compose.yml")
-    reject_legacy_postgres_18_mounts(ROOT / "components/DEALIoT/docker-compose.yml")
+    validate_postgres_services(ROOT / "components/DEALData/docker-compose.yml")
+    validate_postgres_services(ROOT / "components/DEALIoT/docker-compose.yml")
 
     dealhost_dockerignore = (
         ROOT / "components/DEALHost/.dockerignore"
@@ -286,8 +292,8 @@ def validate_component_compatibility() -> None:
     pyflink = (ROOT / "components/DEALIoT/flink/requirements-pyflink.txt").read_text(
         encoding="utf-8",
     )
-    if "apache-flink==2.2.1" not in pyflink:
-        fail("PyFlink must match the Flink 2.2.1 runtime")
+    if "apache-flink==2.2.2" not in pyflink:
+        fail("PyFlink must match the Flink 2.2.2 runtime")
 
     kafka_consumer = (ROOT / "components/DEALData/dealdata_common/kafka.py").read_text(
         encoding="utf-8",

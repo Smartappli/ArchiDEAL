@@ -4,20 +4,20 @@ version = "0.1.0"
 requires-python = ">=3.14.6"
 dependencies = [
     "Django[argon2]==6.1.4",
-    "django-filter==26.1",
-    "django-health-check[psutil]==4.4.3",
-    "django-valkey[lz4]==0.4.1",
+    "django-filter==26.2",
+    "django-health-check[psutil]==4.11.4",
+    "django-valkey[lz4]==0.5.0",
     "djangorestframework==3.18.3",
     "djangorestframework-simplejwt==5.5.1",
-    "djangorestframework-stubs>=3.17.0",
-    "granian==2.7.9",
+    "djangorestframework-stubs>=3.18.2",
+    "granian==2.8.10",
     "kafka-python==3.0.13",
     "psycopg[binary,pool]==3.3.10",
     "python-dotenv==1.2.4",
-    "sentry-sdk[django]==2.66.0",
-    "servestatic[brotli]==4.3.1",
-    "uuid-utils==0.17.0",
-    "valkey==6.1.1",
+    "sentry-sdk[django]==3.1.0",
+    "servestatic[brotli]==4.5.1",
+    "uuid-utils==1.3.0",
+    "valkey==6.2.0",
 ]
 
 [project.optional-dependencies]
@@ -43,6 +43,10 @@ extend-exclude = [
     "sensor_layer/requirements.txt",
 ]
 force-exclude = true
+
+[tool.ruff.lint]
+# Keep the checks used before Ruff expanded its default rule set.
+select = ["E4", "E7", "E9", "F"]
 
 [tool.ruff.lint.per-file-ignores]
 "core_layer/core/settings.py" = ["E402"]

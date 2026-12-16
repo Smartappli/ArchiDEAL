@@ -14,7 +14,7 @@ spec:
   flinkConfiguration:
     taskmanager.numberOfTaskSlots: "4"
     state.backend.type: rocksdb
-    state.checkpoints.dir: s3://flink-checkpoints/streaming
+    execution.checkpointing.dir: s3://flink-checkpoints/streaming
     execution.checkpointing.savepoint-dir: s3://flink-savepoints/streaming
     high-availability.type: kubernetes
     high-availability.storageDir: s3://flink-ha/streaming
@@ -81,7 +81,7 @@ spec:
                   name: dealiot-secrets
                   key: KAFKA_SASL_PASSWORD
             - name: ENABLE_BUILT_IN_PLUGINS
-              value: flink-s3-fs-hadoop-2.2.1.jar;flink-metrics-prometheus-2.2.1.jar
+              value: flink-s3-fs-hadoop-2.2.2.jar
             - name: FLINK_PYTHON
               value: /opt/flink/venv/bin/python
             - name: PYFLINK_CLIENT_EXECUTABLE
@@ -112,7 +112,7 @@ spec:
         cpu: "2"
         memory: 3Gi
   job:
-    jarURI: local:///opt/flink/opt/flink-python-2.2.1.jar
+    jarURI: local:///opt/flink/opt/flink-python-2.2.2.jar
     entryClass: org.apache.flink.client.python.PythonDriver
     args:
       - -pyclientexec

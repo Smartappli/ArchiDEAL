@@ -13,19 +13,6 @@ sys.path.insert(0, str(REPO_ROOT / "management-console"))
 from management_console import synthetic_publish  # noqa: E402
 
 
-class _ChunkedConnection:
-    def __init__(self, payload: bytes) -> None:
-        self.payload = bytearray(payload)
-
-    def recv(self, length: int) -> bytes:
-        if not self.payload:
-            return b""
-        chunk_length = min(1, length, len(self.payload))
-        chunk = bytes(self.payload[:chunk_length])
-        del self.payload[:chunk_length]
-        return chunk
-
-
 class SyntheticPublishTests(unittest.TestCase):
     def test_connect_packet_uses_mqtt311_tls_credentials_without_leaking_them(self) -> None:
         packet = synthetic_publish.connect_packet("client-1", "smoke-user", "secret")
@@ -47,9 +34,9 @@ class SyntheticPublishTests(unittest.TestCase):
         self.assertTrue(packet.endswith(b'{"message_id":"gps-1"}'))
 
     def test_frame_reader_handles_fragmented_puback(self) -> None:
-        packet_type, payload = synthetic_publish.receive_frame(
-            _ChunkedConnection(b"\x40\x02\x00\x2a")
-        )
+        connection = MagicMock(spec=synthetic_publish.ssl.SSLSocket)
+        connection.recv.side_effect = [b"\x40", b"\x02", b"\x00", b"\x2a"]
+        packet_type, payload = synthetic_publish.receive_frame(connection)
 
         self.assertEqual(packet_type, 0x40)
         self.assertEqual(payload, b"\x00\x2a")

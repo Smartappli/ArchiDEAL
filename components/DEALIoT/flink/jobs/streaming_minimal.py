@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pyflink.common import Row, Types
 from pyflink.common.serialization import SerializationSchema, SimpleStringSchema
@@ -27,6 +27,7 @@ from pyflink.datastream.functions import (
     RuntimeContext,
 )
 from pyflink.datastream.state import ValueStateDescriptor
+from pyflink.java_gateway import get_gateway
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -271,7 +272,7 @@ class NormalizeEvent(FlatMapFunction):
         event_kind = infer_event_kind(source_topic, mqtt_topic)
 
         payload_b64 = str(record.get("payload_b64", ""))
-        qos = int(record.get("qos", 0) or 0)
+        qos = int(cast("int | str", record.get("qos", 0) or 0))
         retain = bool(record.get("retain", False))
 
         return [
@@ -371,14 +372,8 @@ def event_to_json(row) -> str:
     )
 
 
-class EventValueSerializationSchema(SerializationSchema):
-    def serialize(self, row) -> bytes:
-        return event_to_json(row).encode("utf-8")
-
-
-class EntityKeySerializationSchema(SerializationSchema):
-    def serialize(self, row) -> bytes:
-        return str(row[0]).encode("utf-8")
+def state_record(row) -> Row:
+    return Row(row[0], event_to_json(row))
 
 
 def build_kafka_sink(
@@ -388,42 +383,19 @@ def build_kafka_sink(
     include_key: bool = False,
     kafka_properties: dict[str, str] | None = None,
 ):
-    serializer_builder = (
-        KafkaRecordSerializationSchema.builder()
-        .set_topic(topic_name)
-        .set_value_serialization_schema(EventValueSerializationSchema())
-    )
+    serializer_builder = KafkaRecordSerializationSchema.builder().set_topic(topic_name)
     if include_key:
-        serializer_builder.set_key_serialization_schema(EntityKeySerializationSchema())
+        # KafkaSink runs in the JVM and requires a Java SerializationSchema for each field.
+        schema = get_gateway().jvm.dealiot.flink.RowFieldSchema
+        serializer_builder.set_key_serialization_schema(SerializationSchema(schema(0)))
+        serializer_builder.set_value_serialization_schema(SerializationSchema(schema(1)))
+    else:
+        serializer_builder.set_value_serialization_schema(SimpleStringSchema())
 
     sink_builder = (
         KafkaSink.builder()
         .set_bootstrap_servers(bootstrap_servers)
         .set_record_serializer(serializer_builder.build())
-        .set_delivery_guarantee(kafka_delivery_guarantee())
-        .set_property("acks", "all")
-    )
-    return apply_kafka_properties(
-        sink_builder, kafka_properties or kafka_client_properties()
-    ).build()
-
-
-def build_string_kafka_sink(
-    bootstrap_servers: str,
-    topic_name: str,
-    *,
-    kafka_properties: dict[str, str] | None = None,
-):
-    serializer = (
-        KafkaRecordSerializationSchema.builder()
-        .set_topic(topic_name)
-        .set_value_serialization_schema(SimpleStringSchema())
-        .build()
-    )
-    sink_builder = (
-        KafkaSink.builder()
-        .set_bootstrap_servers(bootstrap_servers)
-        .set_record_serializer(serializer)
         .set_delivery_guarantee(kafka_delivery_guarantee())
         .set_property("acks", "all")
     )
@@ -478,14 +450,11 @@ def main():
         raw_stream = raw_stream.union(stream)
 
     normalized = raw_stream.flat_map(NormalizeEvent(), output_type=EVENT_TYPE)
-    raw_stream.filter(
-        lambda value: parse_json_record(value[1]) is None,
-        output_type=Types.TUPLE([Types.STRING(), Types.STRING()]),
-    ).map(
+    raw_stream.filter(lambda value: parse_json_record(value[1]) is None).map(
         invalid_event_to_dlq_json,
         output_type=Types.STRING(),
     ).sink_to(
-        build_string_kafka_sink(
+        build_kafka_sink(
             bootstrap_servers,
             env_or_default("DLQ_TOPIC", DLQ_TOPIC),
             kafka_properties=kafka_properties,
@@ -500,7 +469,7 @@ def main():
         output_type=EVENT_TYPE,
     )
 
-    normalized.sink_to(
+    normalized.map(event_to_json, output_type=Types.STRING()).sink_to(
         build_kafka_sink(
             bootstrap_servers,
             env_or_default("FEATURES_TOPIC", "features.events"),
@@ -508,7 +477,10 @@ def main():
         )
     )
 
-    latest.sink_to(
+    latest.map(
+        state_record,
+        output_type=Types.ROW_NAMED(["key", "value"], [Types.STRING(), Types.STRING()]),
+    ).sink_to(
         build_kafka_sink(
             bootstrap_servers,
             env_or_default("STATE_TOPIC", "state.latest"),

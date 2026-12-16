@@ -10,7 +10,7 @@ Install Apache Flink Kubernetes Operator `1.15.0` before applying this overlay. 
 application-mode `FlinkDeployment` with Kubernetes HA metadata, S3 checkpoints/savepoints,
 savepoint upgrades, and job-aware autoscaling. The legacy standalone package remains available for
 migration only; the `rust-normalizer` overlay is the mutually exclusive lightweight alternative.
-The JVM distribution, PyFlink package, plugins, and Python driver are aligned on Flink `2.2.1`,
+The JVM distribution, PyFlink package, plugins, and Python driver are aligned on Flink `2.2.2`,
 which is in the operator 1.15 validated compatibility matrix.
 Install the operator in a namespace labeled `dealiot.io/flink-operator=allowed`; the production
 NetworkPolicy permits that namespace to reach the Flink REST control endpoint.

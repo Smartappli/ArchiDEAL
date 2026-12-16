@@ -47,8 +47,4 @@ tmp.chmod(0o600)
 tmp.replace(dst)
 PY
 
-# Laisse l'entrypoint officiel faire le reste:
-# - création/permissions de PGDATA
-# - nettoyage éventuel du postmaster.pid
-# - lancement final de Patroni avec /home/postgres/postgres.yml
-exec /timescaledb_entrypoint.sh
+exec patroni /home/postgres/postgres.yml

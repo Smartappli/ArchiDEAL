@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG BEAM_GIT_REF=master
+ARG BEAM_GIT_REF=a5297efaa4c3e5cdc6834ebb93c47c54c2ad46f9
 ARG JAVA_BUILD_IMAGE=eclipse-temurin:21-jdk
 ARG JAVA_RUN_IMAGE=eclipse-temurin:21-jre
 ARG GRADLE_OPTS=-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx4g
@@ -8,7 +8,7 @@ ARG GRADLE_OPTS=-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx4g
 FROM ${JAVA_BUILD_IMAGE} AS builder
 
 ARG BEAM_GIT_REF
-ARG FLINK_JOBSERVER_GRADLE_TASK
+ARG FLINK_JOBSERVER_GRADLE_TASK=:runners:flink:2.2:job-server:shadowJar
 ARG GRADLE_OPTS
 ENV GRADLE_OPTS="${GRADLE_OPTS}"
 
@@ -27,21 +27,7 @@ RUN git clone https://github.com/apache/beam.git beam
 WORKDIR /src/beam
 RUN git checkout "${BEAM_GIT_REF}"
 
-RUN if [ -z "${FLINK_JOBSERVER_GRADLE_TASK}" ]; then \
-      if [ -d runners/flink/2.0/job-server ]; then \
-        FLINK_JOBSERVER_GRADLE_TASK=":runners:flink:2.0:job-server:shadowJar"; \
-      elif [ -d runners/flink/1.20/job-server ]; then \
-        FLINK_JOBSERVER_GRADLE_TASK=":runners:flink:1.20:job-server:shadowJar"; \
-      elif [ -d runners/flink/1.19/job-server ]; then \
-        FLINK_JOBSERVER_GRADLE_TASK=":runners:flink:1.19:job-server:shadowJar"; \
-      elif [ -d runners/flink/job-server ]; then \
-        FLINK_JOBSERVER_GRADLE_TASK=":runners:flink:job-server:shadowJar"; \
-      else \
-        echo "Unable to infer FLINK_JOBSERVER_GRADLE_TASK from Beam source tree" >&2; \
-        exit 1; \
-      fi; \
-    fi \
- && ./gradlew --no-daemon "${FLINK_JOBSERVER_GRADLE_TASK}"
+RUN ./gradlew --no-daemon "${FLINK_JOBSERVER_GRADLE_TASK}"
 
 RUN mkdir -p /out/jars /out/meta \
  && JAR_PATH="$(find /src/beam -type f \

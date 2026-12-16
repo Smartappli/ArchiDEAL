@@ -319,7 +319,7 @@ wait_for_flink_job_running() {
 
   for _ in $(seq 1 "$attempts"); do
     list_output="$(
-      compose_with_timeout "$SMOKE_FLINK_LIST_TIMEOUT_SECONDS" run --rm --entrypoint sh flink-cli -lc \
+      compose_with_timeout "$SMOKE_FLINK_LIST_TIMEOUT_SECONDS" run --no-deps --rm --entrypoint sh flink-cli -lc \
         "/opt/flink/bin/flink list -r --jobmanager flink-jobmanager:8081" 2>&1 || true
     )"
     printf '%s\n' "$list_output"
@@ -344,7 +344,7 @@ wait_for_flink_taskmanagers() {
   for _ in $(seq 1 "$attempts"); do
     # Flink REST is intentionally queried only from inside the Docker test network.
     taskmanager_count="$(
-      compose_with_timeout "$SMOKE_FLINK_LIST_TIMEOUT_SECONDS" run --rm --entrypoint python flink-cli - \
+      compose_with_timeout "$SMOKE_FLINK_LIST_TIMEOUT_SECONDS" run --no-deps --rm --entrypoint python -T flink-cli - \
         "$SMOKE_FLINK_REST_HOST" "$SMOKE_FLINK_REST_PORT" "/taskmanagers" 2>/dev/null <<'PY' || true
 import http.client
 import json
@@ -385,60 +385,15 @@ publish_mqtt_fixtures() {
   local sensor_id="$1"
   local camera_id="$2"
 
-  compose_with_timeout "$SMOKE_MQTT_PUBLISH_STEP_TIMEOUT_SECONDS" exec -T \
-    mqtt-kafka-bridge python - "$sensor_id" "$camera_id" "$SMOKE_MQTT_PUBLISH_TIMEOUT_SECONDS" <<'PY'
-import json
-import os
-import sys
-import time
-
-from paho.mqtt import client as mqtt
-
-sensor_id = sys.argv[1]
-camera_id = sys.argv[2]
-publish_timeout = float(sys.argv[3])
-password = os.environ["MQTT_PASSWORD"]
-client = mqtt.Client(
-    mqtt.CallbackAPIVersion.VERSION2,
-    client_id=f"dealiot-e2e-publisher-{sensor_id}",
-)
-client.username_pw_set("admin", password)
-
-
-def publish_or_raise(topic, payload):
-    publish_result = client.publish(
-        topic,
-        json.dumps(payload),
-        qos=1,
-    )
-    publish_result.wait_for_publish(timeout=publish_timeout)
-    if not publish_result.is_published():
-        raise TimeoutError(f"Timed out publishing MQTT fixture to {topic}")
-    if publish_result.rc != mqtt.MQTT_ERR_SUCCESS:
-        raise RuntimeError(
-            f"Failed publishing MQTT fixture to {topic}: "
-            f"{mqtt.error_string(publish_result.rc)}"
-        )
-
-sensor_payload = {
-    "timestamp": "2026-01-01T00:00:00+00:00",
-    "temperature_c": 21.5,
-}
-invalid_media_payload = {"frame": 12}
-
-connect_result = client.connect("vernemq1", 1883, keepalive=30)
-if connect_result != mqtt.MQTT_ERR_SUCCESS:
-    raise RuntimeError(f"Failed connecting to MQTT broker: {mqtt.error_string(connect_result)}")
-
-client.loop_start()
-try:
-    publish_or_raise(f"devices/{sensor_id}/sensor", sensor_payload)
-    publish_or_raise(f"devices/{camera_id}/video2d", invalid_media_payload)
-    time.sleep(2)
-finally:
-    client.loop_stop()
-    client.disconnect()
-PY
+  compose_with_timeout "$SMOKE_MQTT_PUBLISH_STEP_TIMEOUT_SECONDS" run --rm --no-deps -T \
+    --entrypoint sh mqtt-client -ec '
+      publish() {
+        timeout "$3" mosquitto_pub -h vernemq1 -u admin -P "$MQTT_PASSWORD" -q 1 -t "$1" -m "$2"
+      }
+      publish "devices/$1/sensor" "$4" "$3"
+      publish "devices/$2/video2d" "$5" "$3"
+    ' sh "$sensor_id" "$camera_id" "$SMOKE_MQTT_PUBLISH_TIMEOUT_SECONDS" \
+      '{"timestamp":"2026-01-01T00:00:00+00:00","temperature_c":21.5}' '{"frame":12}'
 }
 
 check_apicurio_artifact() {
@@ -452,7 +407,7 @@ check_apicurio_artifact() {
 
   set +e
   check_output="$(
-    compose_with_timeout "$SMOKE_APICURIO_STEP_TIMEOUT_SECONDS" run --rm --entrypoint sh \
+    compose_with_timeout "$SMOKE_APICURIO_STEP_TIMEOUT_SECONDS" run --no-deps --rm --entrypoint sh \
       apicurio-init -lc \
       "curl --connect-timeout 5 --max-time ${SMOKE_APICURIO_CHECK_TIMEOUT_SECONDS} -fsS ${artifact_url} >/dev/null" 2>&1
   )"
@@ -473,7 +428,7 @@ cleanup_smoke() {
 
   if [ "$SMOKE_CANCEL_FLINK_JOB" = "1" ] && [ -n "${flink_job_id:-}" ]; then
     echo "Cancelling Flink smoke job ${flink_job_id}"
-    compose_with_timeout "$SMOKE_FLINK_LIST_TIMEOUT_SECONDS" run --rm --entrypoint sh flink-cli -lc \
+    compose_with_timeout "$SMOKE_FLINK_LIST_TIMEOUT_SECONDS" run --no-deps --rm --entrypoint sh flink-cli -lc \
       "/opt/flink/bin/flink cancel --jobmanager flink-jobmanager:8081 ${flink_job_id} >/dev/null 2>&1 || true" || true
   fi
 
@@ -522,7 +477,7 @@ wait_for_flink_taskmanagers
 echo "Submitting Flink streaming job"
 set +e
 submit_output="$(
-  compose_with_timeout "$SMOKE_FLINK_SUBMIT_TIMEOUT_SECONDS" run --rm \
+  compose_with_timeout "$SMOKE_FLINK_SUBMIT_TIMEOUT_SECONDS" run --no-deps --rm \
     -e FLINK_CONSUMER_GROUP="$flink_consumer_group" \
     flink-cli sh /opt/flink/usrlib/run-streaming-minimal.sh 2>&1
 )"

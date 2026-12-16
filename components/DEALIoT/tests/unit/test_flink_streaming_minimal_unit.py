@@ -7,7 +7,7 @@ import types
 import unittest
 from pathlib import Path
 from typing import Any, ClassVar, cast
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FLINK_JOB_PATH = REPO_ROOT / "flink" / "jobs" / "streaming_minimal.py"
@@ -50,7 +50,8 @@ class _FakeSimpleStringSchema:
 
 
 class _FakeSerializationSchema:
-    pass
+    def __init__(self, java_schema):
+        self.java_schema = java_schema
 
 
 class _FakeWatermarkStrategy:
@@ -222,8 +223,8 @@ class _FakeStream:
         self.operations.append(("flat_map", mapper, output_type))
         return self
 
-    def filter(self, filter_function, output_type=None):
-        self.operations.append(("filter", filter_function, output_type))
+    def filter(self, filter_function):
+        self.operations.append(("filter", filter_function))
         return self
 
     def key_by(self, key_selector, key_type=None):
@@ -322,6 +323,7 @@ def _load_streaming_module():
         sys.modules,
         {
             "pyflink": fake_pyflink,
+            "pyflink.java_gateway": Mock(),
             "pyflink.common": fake_common,
             "pyflink.common.serialization": fake_serialization,
             "pyflink.common.watermark_strategy": fake_watermark_strategy,
@@ -549,36 +551,20 @@ class StreamingMinimalUnitTests(unittest.TestCase):
         self.assertIn("value_schema", sink.config["serializer"].config)
         self.assertNotIn("key_schema", sink.config["serializer"].config)
 
-        value_schema = sink.config["serializer"].config["value_schema"]
-        serialized_value = json.loads(
-            value_schema.serialize(
-                (
-                    "dev-1",
-                    "event-1",
-                    "2026-01-01T00:00:00+00:00",
-                    "raw.sensor",
-                    "devices/dev-1/sensor",
-                    "sensor",
-                    "",
-                    1,
-                    False,
-                    "{}",
-                )
-            )
-        )
-        self.assertEqual(
-            (serialized_value["entity_id"], serialized_value["source_event_id"]),
-            ("dev-1", "event-1"),
+        self.assertIsInstance(
+            sink.config["serializer"].config["value_schema"], _FakeSimpleStringSchema
         )
 
-        keyed_sink = self.module.build_kafka_sink(
-            "kafka:9092",
-            "state.latest",
-            include_key=True,
-        )
-        self.assertIn("key_schema", keyed_sink.config["serializer"].config)
-        key_schema = keyed_sink.config["serializer"].config["key_schema"]
-        self.assertEqual(key_schema.serialize(("dev-1", "event-1")), b"dev-1")
+        with patch.object(self.module, "get_gateway") as gateway:
+            gateway.return_value.jvm.dealiot.flink.RowFieldSchema.side_effect = lambda field: field
+            keyed_sink = self.module.build_kafka_sink(
+                "kafka:9092",
+                "state.latest",
+                include_key=True,
+            )
+        schemas = keyed_sink.config["serializer"].config
+        self.assertEqual(schemas["key_schema"].java_schema, 0)
+        self.assertEqual(schemas["value_schema"].java_schema, 1)
 
     def test_event_to_json_uses_contract_field_names(self) -> None:
         row = (
@@ -594,8 +580,11 @@ class StreamingMinimalUnitTests(unittest.TestCase):
             '{"temperature_c":21.5}',
         )
 
+        key, value = self.module.state_record(row)
+        self.assertEqual(key, "dev-1")
+        self.assertEqual(value, self.module.event_to_json(row))
         self.assertEqual(
-            json.loads(self.module.event_to_json(row)),
+            json.loads(value),
             {
                 "entity_id": "dev-1",
                 "source_event_id": "a" * 64,

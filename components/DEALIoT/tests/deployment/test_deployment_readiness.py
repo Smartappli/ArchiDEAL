@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -690,10 +691,29 @@ class DeploymentReadinessTests(unittest.TestCase):
                 / "flink-deployment.yaml"
             ).read_text(encoding="utf-8")
         )
-        self.assertIn("apache/flink:2.2.1-scala_2.12-java17", dockerfile)
-        self.assertIn("apache-flink==2.2.1", requirements)
+        self.assertIn("apache/flink:2.2.2-scala_2.12-java17", dockerfile)
+        self.assertIn("apache-flink==2.2.2", requirements)
         self.assertEqual(flink_resource["spec"]["flinkVersion"], "v2_2")
-        self.assertIn("flink-python-2.2.1.jar", flink_resource["spec"]["job"]["jarURI"])
+        self.assertIn("flink-python-2.2.2.jar", flink_resource["spec"]["job"]["jarURI"])
+
+        compose = yaml.safe_load((REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+        services = compose["services"]
+        build_args = services["flink-jobmanager"]["build"]["args"]
+        self.assertIn(f"FLINK_BASE_IMAGE={build_args['FLINK_BASE_IMAGE']}", dockerfile)
+        connector = build_args["FLINK_KAFKA_CONNECTOR_VERSION"]
+        self.assertIn(f"FLINK_KAFKA_CONNECTOR_VERSION={connector}", dockerfile)
+        self.assertTrue(services["beam-jobserver"]["image"].endswith("-flink2.2"))
+        for name in ("flink-jobmanager", "flink-taskmanager-1", "flink-taskmanager-2", "flink-cli"):
+            service = services[name]
+            self.assertEqual(service["image"], "custom-flink-py:2.2.2")
+            if name != "flink-cli":
+                self.assertEqual(
+                    service["environment"]["ENABLE_BUILT_IN_PLUGINS"],
+                    "flink-s3-fs-hadoop-2.2.2.jar",
+                )
+        container = flink_resource["spec"]["podTemplate"]["spec"]["containers"][0]
+        plugins = next(e for e in container["env"] if e["name"] == "ENABLE_BUILT_IN_PLUGINS")
+        self.assertEqual(plugins["value"], "flink-s3-fs-hadoop-2.2.2.jar")
 
     def test_supply_chain_and_resilience_controls_are_executable(self) -> None:
         image_workflow = (
@@ -928,7 +948,10 @@ class DeploymentReadinessTests(unittest.TestCase):
         self.assertIn("cargo build --release", bridge_dockerfile)
         self.assertIn("FROM scratch", bridge_dockerfile)
         self.assertIn("x86_64-unknown-linux-musl", bridge_dockerfile)
-        self.assertIn("ssl-vendored", (REPO_ROOT / "mqtt-kafka-bridge" / "Cargo.toml").read_text(encoding="utf-8"))
+        self.assertIn(
+            "ssl-vendored",
+            (REPO_ROOT / "mqtt-kafka-bridge" / "Cargo.toml").read_text(encoding="utf-8"),
+        )
         self.assertNotIn("dpkg-query", bridge_dockerfile)
         self.assertNotIn("libsasl2-2 wget", bridge_dockerfile)
         self.assertIn("--healthcheck", bridge_dockerfile)
@@ -956,7 +979,7 @@ class DeploymentReadinessTests(unittest.TestCase):
         self.assertIn("COPY --chown=root:root --chmod=0555 ./pipelines", flink_dockerfile)
         self.assertIn("flink/log4j-console.properties", flink_dockerfile)
         self.assertIn("flink-sql-connector-kafka", flink_dockerfile)
-        self.assertIn("FLINK_KAFKA_CONNECTOR_VERSION=5.0.0-2.2", flink_dockerfile)
+        self.assertIn("FLINK_KAFKA_CONNECTOR_VERSION=5.1.0-2.2", flink_dockerfile)
         self.assertNotIn("FLINK_CONNECTOR_BASE_VERSION", flink_dockerfile)
         self.assertIn("jdk_only_exports", flink_dockerfile)
         self.assertIn("env_or_secret_file", bridge_source)
@@ -1021,6 +1044,55 @@ class DeploymentReadinessTests(unittest.TestCase):
         self.assertIn("taskmanager.bind-host: 0.0.0.0", compose_text)
         self.assertIn("jobmanager.bind-host: 0.0.0.0", dev_text)
         self.assertIn("rest.bind-address: 0.0.0.0", dev_text)
+
+    def test_patroni_builds_timescaledb_for_postgres_19(self) -> None:
+        compose = yaml.safe_load((REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+        patroni = REPO_ROOT / "patroni"
+        dockerfile = (patroni / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("FROM postgis/postgis:19-", dockerfile)
+        self.assertIn("-DPG_CONFIG=/usr/lib/postgresql/19/bin/pg_config", dockerfile)
+        self.assertRegex(dockerfile, r"ADD --checksum=sha256:[a-f0-9]{64}\s")
+        self.assertRegex(dockerfile, r"timescale/timescaledb/tar.gz/[a-f0-9]{40}\s")
+        for node in ("pg1", "pg2", "pg3"):
+            service = compose["services"][node]
+            self.assertEqual(service["build"], "./patroni")
+            self.assertIn(f"{node}_data:/var/lib/postgresql", service["volumes"])
+            config = yaml.safe_load((patroni / f"{node}.yml.tmpl").read_text(encoding="utf-8"))
+            self.assertEqual(config["postgresql"]["data_dir"], "/var/lib/postgresql/19/docker")
+            params = config["bootstrap"]["dcs"]["postgresql"]["parameters"]
+            self.assertEqual(params["shared_preload_libraries"], "timescaledb")
+
+    def test_debezium_publication_allows_hypertables(self) -> None:
+        # FOR ALL TABLES prevents TimescaleDB from converting a table to a hypertable.
+        publication = (
+            "CREATE PUBLICATION dbz_publication FOR TABLES IN SCHEMA public, _timescaledb_internal;"
+        )
+        bootstrap = (REPO_ROOT / "scripts" / "post-bootstrap.sh").read_text(encoding="utf-8")
+        compose = yaml.safe_load((REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+        self.assertIn(publication, bootstrap)
+        self.assertIn(publication, compose["services"]["debezium-init"]["entrypoint"][-1])
+
+    def test_debezium_captures_hypertables_once_and_routes_their_chunks(self) -> None:
+        connect = REPO_ROOT / "kafka-connect"
+        config = json.loads(
+            (connect / "connectors" / "timescaledb-source.json").read_text(encoding="utf-8")
+        )["config"]
+        include = config["table.include.list"].split(",")
+        snapshot = config["snapshot.include.collection.list"]
+        for table in ("public.temperature", "_timescaledb_internal._hyper_12_84_chunk"):
+            self.assertTrue(any(re.fullmatch(pattern, table) for pattern in include))
+        for table in ("public.spatial_ref_sys", "_timescaledb_internal.bgw_job_stat"):
+            self.assertFalse(any(re.fullmatch(pattern, table) for pattern in include))
+        self.assertRegex("public.temperature", snapshot)
+        self.assertNotRegex("_timescaledb_internal._hyper_12_84_chunk", snapshot)
+        self.assertEqual(config["publication.autocreate.mode"], "disabled")
+        self.assertEqual(
+            config["transforms.timescaledb.target.topic.prefix"], config["topic.prefix"]
+        )
+        for key in ("hostname", "dbname", "port", "user", "password"):
+            self.assertEqual(
+                config["transforms.timescaledb.database." + key], config["database." + key]
+            )
 
     def test_haproxy_uses_patroni_options_health_checks(self) -> None:
         haproxy_cfg = (REPO_ROOT / "haproxy" / "haproxy.cfg").read_text(encoding="utf-8")

@@ -5,7 +5,11 @@ import tempfile
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
+from typing import TYPE_CHECKING
 from unittest.mock import patch
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "management-console"))
@@ -14,8 +18,8 @@ from management_console import device_registry, migrate  # noqa: E402
 
 
 class FakeCursor:
-    def __init__(self, rows: list[dict[str, object]] | None = None) -> None:
-        self.rows = rows or []
+    def __init__(self, rows: Sequence[Mapping[str, object]] | None = None) -> None:
+        self.rows = [dict(row) for row in rows] if rows else []
 
     def fetchall(self) -> list[dict[str, object]]:
         return self.rows
@@ -522,6 +526,7 @@ class DeviceRegistryUnitTests(unittest.TestCase):
             ):
                 migrate.apply_migrations(changed)
 
+            assert isinstance(insert, tuple)
             current = FakeMigrationConnection(
                 [{"version": "0001_registry.sql", "checksum": insert[1]}]
             )

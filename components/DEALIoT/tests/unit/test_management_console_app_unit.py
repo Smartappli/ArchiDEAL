@@ -8,6 +8,7 @@ import threading
 import unittest
 from contextlib import contextmanager
 from http import HTTPStatus
+from http.client import HTTPMessage
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Self, cast
@@ -489,7 +490,8 @@ class ManagementConsoleAppUnitTests(unittest.TestCase):
         for invalid_length in ("-1", "not-an-integer", str(app.MAX_REQUEST_BYTES + 1)):
             with self.subTest(length=invalid_length):
                 handler = object.__new__(app.ManagementConsoleHandler)
-                handler.headers = {"Content-Length": invalid_length}
+                handler.headers = HTTPMessage()
+                handler.headers["Content-Length"] = invalid_length
                 handler.rfile = io.BytesIO(b"{}")
                 handler.close_connection = False
                 handler.discard_request_body()
@@ -849,7 +851,7 @@ class ManagementConsoleAppUnitTests(unittest.TestCase):
         ):
             principal = app.authenticated_principal("Bearer reader-token")
 
-        self.assertIsNotNone(principal)
+        assert principal is not None
         self.assertEqual(principal.level, "read")
         self.assertEqual(principal.roles, frozenset({"dealiot-read"}))
 
@@ -875,7 +877,7 @@ class ManagementConsoleAppUnitTests(unittest.TestCase):
         ):
             principal = app.authenticated_principal("Bearer reader-token")
 
-        self.assertIsNotNone(principal)
+        assert principal is not None
         self.assertEqual(principal.level, "read")
         self.assertEqual(principal.roles, frozenset({"dealiot-read"}))
 
@@ -942,10 +944,14 @@ class ManagementConsoleAppUnitTests(unittest.TestCase):
             "MANAGEMENT_CONSOLE_OIDC_READ_ROLES": "dealiot-read",
         }
         invalid_responses = (
-            b'{"active":true,"iss":"https://identity.test","aud":"archideal",'
-            b'"username":"shared-fallback","groups":["dealiot-read"]}',
-            b'{"active":true,"iss":"https://identity.test","aud":"archideal",'
-            b'"sub":" padded ","groups":["dealiot-read"]}',
+            (
+                b'{"active":true,"iss":"https://identity.test","aud":"archideal",'
+                b'"username":"shared-fallback","groups":["dealiot-read"]}'
+            ),
+            (
+                b'{"active":true,"iss":"https://identity.test","aud":"archideal",'
+                b'"sub":" padded ","groups":["dealiot-read"]}'
+            ),
         )
         for body in invalid_responses:
             with (

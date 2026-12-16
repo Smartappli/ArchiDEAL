@@ -1,11 +1,19 @@
 # syntax=docker/dockerfile:1.7
 
-ARG FLINK_BASE_IMAGE=apache/flink:2.2.1-scala_2.12-java17
-FROM ${FLINK_BASE_IMAGE}
+ARG FLINK_BASE_IMAGE=apache/flink:2.2.2-scala_2.12-java17
+FROM ${FLINK_BASE_IMAGE} AS flink
+
+FROM eclipse-temurin:17-jdk AS serializer
+COPY --from=flink /opt/flink/lib/flink-dist-*.jar /tmp/
+COPY flink/RowFieldSchema.java /tmp/
+RUN javac -cp '/tmp/*' -d /tmp/classes /tmp/RowFieldSchema.java \
+ && jar --create --file /tmp/dealiot-flink.jar -C /tmp/classes .
+
+FROM flink
 
 USER root
 
-ARG FLINK_KAFKA_CONNECTOR_VERSION=5.0.0-2.2
+ARG FLINK_KAFKA_CONNECTOR_VERSION=5.1.0-2.2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
@@ -65,9 +73,6 @@ PY
 COPY --chmod=0444 ./flink/requirements-pyflink.txt /tmp/requirements-pyflink.txt
 COPY --chown=root:root --chmod=0444 ./flink/log4j-console.properties /opt/flink/conf/log4j-console.properties
 COPY --chown=root:root --chmod=0555 ./flink/docker-entrypoint.sh /opt/flink/bin/dealiot-flink-entrypoint.sh
-COPY --chown=root:root --chmod=0555 ./flink/jobs /opt/flink/usrlib
-COPY --chown=root:root --chmod=0555 ./pipelines /opt/pipelines
-
 RUN python3 --version \
  && python3 -m venv /opt/flink/venv \
  && /opt/flink/venv/bin/python -m pip install --upgrade pip \
@@ -76,12 +81,27 @@ RUN python3 --version \
       "setuptools<81" \
       "wheel<0.46" \
  && /opt/flink/venv/bin/pip install --no-cache-dir --no-build-isolation -r /tmp/requirements-pyflink.txt \
+ && /opt/flink/venv/bin/python -m pip check \
  && /opt/flink/venv/bin/python - <<'PY'
 import sys
 print(sys.version)
-import pyflink
-print("PyFlink OK")
+from importlib.metadata import version
+from pathlib import Path
+flink_version = version("apache-flink")
+home = Path("/opt/flink")
+for jar in (
+    f"lib/flink-dist-{flink_version}.jar",
+    f"opt/flink-python-{flink_version}.jar",
+    f"opt/flink-s3-fs-hadoop-{flink_version}.jar",
+    f"plugins/metrics-prometheus/flink-metrics-prometheus-{flink_version}.jar",
+):
+    if not (home / jar).is_file():
+        raise SystemExit(f"Missing Flink runtime artifact: {jar}")
 PY
+
+COPY --from=serializer --chmod=0444 /tmp/dealiot-flink.jar /opt/flink/lib/
+COPY --chown=root:root --chmod=0555 ./flink/jobs /opt/flink/usrlib
+COPY --chown=root:root --chmod=0555 ./pipelines /opt/pipelines
 
 ENV PYFLINK_CLIENT_EXECUTABLE=/opt/flink/venv/bin/python
 ENV PYTHON_EXECUTABLE=/opt/flink/venv/bin/python

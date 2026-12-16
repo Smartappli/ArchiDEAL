@@ -108,7 +108,9 @@ make down
 - APISIX uses one coherent traditional/etcd mode with path-prefix rewriting;
 - DEALInterface is built and served as a production-style static container behind the same origin;
 - DEALData consumers can be configured for Kafka PLAINTEXT, SSL, SASL_PLAINTEXT or SASL_SSL;
-- the PyFlink dependency is aligned with the Flink 2.2.1 runtime;
+- PostgreSQL 19.0 backs the registry, DEALData services and local DEALIoT cluster.
+  DEALIoT builds a development snapshot of TimescaleDB for PostgreSQL 19.
+- DEALIoT uses Flink and PyFlink 2.2.2 with Kafka connector 5.1.0-2.2;
 - root CI replaces the inactive nested repository workflows for coordinated changes.
 
 See [docs/architecture.md](docs/architecture.md), [docs/deployment.md](docs/deployment.md),

@@ -33,7 +33,7 @@ services:
       start_period: 20s
 
   valkey:
-    image: valkey/valkey:9-alpine
+    image: valkey/valkey:9.2.2-alpine
     restart: unless-stopped
     command: valkey-server --save 60 1 --loglevel warning
     volumes:
@@ -47,7 +47,7 @@ services:
       retries: 5
 
   nats:
-    image: nats:2-alpine
+    image: nats:2.15.3-alpine
     restart: unless-stopped
     command: ["-js", "-m", "8222"]
     ports:

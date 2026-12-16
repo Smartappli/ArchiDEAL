@@ -205,6 +205,33 @@ Useful local endpoints when the development overlay is active:
 | Prometheus | `http://localhost:9090` |
 | SeaweedFS S3 | `http://localhost:8333` |
 
+### Local database cluster
+
+All three Patroni nodes use PostgreSQL 19.0 and PostGIS 3.7. The local image builds
+TimescaleDB 2.33.0-dev from [a pinned main commit](https://github.com/timescale/timescaledb/commit/dc8715d7935b10f9dd552bc48757a0d93b2113e6).
+This is a development build pending official PostgreSQL 19 support. The Dockerfile checks
+the source archive against its SHA-256 digest. Update the commit and checksum together.
+The Debezium publication includes the `public` and `_timescaledb_internal` schemas.
+The connector snapshots application tables through `public` and streams subsequent writes
+from the underlying chunks to `appdb.public.<hypertable>`. The local Connect image rebuilds
+the metadata reader against `timescaledb_information.chunks` because Debezium 3.6.4
+queries catalog columns removed in TimescaleDB 2.29.
+
+Build and check the cluster with the local secrets configured above.
+
+```bash
+docker compose up -d --build --wait haproxy
+docker compose exec -T pg1 patronictl -c /home/postgres/postgres.yml list
+docker compose exec -T pg1 psql -U postgres -d appdb -c 'SELECT version()' -c '\dx'
+```
+
+### Flink runtime
+
+Build the image with `docker compose build flink-jobmanager` after changing Flink dependencies.
+The image includes PyFlink 2.2.2, the Kafka connector and a JVM serializer for the entity key
+and JSON value on `state.latest`. The base image includes the Prometheus reporter. Only the S3
+filesystem needs to be enabled through `ENABLE_BUILT_IN_PLUGINS`.
+
 ### Run The End-To-End Smoke Test
 
 ```bash
