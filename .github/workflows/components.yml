@@ -68,10 +68,11 @@ jobs:
         with:
           node-version: 24.x
       - run: npm ci --prefix scripts/docs-tools --ignore-scripts
-      - name: Render translated pages and Mermaid diagrams
+      - name: Render and test the offline handbook in Chromium
         run: |
           export BROWSER_PATH="$(command -v google-chrome)"
           node scripts/build-handbook.cjs
+          node scripts/docs-tools/verify.cjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ArchiDEAL-handbook

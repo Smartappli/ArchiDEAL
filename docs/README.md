@@ -47,6 +47,7 @@ python scripts/check-docs.py
 npm ci --prefix scripts/docs-tools --ignore-scripts
 export BROWSER_PATH="$(command -v google-chrome)"
 node scripts/build-handbook.cjs
+node scripts/docs-tools/verify.cjs
 ```
 
 Open `build/ArchiDEAL/index.html`. The renderer compiles the diagrams locally, without sending their content to an external service. Keep the whole output directory together when distributing it.
