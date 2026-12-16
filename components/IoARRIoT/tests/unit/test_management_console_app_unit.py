@@ -21,6 +21,9 @@ sys.path.insert(0, str(REPO_ROOT / "management-console"))
 
 from management_console import app  # noqa: E402
 
+# Build the loopback client before tests clear the Windows environment needed by OpenSSL.
+LOOPBACK_CLIENT = request.build_opener(request.ProxyHandler({}))
+
 
 class FakeResponse:
     def __init__(self, status: int = HTTPStatus.OK, body: bytes = b"{}") -> None:
@@ -51,7 +54,7 @@ def open_test_http_url(url_or_request: str | request.Request):
     if urlparse(url).scheme not in {"http", "https"}:
         raise ValueError("test URL must use http or https")
     # Test helper validates the scheme above before exercising the local HTTP server.
-    return request.urlopen(url_or_request, timeout=5)  # noqa: S310  # nosec B310
+    return LOOPBACK_CLIENT.open(url_or_request, timeout=5)
 
 
 @contextmanager

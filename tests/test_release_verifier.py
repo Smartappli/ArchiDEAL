@@ -506,14 +506,21 @@ class ReleaseVerifierTests(unittest.TestCase):
         bundle_path = root / "release-manifest.sigstore.json"
         bundle_path.write_text("{}\n", encoding="utf-8")
         cosign_log = root / "cosign.log"
-        fake_cosign = root / "cosign"
-        fake_cosign.write_text(
-            "#!/bin/sh\n"
-            "printf '%s\\n' \"$*\" >> \"$COSIGN_LOG\"\n"
-            "exit \"${COSIGN_EXIT:-0}\"\n",
-            encoding="utf-8",
-        )
-        fake_cosign.chmod(0o755)
+        if os.name == "nt":
+            fake_cosign = root / "cosign.cmd"
+            fake_cosign.write_text(
+                '@echo off\n>>"%COSIGN_LOG%" echo %*\nexit /b %COSIGN_EXIT%\n',
+                encoding="utf-8",
+            )
+        else:
+            fake_cosign = root / "cosign"
+            fake_cosign.write_text(
+                "#!/bin/sh\n"
+                "printf '%s\\n' \"$*\" >> \"$COSIGN_LOG\"\n"
+                'exit "$COSIGN_EXIT"\n',
+                encoding="utf-8",
+            )
+            fake_cosign.chmod(0o755)
         return {
             "values": values_path,
             "manifest": manifest_path,
@@ -529,6 +536,7 @@ class ReleaseVerifierTests(unittest.TestCase):
         self, fixture: dict[str, Path], **environment: str
     ) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
+        env["COSIGN_EXIT"] = "0"
         env.update(environment)
         env["COSIGN_LOG"] = str(fixture["cosign_log"])
         return subprocess.run(

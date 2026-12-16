@@ -20,6 +20,9 @@ sys.path.insert(0, str(REPO_ROOT / "management-console"))
 
 from management_console import app  # noqa: E402
 
+# Build the loopback client before tests clear the Windows environment needed by OpenSSL.
+LOOPBACK_CLIENT = request.build_opener(request.ProxyHandler({}))
+
 
 @contextmanager
 def running_console_server() -> Iterator[str]:
@@ -67,7 +70,7 @@ def json_request(
         method=method,
         headers={"Content-Type": "application/json", **(headers or {})},
     )
-    return request.urlopen(req, timeout=5)  # noqa: S310  # nosec B310
+    return LOOPBACK_CLIENT.open(req, timeout=5)
 
 
 class DeviceRegistryApiUnitTests(unittest.TestCase):

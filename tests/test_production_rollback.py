@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-import os
-from pathlib import Path
-import subprocess
 import unittest
+from pathlib import Path
 
+if __package__:
+    from .shell_tools import assert_bash_script
+else:
+    from shell_tools import assert_bash_script
 
 ROOT = Path(__file__).resolve().parent.parent
 DEPLOYER = ROOT / "deploy/kubernetes/deploy-production.sh"
@@ -46,15 +48,7 @@ class ProductionRollbackTests(unittest.TestCase):
         self.assertIn('"ioarr.io/previous-release=$previous_release"', script)
 
     def test_rollback_wrapper_reuses_full_signed_deployer_without_schema_reverse(self) -> None:
-        self.assertTrue(os.access(ROLLBACK, os.X_OK))
-        result = subprocess.run(
-            ["bash", "-n", str(ROLLBACK)],
-            cwd=ROOT,
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
+        assert_bash_script(self, ROLLBACK)
         script = ROLLBACK.read_text(encoding="utf-8")
         for argument in (
             "--release-manifest",
