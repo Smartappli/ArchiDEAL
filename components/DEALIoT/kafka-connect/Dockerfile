@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-FROM quay.io/debezium/connect:3.6.4.Final@sha256:8ba73bc617b3247751ebee3da33f47d2b3a61b1b012677730ef0b0ccf71491c5 AS connect
+FROM quay.io/debezium/connect:3.6.4.Final@sha256:9ee22dadfe44fefc03dd943a626f276d7b59594b0166af9cafa8b7c352838f5a AS connect
 
 # TimescaleDB 2.29 removed chunk.schema_name and chunk.table_name.
 # Rebuild only the metadata reader until the upstream transform uses the public view.
