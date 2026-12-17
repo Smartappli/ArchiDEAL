@@ -715,7 +715,7 @@ services:
       - rustfs4_data:/data
 
   rustfs:
-    image: haproxy:3.4.9-alpine@sha256:83a38fdcedfb18ea2ea8221b8ae9aeefd514d1b72065f41c23c426025938254d
+    image: haproxy:3.4.9-alpine@sha256:8f7c50f006092838b784e8a959072202bcff7b79291074134d46d12859b5e66b
     restart: unless-stopped
     depends_on:
       rustfs1:
