@@ -25,7 +25,7 @@ jobs:
           python-version: "3.14"
       - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990
         with:
-          version: "0.13.16"
+          version: "0.14.0"
       - name: Compile every Python source file
         run: python -m compileall -q components deploy scripts tests
       - name: Lint IoARRData shared and layer sources
@@ -155,7 +155,7 @@ jobs:
           python-version: "3.14"
       - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990
         with:
-          version: "0.13.16"
+          version: "0.14.0"
       - run: "uv pip install --system --require-hashes --only-binary :all: -r requirements.lock"
       - run: uv pip install --system coverage
       - run: python manage.py makemigrations --check --dry-run
