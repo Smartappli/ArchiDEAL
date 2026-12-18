@@ -7,7 +7,7 @@ RUN rm -f /usr/local/apisix/conf/config.yaml \
           /usr/local/openresty/pod/lua-resty-rsa-*/*.pod
 
 # Build APISIX's SAML module against the runtime XML libraries.
-FROM cgr.dev/chainguard/wolfi-base@sha256:349d1adbd25aa286f696c7b98fecf82e61949dffb6bc10f408958125ef678464 AS saml
+FROM cgr.dev/chainguard/wolfi-base@sha256:a3d83c66a74e1b56efd55040a69a92e1f7b6d23176636e404379be291b7902f2 AS saml
 RUN apk add --no-cache build-base pkgconf xmlsec-dev xmlsec-openssl
 COPY --from=upstream /usr/local/openresty/luajit/include/ /include/
 ADD --checksum=sha256:cee5cf492c3656c4f648076c62419e873b7c416ce2c1d51b3eda7226571fcff4 https://codeload.github.com/api7/lua-resty-saml/tar.gz/refs/tags/v0.2.7 /tmp/saml.tar.gz
@@ -19,7 +19,7 @@ RUN tar xzf /tmp/saml.tar.gz --strip-components=1 \
       $(pkg-config --cflags xmlsec1-openssl) src/lua_saml.c src/saml.c \
       -o /saml.so $(pkg-config --libs xmlsec1-openssl)
 
-FROM cgr.dev/chainguard/wolfi-base@sha256:349d1adbd25aa286f696c7b98fecf82e61949dffb6bc10f408958125ef678464
+FROM cgr.dev/chainguard/wolfi-base@sha256:a3d83c66a74e1b56efd55040a69a92e1f7b6d23176636e404379be291b7902f2
 
 # Keep the APISIX distribution intact and install its OS dependencies from Wolfi.
 RUN apk upgrade --no-cache \
